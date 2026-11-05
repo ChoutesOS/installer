@@ -47,7 +47,7 @@ The files are packaged as `choutesos-calamares-config` by [choutes-pkgs](https:/
 - Requirements checked on the welcome page: 40 GB of storage and 4 GB of memory.
 - GRUB for UEFI and BIOS. The boot menu is hidden during normal startup; hold `Shift` or press `Esc` right after the firmware logo to show it and choose the LTS kernel or a fallback entry. When another operating system such as Windows is found during installation, the menu is shown at every startup instead. The firmware boot menu is not affected.
 - Snapshots with Snapper on Btrfs installations.
-- No internet connection is required. The welcome page shows whether the computer is online; the applications and packages are copied from the installation medium, and the installer checks that every mandatory application of the ChoutesOS manifest is present before it reports success.
+- No internet connection is required. The Network page offers to install offline or to connect first (a Wi-Fi list from Plasma network management, or a network cable); the applications and packages are copied from the installation medium, and the installer checks that every mandatory application of the ChoutesOS manifest is present before it reports success.
 - No swap partition by default; the system uses compressed memory (zram).
 
 ## Related repositories

@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - XanMod as the default kernel and the LTS kernel as a recovery kernel; both are copied from the installation medium.
 - Boot menu shown automatically when another operating system is installed.
 - Redesigned installer branding: larger window, stylesheet, welcome banner, and a new slideshow with ChoutesOS wallpapers.
-- Internet connection check on the welcome page; it is shown but not required.
+- Network page (`notesqml@network`, `branding/choutesos/network.qml`): install offline, or connect to a Wi-Fi network or a network cable first; it shows the connection state.
 - Verification of every mandatory application of the ChoutesOS manifest (Flatpak applications, their runtimes, extensions, the Flathub remote, and native packages) before the installer reports success.
 - The LTS kernel becomes the default boot entry on processors without x86-64-v2.
 - Hardware setup step: processor microcode of the processor vendor only, guest tools only in the matching virtual machine, switcheroo-control on computers with two graphics processors, weekly TRIM, and a hardware summary in the installation log.
