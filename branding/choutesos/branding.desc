@@ -1,0 +1,36 @@
+---
+componentName: choutesos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 980px,640px
+windowPlacement: center
+sidebar: left
+
+strings:
+    productName:         ChoutesOS
+    shortProductName:    ChoutesOS
+    version:             "2026.11"
+    shortVersion:        "2026.11"
+    versionedName:       ChoutesOS
+    shortVersionedName:  ChoutesOS
+    bootloaderEntryName: ChoutesOS
+    productUrl:          https://choutes.com
+    supportUrl:          https://github.com/ChoutesOS/choutesos/discussions
+    knownIssuesUrl:     https://github.com/ChoutesOS/choutesos/issues
+    releaseNotesUrl:    https://github.com/ChoutesOS/choutesos
+    donateUrl:          https://sociabuzz.com/choutesos/donate
+
+images:
+    productLogo: "logo.png"
+    productIcon: "icon.png"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+style:
+    SidebarBackground:        "#0B0B10"
+    SidebarText:              "#FFFFFF"
+    SidebarTextCurrent:       "#FFFFFF"
+    SidebarBackgroundCurrent: "#9660F8"

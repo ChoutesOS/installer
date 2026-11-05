@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Repository documentation, license, and changelog.
+- Links to the ChoutesOS Discord server and donation page, and a Sponsor button through `FUNDING.yml`.
+- Installer sequence, module configuration, post-installation scripts, ChoutesOS branding, and slideshow.
+- Hidden GRUB menu during normal startup, with recovery entries kept.
+- XanMod as the default kernel and the LTS kernel as a recovery kernel; both are copied from the installation medium.
+- Boot menu shown automatically when another operating system is installed.
+
+### Changed
+
+- The installer is removed from the new system as the final step, after the boot loader is installed.
+
+### Fixed
+
+- The GRUB menu was shown at every startup because the values of the existing `/etc/default/grub` took precedence over the installer defaults (`always_use_defaults`).
