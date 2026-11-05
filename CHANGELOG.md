@@ -17,15 +17,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Redesigned installer branding: larger window, stylesheet, welcome banner, and a new slideshow with ChoutesOS wallpapers.
 - Internet connection check on the welcome page; it is shown but not required.
 - Verification of every mandatory application of the ChoutesOS manifest (Flatpak applications, their runtimes, extensions, the Flathub remote, and native packages) before the installer reports success.
+- NVIDIA driver step: the installer detects NVIDIA graphics and installs the matching driver from the installation medium, without internet: the NVIDIA open kernel modules for Turing and newer, the NVIDIA 580 legacy driver for Maxwell, Pascal, and Volta. Older cards keep the Nouveau driver. The driver packages are removed from the new system afterwards.
+- The LTS kernel becomes the default boot entry on processors without x86-64-v2.
 
 ### Changed
 
+- Installation requirements: 40 GB of storage and 4 GB of memory.
 - New installer design: a sidebar with the ChoutesOS logo and a step indicator, a navigation bar with the installation progress, a full-size slideshow, and the ChoutesOS logo on the welcome page.
 - The slideshow names ProtonPlus, which replaces ProtonUp-Qt.
 - The installer is removed from the new system as the final step, after the boot loader is installed.
 
 ### Fixed
 
+- The application check reported the MangoHud Vulkan layer as missing although it was installed: the layer is installed once for every runtime version, and an ID with several branches is ambiguous for `flatpak info`. The check now compares the installed lists.
 - Installation failed with "Failed to load preset: /etc/mkinitcpio.d/linux.preset": the initcpio module built only the kernel named `linux`, which ChoutesOS no longer installs. It now builds the initramfs of every installed kernel.
 
 - The GRUB menu was shown at every startup because the values of the existing `/etc/default/grub` took precedence over the installer defaults (`always_use_defaults`).
