@@ -95,7 +95,7 @@ Presentation {
     ChoutesSlide {
         image: "slide-apps.jpg"
         heading: "Your applications are ready"
-        text: "Spotify, ZapZap, Faugus Launcher, ProtonPlus, Mission Center and more are installed together with the system. Bazaar, the ChoutesOS app store, finds and updates thousands of Flatpak applications."
+        text: "Steam, Spotify, ZapZap, Faugus Launcher, ProtonPlus, Prism Launcher, Sober, and more are installed together with the system. Bazaar, the ChoutesOS app store, finds and updates thousands of Flatpak applications."
     }
 
     ChoutesSlide {
@@ -108,6 +108,12 @@ Presentation {
         image: "slide-updates.jpg"
         heading: "Updates you can undo"
         text: "On Btrfs, ChoutesOS saves a snapshot before and after every system update. Btrfs Assistant restores an earlier state in a few clicks."
+    }
+
+    ChoutesSlide {
+        image: "slide-partner.jpg"
+        heading: "Friends of ChoutesOS"
+        text: "LongVek MC is a friend of the ChoutesOS project. Visit longvekmc.ink."
     }
 
     ChoutesSlide {

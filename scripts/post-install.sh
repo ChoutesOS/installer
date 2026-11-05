@@ -25,8 +25,11 @@ fi
 rm -f /usr/local/bin/choutesos-live-setup \
       /usr/local/bin/choutesos-install \
       /usr/local/bin/choutesos-installer-session \
+      /usr/local/bin/choutesos-remove-medium \
       /etc/systemd/system/choutesos-live-setup.service \
-      /etc/systemd/system/multi-user.target.wants/choutesos-live-setup.service
+      /etc/systemd/system/multi-user.target.wants/choutesos-live-setup.service \
+      /etc/systemd/system/choutesos-remove-medium.service \
+      /etc/systemd/system/reboot.target.wants/choutesos-remove-medium.service
 
 # The first user account is created at the first start by Plasma Setup, which also asks
 # for the language, keyboard, time zone, network, and computer name. Without it the

@@ -8,6 +8,7 @@
 */
 import QtQuick
 import QtQuick.Controls as Controls
+import QtCore
 
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.networkmanagement as PlasmaNM
@@ -19,6 +20,20 @@ Rectangle {
     // "offline" or "online": what the user chose on this page.
     property string mode: "offline"
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
+
+    // With "Connect to the internet" chosen, the navigation bar keeps Next disabled until
+    // the computer is online. The bar runs in another QML engine and reads this file.
+    Settings {
+        id: shared
+        location: "file:///run/choutesos-installer.conf"
+    }
+    function publish() {
+        shared.setValue("networkPending", page.mode === "online" && !page.online)
+        shared.sync()
+    }
+    onModeChanged: publish()
+    onOnlineChanged: publish()
+    Component.onCompleted: publish()
 
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.AvailableDevices { id: devices }
@@ -58,14 +73,55 @@ Rectangle {
         border.color: selected ? "#7C46F3" : "#2E2843"
         Behavior on color { ColorAnimation { duration: 120 } }
 
-        Kirigami.Icon {
+        // Line icon in the ChoutesOS purple: an installation medium or a Wi-Fi signal.
+        Rectangle {
             id: choiceIcon
             anchors.left: parent.left
             anchors.leftMargin: 20
             anchors.verticalCenter: parent.verticalCenter
-            width: 36
-            height: 36
-            source: choice.icon
+            width: 44
+            height: 44
+            radius: 12
+            color: choice.selected ? "#3A2A66" : "#262236"
+            Canvas {
+                anchors.centerIn: parent
+                width: 24
+                height: 24
+                property string kind: choice.icon
+                onKindChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    c.strokeStyle = "#CDB8FF";
+                    c.fillStyle = "#CDB8FF";
+                    c.lineWidth = 2;
+                    c.lineCap = "round";
+                    c.lineJoin = "round";
+                    if (kind === "medium") {
+                        // USB drive: body and connector.
+                        c.beginPath();
+                        c.roundedRect(6, 9, 12, 13, 2, 2);
+                        c.stroke();
+                        c.beginPath();
+                        c.rect(8.5, 3, 7, 6);
+                        c.stroke();
+                        c.beginPath();
+                        c.moveTo(10.5, 5.5); c.lineTo(10.5, 6.5);
+                        c.moveTo(13.5, 5.5); c.lineTo(13.5, 6.5);
+                        c.stroke();
+                    } else {
+                        // Wi-Fi: three arcs and a dot.
+                        for (var i = 0; i < 3; i++) {
+                            c.beginPath();
+                            c.arc(12, 19, 5 + i * 5, Math.PI * 1.25, Math.PI * 1.75);
+                            c.stroke();
+                        }
+                        c.beginPath();
+                        c.arc(12, 19, 1.6, 0, Math.PI * 2);
+                        c.fill();
+                    }
+                }
+            }
         }
         Column {
             anchors.left: choiceIcon.right
@@ -186,20 +242,22 @@ Rectangle {
             key: "offline"
             current: page.mode
             onPicked: (key) => page.mode = key
-            icon: "media-optical"
+            icon: "medium"
             title: qsTr("Install offline")
-            text: qsTr("Recommended. Uses the applications and packages on this installation medium; no internet is needed.")
+            text: qsTr("Recommended. ChoutesOS installs from this installation medium; no internet is needed.")
         }
         Choice {
             width: parent.width
             key: "online"
             current: page.mode
             onPicked: (key) => page.mode = key
-            icon: "network-wireless"
+            icon: "wifi"
             title: qsTr("Connect to the internet")
-            text: devices.wirelessDeviceAvailable
-                  ? qsTr("Choose a Wi-Fi network below, or connect a network cable.")
-                  : qsTr("No Wi-Fi adapter was found. Connect a network cable to go online.")
+            text: page.online
+                  ? qsTr("Connected. You can continue.")
+                  : (devices.wirelessDeviceAvailable
+                     ? qsTr("Choose a Wi-Fi network below, or connect a network cable. Next is available once you are online.")
+                     : qsTr("No Wi-Fi adapter was found. Connect a network cable; Next is available once you are online."))
         }
     }
 

@@ -24,6 +24,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The Support button and the support links of the installer point to the ChoutesOS Discord server and choutes.com.
+- README: help and bug reports through the ChoutesOS Discord server.
+- The navigation buttons follow the Plasma button style (icon, thin border, purple border for the main action). With "Connect to the internet" chosen on the Network page, Next is available only once the computer is online.
+- The last page has only a Restart Now button; the computer always restarts when the installer closes.
+- The Network page uses ChoutesOS line icons.
+- New slideshow artwork, and a slide for LongVek MC, a friend of the ChoutesOS project.
+- No kernel, udev, or cursor output before the boot splash on the installed system.
 - The installer window is full screen.
 - The installer no longer has a Users page.
 - Installation requirements: 40 GB of storage and 4 GB of memory.

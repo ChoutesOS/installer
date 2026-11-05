@@ -1,11 +1,14 @@
 /*
-    ChoutesOS installer navigation bar: step progress, Back, Next and Cancel.
+    ChoutesOS installer navigation bar: step progress, Cancel, Back, and Next.
+    On the last page there is only "Restart Now": the installation is complete and the
+    computer starts ChoutesOS from the disk.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
-import io.calamares.core 1.0
 
 import QtQuick 2.15
+import QtCore
+import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: bar
@@ -14,12 +17,31 @@ Rectangle {
 
     readonly property int stepCount: Math.max(1, stepCounter.count)
     readonly property int current: ViewManager.currentStepIndex
+    readonly property bool atEnd: stepCounter.count > 0 && current === stepCounter.count - 1
+    readonly property string currentName: current >= 0 && current < stepCounter.count && stepCounter.itemAt(current)
+                                          ? stepCounter.itemAt(current).name : ""
 
-    // Counts the steps; the steps are added after the window is created.
+    // The Network page asks for a connection when "Connect to the internet" is chosen;
+    // until there is one, Next stays disabled on that page. The page runs in another QML
+    // engine, so it shares its state through a settings file (QSettings objects of one
+    // process see each other's changes at once).
+    property bool networkPending: false
+    Settings {
+        id: shared
+        location: "file:///run/choutesos-installer.conf"
+    }
+    Timer {
+        interval: 300
+        repeat: true
+        running: bar.currentName === "Network"
+        onTriggered: bar.networkPending = String(shared.value("networkPending", false)) === "true"
+    }
+
+    // Counts the steps and keeps their names; the steps are added after the window is created.
     Repeater {
         id: stepCounter
         model: ViewManager
-        delegate: Item { }
+        delegate: Item { property string name: display }
     }
 
     Rectangle {
@@ -32,7 +54,6 @@ Rectangle {
 
     // Overall progress through the installer steps.
     Item {
-        id: progress
         anchors.left: parent.left
         anchors.leftMargin: 24
         anchors.verticalCenter: parent.verticalCenter
@@ -40,7 +61,6 @@ Rectangle {
         height: 30
 
         Text {
-            id: progressLabel
             anchors.top: parent.top
             text: qsTr("Step %1 of %2").arg(Math.min(bar.current + 1, bar.stepCount)).arg(bar.stepCount)
             color: "#8C86A3"
@@ -59,21 +79,19 @@ Rectangle {
                 height: parent.height
                 radius: 2
                 width: parent.width * Math.min(1, (bar.current + 1) / bar.stepCount)
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#5B18E5" }
-                    GradientStop { position: 1.0; color: "#9660F8" }
-                }
+                color: "#9660F8"
                 Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
             }
         }
     }
 
+    // Buttons in the style of the Plasma buttons: dark, thin border, icon and text. The
+    // main action has the ChoutesOS purple border.
     component NavButton: Rectangle {
         id: button
         property string label
+        property string iconName
         property bool primary: false
-        property bool subtle: false
         signal activated()
 
         // Inline components cannot use the ids of this file, so the helper is repeated.
@@ -81,31 +99,36 @@ Rectangle {
             return String(text).replace(/&&/g, "\u0001").replace(/&/g, "").replace(/\u0001/g, "&")
         }
 
-        implicitWidth: Math.max(104, buttonLabel.implicitWidth + 40)
-        implicitHeight: 36
+        implicitWidth: Math.max(96, content.implicitWidth + 28)
+        implicitHeight: 34
         width: implicitWidth
         height: implicitHeight
-        radius: 10
-        opacity: enabled ? 1.0 : 0.45
-        color: {
-            if (primary)
-                return area.pressed ? "#4A12BD" : (area.containsMouse ? "#6A2AF0" : "#5B18E5")
-            if (subtle)
-                return area.containsMouse ? "#221D33" : "transparent"
-            return area.pressed ? "#16131F" : (area.containsMouse ? "#262238" : "#1C1929")
-        }
-        border.width: subtle ? 0 : 1
-        border.color: primary ? "#7C46F3" : "#3A3354"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        radius: 6
+        opacity: enabled ? 1.0 : 0.4
+        color: area.pressed ? "#3A2A66" : (area.containsMouse ? "#2E2A3D" : (primary ? "#2B2342" : "#232030"))
+        border.width: 1
+        border.color: primary || area.containsMouse ? "#9660F8" : "#3E3954"
+        Behavior on color { ColorAnimation { duration: 100 } }
 
-        Text {
-            id: buttonLabel
+        Row {
+            id: content
             anchors.centerIn: parent
-            text: button.plain(button.label)
-            color: button.primary ? "#FFFFFF" : (button.subtle ? "#B4AFC8" : "#EEECF6")
-            font.family: "Inter"
-            font.pixelSize: 13
-            font.weight: button.primary ? Font.DemiBold : Font.Medium
+            spacing: 8
+            Kirigami.Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16
+                height: 16
+                source: button.iconName
+                visible: button.iconName !== ""
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: button.plain(button.label)
+                color: "#EEECF6"
+                font.family: "Inter"
+                font.pixelSize: 13
+                font.weight: button.primary ? Font.DemiBold : Font.Normal
+            }
         }
 
         MouseArea {
@@ -126,31 +149,37 @@ Rectangle {
 
         NavButton {
             label: ViewManager.quitLabel
-            subtle: true
+            iconName: "dialog-cancel"
             enabled: ViewManager.quitEnabled
-            visible: ViewManager.quitVisible
+            visible: ViewManager.quitVisible && !bar.atEnd
             onActivated: ViewManager.quit()
-        }
-
-        Item {
-            width: 6
-            height: 1
-            visible: ViewManager.quitVisible && ViewManager.backAndNextVisible
         }
 
         NavButton {
             label: ViewManager.backLabel
+            iconName: "go-previous"
             enabled: ViewManager.backEnabled
-            visible: ViewManager.backAndNextVisible
+            visible: ViewManager.backAndNextVisible && !bar.atEnd
             onActivated: ViewManager.back()
         }
 
         NavButton {
             label: ViewManager.nextLabel
+            iconName: "go-next"
             primary: true
-            enabled: ViewManager.nextEnabled
-            visible: ViewManager.backAndNextVisible
+            enabled: ViewManager.nextEnabled && !(bar.networkPending && bar.currentName === "Network")
+            visible: ViewManager.backAndNextVisible && !bar.atEnd
             onActivated: ViewManager.next()
+        }
+
+        // Last page: the installer closes and the computer restarts (finished.conf:
+        // restartNowMode always).
+        NavButton {
+            label: qsTr("Restart Now")
+            iconName: "system-reboot"
+            primary: true
+            visible: bar.atEnd
+            onActivated: ViewManager.quit()
         }
     }
 }

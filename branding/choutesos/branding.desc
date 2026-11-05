@@ -20,9 +20,9 @@ strings:
     shortVersionedName:  ChoutesOS 2026.11
     bootloaderEntryName: ChoutesOS
     productUrl:          https://choutes.com
-    supportUrl:          https://github.com/ChoutesOS/choutesos/discussions
-    knownIssuesUrl:      https://github.com/ChoutesOS/choutesos/issues
-    releaseNotesUrl:     https://github.com/ChoutesOS/choutesos
+    supportUrl:          https://discord.gg/nYdsKv7Fra
+    knownIssuesUrl:      https://choutes.com
+    releaseNotesUrl:     https://choutes.com
     donateUrl:           https://sociabuzz.com/choutesos/donate
 
 images:
