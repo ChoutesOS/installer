@@ -21,10 +21,37 @@ if [ "$(findmnt -no FSTYPE /)" = "btrfs" ] && command -v snapper >/dev/null 2>&1
   systemctl enable snapper-timeline.timer snapper-cleanup.timer || true
 fi
 
-# Remove the live session helper.
+# Remove the live session helpers.
 rm -f /usr/local/bin/choutesos-live-setup \
+      /usr/local/bin/choutesos-install \
+      /usr/local/bin/choutesos-installer-session \
       /etc/systemd/system/choutesos-live-setup.service \
       /etc/systemd/system/multi-user.target.wants/choutesos-live-setup.service
+
+# The first user account is created at the first start by Plasma Setup, which also asks
+# for the language, keyboard, time zone, network, and computer name. Without it the
+# new system would have no account to log in with, so a missing Plasma Setup fails
+# the installation.
+if ! systemctl enable plasma-setup.service; then
+  echo "Plasma Setup is not installed; the new system would have no user account."
+  exit 1
+fi
+# Groups of the account created by Plasma Setup (only groups that exist).
+groups=""
+for group in wheel audio video storage optical input lp gamemode; do
+  getent group "${group}" >/dev/null && groups="${groups:+${groups},}${group}"
+done
+setuprc=/etc/xdg/plasmasetuprc
+if [ -f "${setuprc}" ] && grep -q '^UserGroups=' "${setuprc}"; then
+  sed -i "s/^UserGroups=.*/UserGroups=${groups}/" "${setuprc}"
+else
+  printf '[Accounts]\nUserGroups=%s\n' "${groups}" >> "${setuprc}"
+fi
+echo "Plasma Setup creates the first account with the groups ${groups}."
+# Members of wheel may use sudo with their own password.
+install -dm750 /etc/sudoers.d
+printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-choutesos-wheel
+chmod 440 /etc/sudoers.d/10-choutesos-wheel
 
 # Kernel version files for GRUB. The live medium does not carry /boot from the packages,
 # so recreate the <pkgbase>.kver files that kernel packages such as XanMod install.

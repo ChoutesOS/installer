@@ -20,10 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The LTS kernel becomes the default boot entry on processors without x86-64-v2.
 - Hardware setup step: processor microcode of the processor vendor only, guest tools only in the matching virtual machine, switcheroo-control on computers with two graphics processors, weekly TRIM, and a hardware summary in the installation log.
 - `noatime` mount option for all file systems of the new system.
-- The user is added to the `gamemode` group.
+- The first account is created at the first start with Plasma Setup instead of during installation; it is a member of the administrator group `wheel` and of the `gamemode` group.
 
 ### Changed
 
+- The installer window is full screen.
+- The installer no longer has a Users page.
 - Installation requirements: 40 GB of storage and 4 GB of memory.
 - New installer design: a sidebar with the ChoutesOS logo and a step indicator, a navigation bar with the installation progress, a full-size slideshow, and the ChoutesOS logo on the welcome page.
 - The slideshow names ProtonPlus, which replaces ProtonUp-Qt.

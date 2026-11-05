@@ -41,7 +41,8 @@ The files are packaged as `choutesos-calamares-config` by [choutes-pkgs](https:/
 
 - Btrfs with subvolumes, zstd compression, and `noatime` (ext4 and XFS are available, also with `noatime`), automatic partitioning offers disk encryption.
 - Hardware setup: the installer keeps only the processor microcode of the processor vendor, removes the guest tools of virtual machines on real hardware (and keeps only the matching ones in a virtual machine), enables switcheroo-control on computers with two graphics processors, and enables weekly TRIM. What it found is written to the installation log.
-- The user is a member of the `gamemode` group, so GameMode can raise the priority of games.
+- No account is created during installation. At the first start, [Plasma Setup](https://invent.kde.org/plasma/plasma-setup) asks for the language, keyboard, time zone, network, computer name, and creates the first account (with administrator rights and the `gamemode` group, so GameMode can raise the priority of games).
+- On the installation medium the installer opens full screen as soon as the computer starts.
 - Kernels: the XanMod kernel (`linux-xanmod-linux-bin-x64v2`, prebuilt by the XanMod project) is the default, and the Arch Linux LTS kernel (`linux-lts`) is installed as a recovery kernel. On processors without x86-64-v2, which the XanMod kernel needs, the LTS kernel becomes the default entry.
 - Requirements checked on the welcome page: 40 GB of storage and 4 GB of memory.
 - GRUB for UEFI and BIOS. The boot menu is hidden during normal startup; hold `Shift` or press `Esc` right after the firmware logo to show it and choose the LTS kernel or a fallback entry. When another operating system such as Windows is found during installation, the menu is shown at every startup instead. The firmware boot menu is not affected.

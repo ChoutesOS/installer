@@ -3,7 +3,8 @@ componentName: choutesos
 
 welcomeStyleCalamares: false
 welcomeExpandingLogo: false
-windowExpanding: normal
+# The live session of the installation medium shows only the installer.
+windowExpanding: fullscreen
 windowSize: 1100px,700px
 windowPlacement: center
 # Own sidebar and navigation bar: calamares-sidebar.qml and calamares-navigation.qml.
