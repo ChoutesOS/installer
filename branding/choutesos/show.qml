@@ -219,7 +219,7 @@ Presentation {
         image: "slide-09-updates.jpg"
         label: "UPDATES"
         heading: "Always up to date"
-        text: "Software Update checks ChoutesOS every day and Arch Linux every 3 days, and shows where each update comes from. On Btrfs, a snapshot before every update lets you undo it."
+        text: "Software Update checks ChoutesOS every day and Arch every 3 days, and shows where each update comes from. On Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
         image: "slide-10-security.jpg"

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The Software Update slide and its text name the sources "ChoutesOS updates" and "Arch updates", as Software Update does.
+
 ## [2026.11.05] - 2026-11-05
 
 First release of ChoutesOS.
