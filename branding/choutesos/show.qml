@@ -1,4 +1,8 @@
-import QtQuick 2.0
+/*
+    ChoutesOS installer slideshow.
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+import QtQuick 2.15
 import calamares.slideshow 1.0
 
 Presentation {
@@ -11,139 +15,93 @@ Presentation {
         onTriggered: presentation.goToNextSlide()
     }
 
-    Slide {
+    component ChoutesSlide: Slide {
+        id: slide
+        property string image
+        property string title
+        property string body
+
+        Image {
+            anchors.fill: parent
+            source: slide.image
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+        }
+
         Rectangle {
             anchors.fill: parent
-            color: "#0B0B10"
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#00000000" }
+                GradientStop { position: 0.45; color: "#33000000" }
+                GradientStop { position: 1.0; color: "#E6000000" }
+            }
         }
+
         Column {
-            anchors.centerIn: parent
-            spacing: 20
-            Image {
-                source: "logo.png"
-                width: 88
-                height: 88
-                fillMode: Image.PreserveAspectFit
-                anchors.horizontalCenter: parent.horizontalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Math.round(parent.width * 0.06)
+            spacing: 12
+
+            Rectangle {
+                width: 44
+                height: 4
+                radius: 2
+                color: "#9660F8"
             }
             Text {
-                text: "Welcome to ChoutesOS"
+                width: parent.width
+                text: slide.title
                 color: "#FFFFFF"
-                font.pixelSize: 28
-                font.bold: true
-                anchors.horizontalCenter: parent.horizontalCenter
+                font.family: "Inter"
+                font.pixelSize: 30
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
             }
             Text {
-                text: "A clean KDE Plasma desktop built for gaming and everyday use, on top of Arch Linux."
-                color: "#B8B8C8"
+                width: Math.min(parent.width, 620)
+                text: slide.body
+                color: "#D9D6E6"
+                font.family: "Inter"
                 font.pixelSize: 16
-                width: 540
+                lineHeight: 1.25
                 wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
             }
         }
     }
 
-    Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#0B0B10"
-        }
-        Column {
-            anchors.centerIn: parent
-            spacing: 20
-            Image {
-                source: "logo.png"
-                width: 88
-                height: 88
-                fillMode: Image.PreserveAspectFit
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Ready for games"
-                color: "#FFFFFF"
-                font.pixelSize: 28
-                font.bold: true
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Steam, Wine, GameMode, MangoHud and Gamescope are included, with Vulkan drivers for AMD and Intel graphics."
-                color: "#B8B8C8"
-                font.pixelSize: 16
-                width: 540
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-        }
+    ChoutesSlide {
+        image: "slide-welcome.jpg"
+        title: "Welcome to ChoutesOS"
+        body: "ChoutesOS is being installed. Everything it needs is on this installation medium, so the installation does not depend on an internet connection."
     }
 
-    Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#0B0B10"
-        }
-        Column {
-            anchors.centerIn: parent
-            spacing: 20
-            Image {
-                source: "logo.png"
-                width: 88
-                height: 88
-                fillMode: Image.PreserveAspectFit
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Get more apps"
-                color: "#FFFFFF"
-                font.pixelSize: 28
-                font.bold: true
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Bazaar gives you access to thousands of applications from Flathub. Open it from the application menu."
-                color: "#B8B8C8"
-                font.pixelSize: 16
-                width: 540
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-        }
+    ChoutesSlide {
+        image: "slide-apps.jpg"
+        title: "Your applications are ready"
+        body: "Spotify, ZapZap, Faugus Launcher, ProtonUp-Qt, Mission Center and more are installed together with the system. Bazaar, the ChoutesOS app store, finds and updates thousands of Flatpak applications."
     }
 
-    Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#0B0B10"
-        }
-        Column {
-            anchors.centerIn: parent
-            spacing: 20
-            Image {
-                source: "logo.png"
-                width: 88
-                height: 88
-                fillMode: Image.PreserveAspectFit
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Join the community"
-                color: "#FFFFFF"
-                font.pixelSize: 28
-                font.bold: true
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: "Ask questions on Discord or GitHub Discussions, and learn more at choutes.com."
-                color: "#B8B8C8"
-                font.pixelSize: 16
-                width: 540
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-        }
+    ChoutesSlide {
+        image: "slide-gaming.jpg"
+        title: "Made for gaming"
+        body: "Steam, Wine, GameMode, MangoHud and Gamescope run on the XanMod kernel, with Vulkan drivers for AMD and Intel graphics."
     }
+
+    ChoutesSlide {
+        image: "slide-updates.jpg"
+        title: "Updates you can undo"
+        body: "On Btrfs, ChoutesOS saves a snapshot before and after every system update. Btrfs Assistant restores an earlier state in a few clicks."
+    }
+
+    ChoutesSlide {
+        image: "slide-community.jpg"
+        title: "Join the community"
+        body: "Visit choutes.com and the ChoutesOS Discord server for help, news, and to share your setup."
+    }
+
+    function onActivate() { }
+    function onLeave() { }
 }

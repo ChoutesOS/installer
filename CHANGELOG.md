@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Hidden GRUB menu during normal startup, with recovery entries kept.
 - XanMod as the default kernel and the LTS kernel as a recovery kernel; both are copied from the installation medium.
 - Boot menu shown automatically when another operating system is installed.
+- Redesigned installer branding: larger window, stylesheet, welcome banner, and a new slideshow with ChoutesOS wallpapers.
+- Internet connection check on the welcome page; it is shown but not required.
+- Verification of every mandatory application of the ChoutesOS manifest (Flatpak applications, their runtimes, extensions, the Flathub remote, and native packages) before the installer reports success.
 
 ### Changed
 

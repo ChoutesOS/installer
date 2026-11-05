@@ -1,0 +1,50 @@
+/*
+    ChoutesOS installer style. The rest of the installer follows the
+    ChoutesOS Plasma colour scheme of the live session.
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+#sidebarApp {
+    border-right: 1px solid #241F35;
+}
+
+#logoApp {
+    margin-top: 18px;
+    margin-bottom: 12px;
+}
+
+#view-button-back,
+#view-button-next,
+#view-button-cancel {
+    min-height: 32px;
+    min-width: 96px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: 1px solid #3A3354;
+    background-color: #1C1929;
+    color: #EEECF6;
+}
+
+#view-button-back:hover,
+#view-button-cancel:hover {
+    background-color: #262238;
+}
+
+#view-button-next {
+    border: 1px solid #7C46F3;
+    background-color: #5B18E5;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+#view-button-next:hover {
+    background-color: #6A2AF0;
+}
+
+#view-button-back:disabled,
+#view-button-next:disabled,
+#view-button-cancel:disabled {
+    background-color: #17151F;
+    border-color: #262238;
+    color: #6E6A80;
+}

@@ -32,8 +32,8 @@ The configuration is under development. The installer has not been released yet;
 | --- | --- |
 | `settings.conf` | The installer sequence |
 | `modules/` | Module configuration (welcome, partitioning, users, boot loader, and the ChoutesOS shell steps) |
-| `scripts/` | Steps that run inside the new system (boot configuration, boot menu for other operating systems, root lock, Btrfs snapshots) |
-| `branding/choutesos/` | Calamares branding: logo, icon, colours, and the slideshow |
+| `scripts/` | Steps that run inside the new system (boot configuration, boot menu for other operating systems, root lock, Btrfs snapshots, application verification) |
+| `branding/choutesos/` | Calamares branding: logo, icon, colours, stylesheet, and the slideshow |
 
 The files are packaged as `choutesos-calamares-config` by [choutes-pkgs](https://github.com/ChoutesOS/choutes-pkgs), which pins an exact commit of this repository.
 
@@ -43,6 +43,7 @@ The files are packaged as `choutesos-calamares-config` by [choutes-pkgs](https:/
 - Kernels: the XanMod kernel (`linux-xanmod-linux-bin-x64v2`, prebuilt by the XanMod project) is the default, and the Arch Linux LTS kernel (`linux-lts`) is installed as a recovery kernel.
 - GRUB for UEFI and BIOS. The boot menu is hidden during normal startup; hold `Shift` or press `Esc` right after the firmware logo to show it and choose the LTS kernel or a fallback entry. When another operating system such as Windows is found during installation, the menu is shown at every startup instead. The firmware boot menu is not affected.
 - Snapshots with Snapper on Btrfs installations.
+- No internet connection is required. The welcome page shows whether the computer is online; the applications and packages are copied from the installation medium, and the installer checks that every mandatory application of the ChoutesOS manifest is present before it reports success.
 - No swap partition by default; the system uses compressed memory (zram).
 
 ## Related repositories
