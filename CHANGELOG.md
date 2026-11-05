@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- New installer design: a sidebar with the ChoutesOS logo and a step indicator, a navigation bar with the installation progress, a full-size slideshow, and the ChoutesOS logo on the welcome page.
+- The slideshow names ProtonPlus, which replaces ProtonUp-Qt.
 - The installer is removed from the new system as the final step, after the boot loader is installed.
 
 ### Fixed

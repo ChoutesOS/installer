@@ -1,16 +1,41 @@
 /*
-    ChoutesOS installer style. The rest of the installer follows the
+    ChoutesOS installer style. The sidebar and the navigation bar are drawn by
+    calamares-sidebar.qml and calamares-navigation.qml; the pages follow the
     ChoutesOS Plasma colour scheme of the live session.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-#sidebarApp {
-    border-right: 1px solid #241F35;
+/* Installation page: slideshow, progress bar and status message. */
+#slideshow QTabWidget::pane {
+    border: 0;
 }
 
-#logoApp {
-    margin-top: 18px;
-    margin-bottom: 12px;
+#exec-progress {
+    min-height: 18px;
+    max-height: 18px;
+    margin: 0 4px 0 20px;
+    border: 0;
+    border-radius: 9px;
+    background-color: #2A2440;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+#exec-progress::chunk {
+    border-radius: 9px;
+    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #5B18E5, stop: 1 #9660F8);
+}
+
+#exec-message {
+    padding: 2px 20px 10px 20px;
+    color: #B4AFC8;
+}
+
+/* Sidebar and buttons of the widget panels (sidebar: widget, navigation: widget). */
+#sidebarApp {
+    border-right: 1px solid #241F35;
 }
 
 #view-button-back,

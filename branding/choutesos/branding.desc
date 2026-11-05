@@ -6,8 +6,9 @@ welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 1100px,700px
 windowPlacement: center
-sidebar: widget
-navigation: widget
+# Own sidebar and navigation bar: calamares-sidebar.qml and calamares-navigation.qml.
+sidebar: qml
+navigation: qml
 
 strings:
     productName:         ChoutesOS
@@ -26,13 +27,14 @@ strings:
 images:
     productLogo:    "logo.png"
     productIcon:    "icon.png"
+    productBanner:  "banner.png"
     productWelcome: "welcome.png"
 
 slideshow: "show.qml"
 slideshowAPI: 2
 
 style:
-    SidebarBackground:        "#0E0C16"
+    SidebarBackground:        "#0B0912"
     SidebarText:              "#C9C5D9"
     SidebarTextCurrent:       "#FFFFFF"
     SidebarBackgroundCurrent: "#5B18E5"
