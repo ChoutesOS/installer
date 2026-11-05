@@ -10,28 +10,14 @@ python3 - "${list}" <<'PY'
 import json, subprocess, sys
 data = json.load(open(sys.argv[1]))
 failed = []
-
-def flatpak_list(*args):
-    out = subprocess.run(["flatpak", "list", "--system", *args],
-                         capture_output=True, text=True).stdout
-    return set(out.split())
-
-# Installed IDs and runtime refs ("org.freedesktop.Platform/x86_64/25.08").
-# Extensions are installed once for every runtime version in use, so an extension ID
-# alone is ambiguous for "flatpak info"; the listings are compared instead.
-apps = flatpak_list("--app", "--columns=application")
-runtime_ids = flatpak_list("--runtime", "--columns=application")
-runtime_refs = flatpak_list("--runtime", "--columns=ref")
-
 for app in data["flatpak"]:
-    if app["kind"] == "app":
-        ok = app["id"] in apps
-        if ok:
-            runtime = subprocess.run(["flatpak", "info", "--system", "--show-runtime", app["id"]],
-                                     capture_output=True, text=True).stdout.strip()
-            ok = runtime in runtime_refs
-    else:
-        ok = app["id"] in runtime_ids
+    ok = subprocess.run(["flatpak", "info", "--system", app["id"]],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if ok and app["kind"] == "app":
+        runtime = subprocess.run(["flatpak", "info", "--system", "--show-runtime", app["id"]],
+                                 capture_output=True, text=True).stdout.strip()
+        ok = subprocess.run(["flatpak", "info", "--system", runtime],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     print(("ok      " if ok else "MISSING ") + f"flatpak {app['id']}")
     if not ok and app["mandatory"]:
         failed.append(app["name"])
