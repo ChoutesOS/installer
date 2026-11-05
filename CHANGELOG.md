@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Sidebar: the version is centred and easier to read; the About button is removed, so a longer version no longer overlaps it.
 - The installer shows the version of the installation medium (`VERSION_ID` of `os-release`) instead of a fixed version.
 - Network page: the Wi-Fi panel is always shown when "Connect to the internet" is chosen; it lists the Wi-Fi networks, offers to turn Wi-Fi on, or explains what to do on computers without a Wi-Fi adapter.
 - New slideshow: twelve slides with new artwork (desktop, applications, app store, gaming, games, performance, drivers, updates, security, LongVek MC, community), animated transitions, a slide counter, and a progress line.

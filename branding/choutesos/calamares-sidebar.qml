@@ -210,47 +210,15 @@ Rectangle {
             color: "#221D33"
         }
 
-        Item {
+        // Version of the installation medium, centred under the steps.
+        Text {
             width: parent.width
-            height: 22
-
-            Text {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: Branding.versionedName()
-                color: sidebar.textDim
-                font.family: "Inter"
-                font.pixelSize: 11
-            }
-
-            Rectangle {
-                id: aboutButton
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: aboutLabel.implicitWidth + 16
-                height: 22
-                radius: 11
-                color: aboutArea.containsMouse ? "#2A2440" : "transparent"
-                border.width: 1
-                border.color: "#2A2440"
-
-                Text {
-                    id: aboutLabel
-                    anchors.centerIn: parent
-                    text: qsTr("About")
-                    color: aboutArea.containsMouse ? "#FFFFFF" : sidebar.textMuted
-                    font.family: "Inter"
-                    font.pixelSize: 11
-                }
-
-                MouseArea {
-                    id: aboutArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (typeof debug !== "undefined") debug.about()
-                }
-            }
+            horizontalAlignment: Text.AlignHCenter
+            text: Branding.versionedName()
+            color: sidebar.textMuted
+            font.family: "Inter"
+            font.pixelSize: 11
+            elide: Text.ElideRight
         }
     }
 }
