@@ -14,7 +14,7 @@ Configuration, branding, and slideshow for the [Calamares](https://calamares.io)
 
 ## Status
 
-The configuration is under development and is tested in virtual machines (UEFI and BIOS). ChoutesOS images will be published on [choutes.com](https://choutes.com).
+This configuration is used by the installer of ChoutesOS 2026.11.05, the first release. Changes reach new images; installed systems are not affected by it.
 
 ## Repository layout
 
@@ -55,3 +55,8 @@ ChoutesOS is an independent project and is not affiliated with Arch Linux.
 Source code and documentation in this repository are licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 
 The ChoutesOS name, logo and wallpapers are not covered by that license.
+
+---
+
+<sub>ChoutesOS is copyrighted since 2026 by Muhammad Wafiq. The ChoutesOS name, logo, and artwork are trademarks of Muhammad Wafiq. All rights reserved.<br>
+Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Arch Linux, KDE, and Plasma are trademarks of their respective owners.</sub>
