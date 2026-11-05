@@ -2,7 +2,9 @@
 componentName: choutesos
 
 welcomeStyleCalamares: false
-welcomeExpandingLogo: false
+# The welcome page shows a picture of the ChoutesOS desktop (welcome.png), scaled to the
+# free space of the page.
+welcomeExpandingLogo: true
 # The live session of the installation medium shows only the installer.
 windowExpanding: fullscreen
 windowSize: 1100px,700px

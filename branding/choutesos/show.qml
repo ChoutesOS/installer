@@ -231,7 +231,7 @@ Presentation {
         image: "slide-11-partner.jpg"
         label: "FRIENDS OF CHOUTESOS"
         heading: "LongVek MC"
-        text: "LongVek MC is a friend of the ChoutesOS project. Visit longvekmc.ink."
+        text: "LongVek MC is a friend of ChoutesOS. Visit longvekmc.ink."
     }
     ChoutesSlide {
         image: "slide-12-community.jpg"

@@ -14,7 +14,7 @@ Configuration, branding, and slideshow for the [Calamares](https://calamares.io)
 
 ## Status
 
-This configuration is used by the installer of ChoutesOS 2026.11.05, the first release. Changes reach new images; installed systems are not affected by it.
+This configuration is used by the installer of ChoutesOS 2026.11.06, the first release. Changes reach new images; installed systems are not affected by it.
 
 ## Repository layout
 
@@ -58,5 +58,5 @@ The ChoutesOS name, logo and wallpapers are not covered by that license.
 
 ---
 
-<sub>ChoutesOS is copyrighted since 2026 by the ChoutesOS project. The ChoutesOS name, logo, and artwork are trademarks of the ChoutesOS project. All rights reserved.<br>
+<sub>© 2026 ChoutesOS. All rights reserved. ChoutesOS and the ChoutesOS logo are trademarks of ChoutesOS.<br>
 Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Arch Linux, KDE, and Plasma are trademarks of their respective owners.</sub>
