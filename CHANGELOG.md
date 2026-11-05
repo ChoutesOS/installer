@@ -24,4 +24,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Installation failed with "Failed to load preset: /etc/mkinitcpio.d/linux.preset": the initcpio module built only the kernel named `linux`, which ChoutesOS no longer installs. It now builds the initramfs of every installed kernel.
+
 - The GRUB menu was shown at every startup because the values of the existing `/etc/default/grub` took precedence over the installer defaults (`always_use_defaults`).
