@@ -24,6 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The installer shows the version of the installation medium (`VERSION_ID` of `os-release`) instead of a fixed version.
+- Network page: the Wi-Fi panel is always shown when "Connect to the internet" is chosen; it lists the Wi-Fi networks, offers to turn Wi-Fi on, or explains what to do on computers without a Wi-Fi adapter.
+- New slideshow: twelve slides with new artwork (desktop, applications, app store, gaming, games, performance, drivers, updates, security, LongVek MC, community), animated transitions, a slide counter, and a progress line.
 - The Support button and the support links of the installer point to the ChoutesOS Discord server and choutes.com.
 - README: help and bug reports through the ChoutesOS Discord server.
 - The navigation buttons follow the Plasma button style (icon, thin border, purple border for the main action). With "Connect to the internet" chosen on the Network page, Next is available only once the computer is online.

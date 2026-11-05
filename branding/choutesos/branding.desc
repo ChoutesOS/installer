@@ -14,10 +14,12 @@ navigation: qml
 strings:
     productName:         ChoutesOS
     shortProductName:    ChoutesOS
-    version:             "2026.11"
-    shortVersion:        "2026.11"
-    versionedName:       ChoutesOS 2026.11
-    shortVersionedName:  ChoutesOS 2026.11
+    # The version of the installation medium (YYYY.MM.DD); the image build adds it to
+    # os-release as VERSION_ID.
+    version:             "${VERSION_ID}"
+    shortVersion:        "${VERSION_ID}"
+    versionedName:       "ChoutesOS ${VERSION_ID}"
+    shortVersionedName:  "ChoutesOS ${VERSION_ID}"
     bootloaderEntryName: ChoutesOS
     productUrl:          https://choutes.com
     supportUrl:          https://discord.gg/nYdsKv7Fra

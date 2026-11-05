@@ -255,14 +255,14 @@ Rectangle {
             title: qsTr("Connect to the internet")
             text: page.online
                   ? qsTr("Connected. You can continue.")
-                  : (devices.wirelessDeviceAvailable
-                     ? qsTr("Choose a Wi-Fi network below, or connect a network cable. Next is available once you are online.")
-                     : qsTr("No Wi-Fi adapter was found. Connect a network cable; Next is available once you are online."))
+                  : qsTr("Choose a Wi-Fi network below, or connect a network cable. Next is available once you are online.")
         }
     }
 
-    // Wi-Fi networks, shown when "Connect to the internet" is chosen.
+    // Wi-Fi networks, shown when "Connect to the internet" is chosen. The panel is always
+    // there, so it is clear what to do on computers without Wi-Fi or with Wi-Fi turned off.
     Rectangle {
+        id: wifiPanel
         anchors.top: content.bottom
         anchors.topMargin: 14
         anchors.bottom: parent.bottom
@@ -273,23 +273,120 @@ Rectangle {
         color: "#1A1726"
         border.width: 1
         border.color: "#2E2843"
-        visible: page.mode === "online" && devices.wirelessDeviceAvailable
+        visible: page.mode === "online"
+        opacity: visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200 } }
         clip: true
 
-        Text {
+        readonly property bool hasAdapter: devices.wirelessDeviceAvailable
+        readonly property bool wifiOn: enabledConnections.wirelessEnabled
+
+        // Header: title, and the state of the search.
+        Item {
+            id: wifiHeader
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 48
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Wi-Fi networks")
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                visible: wifiPanel.hasAdapter && wifiPanel.wifiOn
+                text: wifiList.count > 0 ? qsTr("%n network(s) found", "", wifiList.count) : qsTr("Searching…")
+                color: "#B4AFC8"
+                font.family: "Inter"
+                font.pixelSize: 12
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: "#2E2843"
+            }
+        }
+
+        // No Wi-Fi adapter, or Wi-Fi turned off.
+        Column {
             anchors.centerIn: parent
-            visible: !enabledConnections.wirelessEnabled
-            text: qsTr("Wi-Fi is turned off.")
-            color: "#B4AFC8"
-            font.family: "Inter"
-            font.pixelSize: 13
+            anchors.verticalCenterOffset: 20
+            width: parent.width - 80
+            spacing: 10
+            visible: !wifiPanel.hasAdapter || !wifiPanel.wifiOn
+
+            Kirigami.Icon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 40
+                height: 40
+                source: wifiPanel.hasAdapter ? "network-wireless-disconnected" : "network-wired"
+                fallback: "network-wireless"
+                opacity: 0.8
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: wifiPanel.hasAdapter ? qsTr("Wi-Fi is turned off") : qsTr("No Wi-Fi adapter on this computer")
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: wifiPanel.hasAdapter
+                      ? qsTr("Turn on Wi-Fi to see the networks around you.")
+                      : qsTr("Wi-Fi networks are listed here on computers with a Wi-Fi adapter. Connect a network cable, or choose Install offline: everything ChoutesOS needs is on this installation medium.")
+                color: "#B4AFC8"
+                font.family: "Inter"
+                font.pixelSize: 13
+                lineHeight: 1.2
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: wifiPanel.hasAdapter
+                width: 150
+                height: 38
+                radius: 10
+                color: turnOnArea.containsMouse ? "#6A2AF0" : "#5B18E5"
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("Turn on Wi-Fi")
+                    color: "#FFFFFF"
+                    font.family: "Inter"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                }
+                MouseArea {
+                    id: turnOnArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: handler.enableWireless(true)
+                }
+            }
         }
 
         ListView {
             id: wifiList
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: wifiHeader.bottom
+            anchors.bottom: parent.bottom
             anchors.margins: 6
-            visible: enabledConnections.wirelessEnabled
+            visible: wifiPanel.hasAdapter && wifiPanel.wifiOn
             model: wifiModel
             clip: true
             spacing: 2
