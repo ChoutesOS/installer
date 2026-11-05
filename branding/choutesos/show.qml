@@ -177,7 +177,7 @@ Presentation {
         image: "slide-02-desktop.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
-        text: "KDE Plasma with the ChoutesOS theme, icons, cursor, and wallpapers, set up so that you can start right away."
+        text: "KDE Plasma with the ChoutesOS theme in dark and light, its own icons, cursor, and wallpapers, set up so that you can start right away."
     }
     ChoutesSlide {
         image: "slide-03-apps.jpg"
@@ -213,13 +213,13 @@ Presentation {
         image: "slide-08-drivers.jpg"
         label: "DRIVERS"
         heading: "Drivers that just work"
-        text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Drivers & Hardware shows what your computer uses and installs what is missing."
+        text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Driver Manager checks your hardware and installs what is still missing in one click."
     }
     ChoutesSlide {
         image: "slide-09-updates.jpg"
         label: "UPDATES"
-        heading: "Updates you can undo"
-        text: "On Btrfs, ChoutesOS saves a snapshot before and after every system update. Btrfs Assistant restores an earlier state in a few clicks."
+        heading: "Always up to date"
+        text: "Software Update checks ChoutesOS every day and Arch Linux every 3 days, and shows where each update comes from. On Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
         image: "slide-10-security.jpg"

@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Slideshow: real screenshots of ChoutesOS on the desktop, games, and performance slides; new Driver Manager and Software Update slides.
+- New Multimedia page: "Install multimedia codecs" (chosen by default); without it, the codec packages that nothing else needs are removed after the installation.
 - Sidebar: the version is centred and easier to read; the About button is removed, so a longer version no longer overlaps it.
 - The installer shows the version of the installation medium (`VERSION_ID` of `os-release`) instead of a fixed version.
 - Network page: the Wi-Fi panel is always shown when "Connect to the internet" is chosen; it lists the Wi-Fi networks, offers to turn Wi-Fi on, or explains what to do on computers without a Wi-Fi adapter.
