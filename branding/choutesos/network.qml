@@ -29,6 +29,7 @@ Rectangle {
     }
     function publish() {
         shared.setValue("networkPending", page.mode === "online" && !page.online)
+        shared.setValue("mode", page.mode)      // read by online-update.sh
         shared.sync()
     }
     onModeChanged: publish()

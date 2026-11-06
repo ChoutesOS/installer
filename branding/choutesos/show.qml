@@ -178,7 +178,7 @@ Presentation {
         image: "slide-02-desktop.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
-        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, and your favourite applications one click away in the menu."
+        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, and the applications you use every day one click away."
     }
     ChoutesSlide {
         image: "slide-03-themes.jpg"
@@ -188,9 +188,9 @@ Presentation {
     }
     ChoutesSlide {
         image: "slide-04-store.jpg"
-        label: "APP STORE"
-        heading: "Thousands of apps in the App Store"
-        text: "The ChoutesOS App Store installs applications and games from Flathub and the AUR in a few clicks, shows who makes them, and keeps them up to date."
+        label: "CHOUTESOS STORE"
+        heading: "Thousands of apps in the ChoutesOS Store"
+        text: "The ChoutesOS Store installs applications and games from Flathub and the AUR in a few clicks, shows who makes them, and keeps them up to date."
     }
     ChoutesSlide {
         image: "slide-05-gaming.jpg"
@@ -238,7 +238,7 @@ Presentation {
         image: "slide-12-updates.jpg"
         label: "UPDATES"
         heading: "Always up to date"
-        text: "The App Store checks for updates in the background and tells you when updates or a new version of ChoutesOS are ready. One click installs everything; on Btrfs, a snapshot before every update lets you undo it."
+        text: "The ChoutesOS Store checks for updates in the background and tells you when updates or a new version of ChoutesOS are ready. One click and one password install everything; on Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
         image: "slide-13-login.jpg"

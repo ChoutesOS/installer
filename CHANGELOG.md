@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS 2026.11.07
+
+- Online installation: with "Connect to the internet" chosen and the computer online, the new system gets the newest ChoutesOS updates before its boot files are made (`online-update.sh`).
+- New last page (`finishedq`, `finished.qml`): after a successful installation the computer restarts by itself after 15 seconds, with a countdown; Restart Now and Stay in the Live System. Nothing restarts after a failure.
+- New welcome picture of the ChoutesOS desktop; the slides show the ChoutesOS Store, the new desktop, and the corrected login screen clock.
+- README: the trademark notice of other projects is removed.
+
 ### Changed
 
 - The disk step no longer chooses "Erase disk" in advance. When Calamares finds another operating system (for example Windows) with os-prober, "Install alongside" is offered to keep it and start both; nothing is erased without choosing it.
