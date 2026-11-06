@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The disk step no longer chooses "Erase disk" in advance. When Calamares finds another operating system (for example Windows) with os-prober, "Install alongside" is offered to keep it and start both; nothing is erased without choosing it.
+- `GRUB_DISABLE_OS_PROBER=false` is written by `grubcfg` before the boot loader is installed, so other operating systems get their own boot menu entries.
+- The slides about updates and Bazaar describe Software Update: one system update for ChoutesOS and Arch, and the Flatpak applications.
+
 ## [2026.11.06] - 2026-11-06
 
 First release of ChoutesOS.

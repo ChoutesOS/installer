@@ -189,7 +189,7 @@ Presentation {
         image: "slide-04-store.jpg"
         label: "APP STORE"
         heading: "Thousands of apps in Bazaar"
-        text: "Bazaar, the ChoutesOS app store, installs and updates applications from Flathub in a few clicks."
+        text: "Bazaar, the ChoutesOS app store, installs applications from Flathub in a few clicks. Software Update keeps them up to date."
     }
     ChoutesSlide {
         image: "slide-05-gaming.jpg"
@@ -219,7 +219,7 @@ Presentation {
         image: "slide-09-updates.jpg"
         label: "UPDATES"
         heading: "Always up to date"
-        text: "Software Update checks ChoutesOS every day and Arch every 3 days, and shows where each update comes from. On Btrfs, a snapshot before every update lets you undo it."
+        text: "Software Update checks after you log in, installs ChoutesOS and Arch together as one system update, and updates your Flatpak applications. On Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
         image: "slide-10-security.jpg"
