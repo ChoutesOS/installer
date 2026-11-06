@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The disk step no longer chooses "Erase disk" in advance. When Calamares finds another operating system (for example Windows) with os-prober, "Install alongside" is offered to keep it and start both; nothing is erased without choosing it.
 - `GRUB_DISABLE_OS_PROBER=false` is written by `grubcfg` before the boot loader is installed, so other operating systems get their own boot menu entries.
 - The slides about updates and applications describe the ChoutesOS App Store, which replaces Bazaar and Software Update.
+- New slideshow with thirteen slides made from screenshots of ChoutesOS (Welcome, the desktop, light and dark themes, the App Store, Driver Manager, the system) and of games played on ChoutesOS; the App Store now installs from Flathub and the AUR, and tells about updates and new ChoutesOS versions in the background.
+
+### Removed
+
+- The partner slide.
 
 ## [2026.11.06] - 2026-11-06
 

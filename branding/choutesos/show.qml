@@ -1,10 +1,11 @@
 /*
     ChoutesOS installer slideshow, shown while the system is installed.
 
-    Twelve slides. Each one fades in over the dark background while its artwork settles
-    from a slight zoom; the label, title and text follow one after the other, and the
-    artwork then drifts very slowly until the next slide. The counter and the line at the
-    bottom show the position and the time until the next slide.
+    Thirteen slides: screenshots of ChoutesOS and of games played on it. Each one fades in
+    over the dark background while its artwork settles from a slight zoom; the label, title
+    and text follow one after the other, and the artwork then drifts very slowly until the
+    next slide. The counter and the line at the bottom show the position and the time until
+    the next slide.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -177,67 +178,73 @@ Presentation {
         image: "slide-02-desktop.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
-        text: "KDE Plasma with the ChoutesOS theme in dark and light, its own icons, cursor, and wallpapers, set up so that you can start right away."
+        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, set up so that you can start right away."
     }
     ChoutesSlide {
-        image: "slide-03-apps.jpg"
-        label: "APPLICATIONS"
-        heading: "Ready on the first start"
-        text: "Spotify, ZapZap, Vesktop, the Helium browser, Steam, and the everyday KDE tools are installed together with the system."
+        image: "slide-03-themes.jpg"
+        label: "YOUR STYLE"
+        heading: "Light, dark, or both"
+        text: "Choose ChoutesOS Light or ChoutesOS Dark, or let the desktop switch between them by itself during the day."
     }
     ChoutesSlide {
         image: "slide-04-store.jpg"
         label: "APP STORE"
         heading: "Thousands of apps in the App Store"
-        text: "The ChoutesOS App Store installs applications and games from Flathub, Arch Linux, and the AUR in a few clicks, and keeps them up to date."
+        text: "The ChoutesOS App Store installs applications and games from Flathub and the AUR in a few clicks, shows who makes them, and keeps them up to date."
     }
     ChoutesSlide {
         image: "slide-05-gaming.jpg"
         label: "GAMING"
         heading: "Made for gaming"
-        text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready, so Windows games run without extra setup."
+        text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready from the first start, so your games run without extra setup."
     }
     ChoutesSlide {
-        image: "slide-06-launchers.jpg"
-        label: "GAMES"
+        image: "slide-06-windows-games.jpg"
+        label: "WINDOWS GAMES"
+        heading: "Your Windows games, ready to play"
+        text: "Proton and Wine run most Windows games from Steam and other stores. Faugus Launcher adds games from outside Steam in a few clicks."
+    }
+    ChoutesSlide {
+        image: "slide-07-games.jpg"
+        label: "EVERY GAME"
         heading: "Every kind of game"
-        text: "Faugus Launcher for games from other stores, Prism Launcher for Minecraft, Sober for Roblox, and ProtonPlus for newer Proton versions."
+        text: "Sober for Roblox, Prism Launcher for Minecraft, and ProtonPlus for newer Proton versions are installed together with the system."
     }
     ChoutesSlide {
-        image: "slide-07-performance.jpg"
+        image: "slide-08-performance.jpg"
         label: "PERFORMANCE"
         heading: "Tuned for speed"
-        text: "The XanMod kernel, compressed memory, an I/O scheduler for each disk, and kernel settings for games keep the system responsive."
+        text: "The XanMod kernel, compressed memory, an I/O scheduler for each disk, and kernel settings for games keep the system fast and responsive."
     }
     ChoutesSlide {
-        image: "slide-08-drivers.jpg"
+        image: "slide-09-system.jpg"
+        label: "UNDER THE HOOD"
+        heading: "A modern base"
+        text: "KDE Plasma 6 on Wayland, the Btrfs file system, and the newest drivers, on a fast rolling-release base that is always up to date."
+    }
+    ChoutesSlide {
+        image: "slide-10-drivers.jpg"
         label: "DRIVERS"
         heading: "Drivers that just work"
         text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Driver Manager checks your hardware and installs what is still missing in one click."
     }
     ChoutesSlide {
-        image: "slide-09-updates.jpg"
+        image: "slide-11-updates.jpg"
         label: "UPDATES"
         heading: "Always up to date"
-        text: "The App Store checks for updates after you log in, installs ChoutesOS and Arch together as one system update, updates your applications, and recommends a restart. On Btrfs, a snapshot before every update lets you undo it."
+        text: "The App Store checks for updates in the background and tells you when updates or a new version of ChoutesOS are ready. One click installs everything; on Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
-        image: "slide-10-security.jpg"
+        image: "slide-12-security.jpg"
         label: "SECURITY"
         heading: "Secure by default"
         text: "A firewall from the first start, signed packages for every update, and applications that run in their own sandbox."
     }
     ChoutesSlide {
-        image: "slide-11-partner.jpg"
-        label: "FRIENDS OF CHOUTESOS"
-        heading: "LongVek MC"
-        text: "LongVek MC is a friend of ChoutesOS. Visit longvekmc.ink."
-    }
-    ChoutesSlide {
-        image: "slide-12-community.jpg"
+        image: "slide-13-community.jpg"
         label: "COMMUNITY"
         heading: "Join the community"
-        text: "Get help, report problems, and share your setup on the ChoutesOS Discord server. News and guides are on choutes.com."
+        text: "Get help, report problems, and share your setup on the ChoutesOS Discord server. Guides and downloads are on choutes.com."
     }
 
     // Position and time until the next slide.
