@@ -1,7 +1,7 @@
 /*
     ChoutesOS installer slideshow, shown while the system is installed.
 
-    Thirteen slides: screenshots of ChoutesOS and of games played on it. Each one fades in
+    Fifteen slides: screenshots of ChoutesOS and of games played on it. Each one fades in
     over the dark background while its artwork settles from a slight zoom; the label, title
     and text follow one after the other, and the artwork then drifts very slowly until the
     next slide. The counter and the line at the bottom show the position and the time until
@@ -178,13 +178,13 @@ Presentation {
         image: "slide-02-desktop.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
-        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, set up so that you can start right away."
+        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, and your favourite applications one click away in the menu."
     }
     ChoutesSlide {
         image: "slide-03-themes.jpg"
         label: "YOUR STYLE"
         heading: "Light, dark, or both"
-        text: "Choose ChoutesOS Light or ChoutesOS Dark, or let the desktop switch between them by itself during the day."
+        text: "Choose ChoutesOS Light or ChoutesOS Dark, or let the desktop switch between them by itself during the day. The ChoutesOS applications follow your choice and your accent colour."
     }
     ChoutesSlide {
         image: "slide-04-store.jpg"
@@ -223,25 +223,37 @@ Presentation {
         text: "KDE Plasma 6 on Wayland, the Btrfs file system, and the newest drivers, on a fast rolling-release base that is always up to date."
     }
     ChoutesSlide {
-        image: "slide-10-drivers.jpg"
+        image: "slide-10-memory.jpg"
+        label: "LIGHTWEIGHT"
+        heading: "Light on your computer"
+        text: "After you log in, ChoutesOS uses about 1 GB of memory, so it runs well with 4 GB and leaves the rest to your games and applications."
+    }
+    ChoutesSlide {
+        image: "slide-11-drivers.jpg"
         label: "DRIVERS"
         heading: "Drivers that just work"
         text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Driver Manager checks your hardware and installs what is still missing in one click."
     }
     ChoutesSlide {
-        image: "slide-11-updates.jpg"
+        image: "slide-12-updates.jpg"
         label: "UPDATES"
         heading: "Always up to date"
         text: "The App Store checks for updates in the background and tells you when updates or a new version of ChoutesOS are ready. One click installs everything; on Btrfs, a snapshot before every update lets you undo it."
     }
     ChoutesSlide {
-        image: "slide-12-security.jpg"
+        image: "slide-13-login.jpg"
+        label: "LOGIN SCREEN"
+        heading: "A login screen of its own"
+        text: "Your accounts with their pictures, a clock in your format, and the light or dark colours and accent colour you choose, on every screen size."
+    }
+    ChoutesSlide {
+        image: "slide-14-security.jpg"
         label: "SECURITY"
         heading: "Secure by default"
         text: "A firewall from the first start, signed packages for every update, and applications that run in their own sandbox."
     }
     ChoutesSlide {
-        image: "slide-13-community.jpg"
+        image: "slide-15-community.jpg"
         label: "COMMUNITY"
         heading: "Join the community"
         text: "Get help, report problems, and share your setup on the ChoutesOS Discord server. Guides and downloads are on choutes.com."
