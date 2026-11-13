@@ -1,5 +1,5 @@
 /*
-    ChoutesOS installer, last page. After a successful installation the computer restarts by
+    Choutes Project installer, last page. After a successful installation the computer restarts by
     itself after 15 seconds: a ring empties and the number counts down every second. Restart
     Now restarts at once; Stay in the Live System stops the countdown. When the installation
     failed, nothing restarts: the page says what went wrong.
@@ -137,7 +137,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: page.failed ? qsTr("The installation did not finish")
-                              : qsTr("ChoutesOS is installed")
+                              : qsTr("Choutes Project is installed")
             color: "#FFFFFF"
             font.family: "Inter"
             font.pixelSize: 30
@@ -150,7 +150,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             text: page.failed
                   ? (config.failureMessage !== "" ? config.failureMessage
-                     : qsTr("Ask on the ChoutesOS Discord server for help, and send the installation log (installation.log in the home folder of the live system)."))
+                     : qsTr("Ask on the Choutes Project Discord server for help, and send the installation log (installation.log in the home folder of the live system)."))
                   : page.stopped
                     ? qsTr("Restart the computer when you are ready. Remove the installation medium when the screen goes dark.")
                     : qsTr("Your computer restarts by itself in %n second(s). Remove the installation medium when the screen goes dark.", "", page.secondsLeft)

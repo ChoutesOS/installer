@@ -1,7 +1,7 @@
 /*
-    ChoutesOS installer navigation bar: step progress, Cancel, Back, and Next.
+    Choutes Project installer navigation bar: step progress, Cancel, Back, and Next.
     On the last page there is only "Restart Now": the installation is complete and the
-    computer starts ChoutesOS from the disk.
+    computer starts Choutes Project from the disk.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -85,8 +85,8 @@ Rectangle {
         }
     }
 
-    // Buttons in the style of the Plasma buttons: dark, thin border, icon and text. The
-    // main action has the ChoutesOS purple border.
+    // Buttons in the style of the desktop buttons: dark, thin border, icon and text. The
+    // main action has the Choutes Project purple border.
     component NavButton: Rectangle {
         id: button
         property string label

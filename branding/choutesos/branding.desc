@@ -2,7 +2,7 @@
 componentName: choutesos
 
 welcomeStyleCalamares: false
-# The welcome page shows a picture of the ChoutesOS desktop (welcome.png), scaled to the
+# The welcome page shows a picture of the Choutes Project desktop (welcome.png), scaled to the
 # free space of the page.
 welcomeExpandingLogo: true
 # The live session of the installation medium shows only the installer.
@@ -14,17 +14,17 @@ sidebar: qml
 navigation: qml
 
 strings:
-    productName:         ChoutesOS
-    shortProductName:    ChoutesOS
+    productName:         Choutes Project
+    shortProductName:    Choutes Project
     # The version of the installation medium (YYYY.MM.DD); the image build adds it to
     # os-release as VERSION_ID.
     version:             "${VERSION_ID}"
     shortVersion:        "${VERSION_ID}"
-    versionedName:       "ChoutesOS ${VERSION_ID}"
-    shortVersionedName:  "ChoutesOS ${VERSION_ID}"
-    bootloaderEntryName: ChoutesOS
-    productUrl:          https://choutes.com
-    supportUrl:          https://discord.gg/nYdsKv7Fra
+    versionedName:       "Choutes Project ${VERSION_ID}"
+    shortVersionedName:  "Choutes Project ${VERSION_ID}"
+    bootloaderEntryName: Choutes
+    productUrl:          https://choutes.com/os
+    supportUrl:          https://help.choutes.com
     knownIssuesUrl:      https://choutes.com
     releaseNotesUrl:     https://choutes.com
     donateUrl:           https://sociabuzz.com/choutesos/donate

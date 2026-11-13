@@ -1,5 +1,5 @@
 /*
-    ChoutesOS installer sidebar: the ChoutesOS logo and a vertical step indicator.
+    Choutes Project installer sidebar: the Choutes Project logo and a vertical step indicator.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0

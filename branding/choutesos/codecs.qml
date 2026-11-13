@@ -1,5 +1,5 @@
 /*
-    ChoutesOS installer page: multimedia codecs. The codecs are on the installation medium;
+    Choutes Project installer page: multimedia codecs. The codecs are on the installation medium;
     without the tick, the codec packages that nothing else needs are removed after the
     installation (shellprocess@codecs). The choice is shared through the installer settings file.
     SPDX-License-Identifier: GPL-3.0-or-later

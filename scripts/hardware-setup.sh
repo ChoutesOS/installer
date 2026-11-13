@@ -55,8 +55,8 @@ case "${virt}" in
   *) log "guest tools are kept" ;;
 esac
 
-# Laptops and desktops with two graphics processors: Plasma can start applications on
-# the dedicated one ("Run using dedicated graphics card").
+# Laptops and desktops with two graphics processors: applications can be started on the
+# dedicated one (switcheroo-control).
 if [ "${#gpus[@]}" -ge 2 ] && [ "${virt}" = none ]; then
   systemctl enable switcheroo-control.service >/dev/null 2>&1 \
     && log "two graphics processors: switcheroo-control enabled" \

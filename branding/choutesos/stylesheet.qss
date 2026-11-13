@@ -1,7 +1,7 @@
 /*
-    ChoutesOS installer style. The sidebar and the navigation bar are drawn by
+    Choutes Project installer style. The sidebar and the navigation bar are drawn by
     calamares-sidebar.qml and calamares-navigation.qml; the pages follow the
-    ChoutesOS Plasma colour scheme of the live session.
+    colours of the installer.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 

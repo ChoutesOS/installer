@@ -1,7 +1,7 @@
 /*
-    ChoutesOS installer slideshow, shown while the system is installed.
+    Choutes Project installer slideshow, shown while the system is installed.
 
-    Fifteen slides: screenshots of ChoutesOS and of games played on it. Each one fades in
+    Fifteen slides: screenshots of Choutes Project and of games played on it. Each one fades in
     over the dark background while its artwork settles from a slight zoom; the label, title
     and text follow one after the other, and the artwork then drifts very slowly until the
     next slide. The counter and the line at the bottom show the position and the time until
@@ -169,94 +169,64 @@ Presentation {
     }
 
     ChoutesSlide {
-        image: "slide-01-welcome.jpg"
+        image: "slide-07-kontur.jpg"
         label: "WELCOME"
-        heading: "Welcome to ChoutesOS"
-        text: "ChoutesOS is being installed. Everything it needs is on this installation medium, so the installation takes a few minutes and needs no internet connection."
+        heading: "Welcome to Choutes Project"
+        text: "Choutes Project is being installed. Your applications, games, and drivers are installed together with the system, so the computer is ready from the first start."
     }
     ChoutesSlide {
-        image: "slide-02-desktop.jpg"
+        image: "slide-02-cahaya.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
-        text: "KDE Plasma with the ChoutesOS theme, its own icons, cursor, sounds, and wallpapers, and the applications you use every day one click away."
+        text: "A fast desktop with a centred bar, a classic bar, a top bar with a dock, or a clock bar with a dock. Change the layout, the theme, and the colours in Settings."
     }
     ChoutesSlide {
-        image: "slide-03-themes.jpg"
-        label: "YOUR STYLE"
-        heading: "Light, dark, or both"
-        text: "Choose ChoutesOS Light or ChoutesOS Dark, or let the desktop switch between them by itself during the day. The ChoutesOS applications follow your choice and your accent colour."
+        image: "slide-12-gradien.jpg"
+        label: "THEMES"
+        heading: "Dark or light"
+        text: "Choose the dark or the light theme and an accent colour. The desktop, the applications, and the login screen follow your choice."
     }
     ChoutesSlide {
-        image: "slide-04-store.jpg"
-        label: "CHOUTESOS STORE"
-        heading: "Thousands of apps in the ChoutesOS Store"
-        text: "The ChoutesOS Store installs applications and games from Flathub and the AUR in a few clicks, shows who makes them, and keeps them up to date."
+        image: "slide-05-grid.jpg"
+        label: "SOFTWARE"
+        heading: "Software in a few clicks"
+        text: "Software installs applications and games from Flathub and the AUR, shows the download size before you install, and keeps everything up to date."
     }
     ChoutesSlide {
-        image: "slide-05-gaming.jpg"
+        image: "slide-08-bintang.jpg"
         label: "GAMING"
-        heading: "Made for gaming"
-        text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready from the first start, so your games run without extra setup."
+        heading: "Ready for games"
+        text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready from the first start. Faugus Launcher adds Windows games from outside Steam."
     }
     ChoutesSlide {
-        image: "slide-06-windows-games.jpg"
-        label: "WINDOWS GAMES"
-        heading: "Your Windows games, ready to play"
-        text: "Proton and Wine run most Windows games from Steam and other stores. Faugus Launcher adds games from outside Steam in a few clicks."
-    }
-    ChoutesSlide {
-        image: "slide-07-games.jpg"
-        label: "EVERY GAME"
-        heading: "Every kind of game"
-        text: "Sober for Roblox, Prism Launcher for Minecraft, and ProtonPlus for newer Proton versions are installed together with the system."
-    }
-    ChoutesSlide {
-        image: "slide-08-performance.jpg"
+        image: "slide-04-gelombang.jpg"
         label: "PERFORMANCE"
-        heading: "Tuned for speed"
-        text: "The XanMod kernel, compressed memory, an I/O scheduler for each disk, and kernel settings for games keep the system fast and responsive."
+        heading: "Fast on every computer"
+        text: "The XanMod kernel, compressed memory, and light window effects keep the system fast. It runs well with 4 GB of memory."
     }
     ChoutesSlide {
-        image: "slide-09-system.jpg"
-        label: "UNDER THE HOOD"
-        heading: "A modern base"
-        text: "KDE Plasma 6 on Wayland, the Btrfs file system, and the newest drivers, on a fast rolling-release base that is always up to date."
-    }
-    ChoutesSlide {
-        image: "slide-10-memory.jpg"
-        label: "LIGHTWEIGHT"
-        heading: "Light on your computer"
-        text: "After you log in, ChoutesOS uses about 1 GB of memory, so it runs well with 4 GB and leaves the rest to your games and applications."
-    }
-    ChoutesSlide {
-        image: "slide-11-drivers.jpg"
-        label: "DRIVERS"
-        heading: "Drivers that just work"
-        text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Driver Manager checks your hardware and installs what is still missing in one click."
-    }
-    ChoutesSlide {
-        image: "slide-12-updates.jpg"
+        image: "slide-13-cincin.jpg"
         label: "UPDATES"
-        heading: "Always up to date"
-        text: "The ChoutesOS Store checks for updates in the background and tells you when updates or a new version of ChoutesOS are ready. One click and one password install everything; on Btrfs, a snapshot before every update lets you undo it."
+        heading: "Updates that are tested"
+        text: "Updates of the system are tested before they are released. Light updates install at once; a new kernel installs at a restart that you choose."
     }
     ChoutesSlide {
-        image: "slide-13-login.jpg"
-        label: "LOGIN SCREEN"
-        heading: "A login screen of its own"
-        text: "Your accounts with their pictures, a clock in your format, and the light or dark colours and accent colour you choose, on every screen size."
+        image: "slide-03-aurora.jpg"
+        label: "DRIVERS"
+        heading: "Drivers for your hardware"
+        text: "Drivers finds what your computer still needs, such as graphics or Wi-Fi drivers, and installs it in one click."
     }
     ChoutesSlide {
-        image: "slide-14-security.jpg"
+        image: "slide-14-terminal.jpg"
         label: "SECURITY"
-        heading: "Secure by default"
+        heading: "Safe from the start"
         text: "A firewall from the first start, signed packages for every update, and applications that run in their own sandbox."
     }
     ChoutesSlide {
-        image: "slide-15-community.jpg"
-        label: "COMMUNITY"
-        heading: "Join the community"
-        text: "Get help, report problems, and share your setup on the ChoutesOS Discord server. Guides and downloads are on choutes.com."
+        image: "slide-10-wordmark.jpg"
+        label: "HELP"
+        heading: "Help when you need it"
+        text: "Guides and answers are on help.choutes.com. Get help and share your setup on the Choutes Project Discord server."
     }
 
     // Position and time until the next slide.
