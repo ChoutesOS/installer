@@ -1,5 +1,7 @@
 /*
-    Choutes Project installer page: install offline, or connect to the internet first.
+    Choutes Project installer page: install offline, or connect to the internet first. On the
+    left the state of the connection (a pulsing emblem: purple while not connected, green when
+    online, amber offline) and the way to install; on the right the Wi-Fi networks.
 
     Connecting to the internet is strongly recommended: the newest fixes are installed with the
     system. Installing offline stays possible after a warning (offline, the versions of the
@@ -127,6 +129,14 @@ Rectangle {
                 if (kind === "eye-off") {
                     c.beginPath(); c.moveTo(5, 19); c.lineTo(19, 5); c.stroke();
                 }
+            } else if (kind === "cable") {
+                // Network cable: plug and cord.
+                c.beginPath(); c.roundedRect(7, 3, 10, 9, 2, 2); c.stroke();
+                c.beginPath(); c.moveTo(10, 3); c.lineTo(10, 6); c.moveTo(14, 3); c.lineTo(14, 6); c.stroke();
+                c.beginPath(); c.moveTo(12, 12); c.lineTo(12, 15); c.quadraticCurveTo(12, 20, 17, 20); c.lineTo(21, 20); c.stroke();
+            } else if (kind === "check") {
+                c.lineWidth = 2.4;
+                c.beginPath(); c.moveTo(6, 12.5); c.lineTo(10, 16.5); c.lineTo(18, 8); c.stroke();
             } else if (kind === "warning") {
                 c.lineWidth = 1.8;
                 c.beginPath(); c.moveTo(12, 3.5); c.lineTo(21, 19.5); c.lineTo(3, 19.5); c.closePath(); c.stroke();
@@ -200,9 +210,9 @@ Rectangle {
         }
     }
 
-    // One of the two choices of the page.
-    component Choice: Rectangle {
-        id: choice
+    // One of the two ways to install: a row with an icon, a title, one line, and a round mark.
+    component ModeRow: Rectangle {
+        id: row
         property string key
         property string current
         property string title
@@ -211,173 +221,293 @@ Rectangle {
         signal picked(string key)
         readonly property bool chosen: current === key
 
-        height: 132
-        radius: 16
-        color: chosen ? "#221839" : (choiceArea.containsMouse ? "#1E1A2C" : "#1A1726")
-        border.width: chosen ? 2 : 1
-        border.color: chosen ? "#7C46F3" : "#2E2843"
+        height: 70
+        radius: 14
+        color: chosen ? Qt.rgba(1, 1, 1, 0.10) : (rowArea.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+        border.width: 1
+        border.color: chosen ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.10)
         Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on border.color { ColorAnimation { duration: 120 } }
 
         Rectangle {
-            id: choiceIcon
-            x: 18
-            y: 18
-            width: 42
-            height: 42
+            id: rowIcon
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 40
+            height: 40
             radius: 12
-            color: choice.chosen ? "#3A2A66" : "#262236"
+            color: row.chosen ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
             LineIcon {
                 anchors.centerIn: parent
-                kind: choice.icon
-            }
-        }
-        Rectangle {
-            anchors.right: parent.right
-            anchors.rightMargin: 18
-            y: 29
-            width: 20
-            height: 20
-            radius: 10
-            color: "transparent"
-            border.width: 2
-            border.color: choice.chosen ? "#9660F8" : "#4A4361"
-            Rectangle {
-                anchors.centerIn: parent
-                width: 10
-                height: 10
-                radius: 5
-                color: "#9660F8"
-                visible: choice.chosen
+                kind: row.icon
+                tint: "#FFFFFF"
             }
         }
         Column {
-            x: 18
-            y: 72
-            width: parent.width - 36
-            spacing: 4
+            anchors.left: rowIcon.right
+            anchors.leftMargin: 12
+            anchors.right: rowMark.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
             Text {
                 width: parent.width
-                text: choice.title
+                text: row.title
                 color: "#FFFFFF"
                 font.family: "Inter"
-                font.pixelSize: 15
+                font.pixelSize: 14
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Text {
                 width: parent.width
-                text: choice.text
-                color: "#B4AFC8"
+                text: row.text
+                color: Qt.rgba(1, 1, 1, 0.66)
                 font.family: "Inter"
                 font.pixelSize: 12
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
                 elide: Text.ElideRight
             }
         }
+        Rectangle {
+            id: rowMark
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: 22
+            radius: 11
+            color: row.chosen ? "#FFFFFF" : "transparent"
+            border.width: row.chosen ? 0 : 2
+            border.color: Qt.rgba(1, 1, 1, 0.35)
+            LineIcon {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                visible: row.chosen
+                kind: "check"
+                tint: "#5B18E5"
+            }
+        }
         MouseArea {
-            id: choiceArea
+            id: rowArea
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: choice.picked(choice.key)
+            onClicked: row.picked(row.key)
         }
     }
 
-    Column {
-        id: content
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: 32
-        width: Math.min(parent.width - 64, 680)
-        spacing: 16
+    // The frame of the page: the connection on the left, the networks on the right.
+    readonly property real frameWidth: Math.min(width - 64, 1100)
+    readonly property real frameX: (width - frameWidth) / 2
+    readonly property color heroTone: page.online ? "#1F8A55" : (page.mode === "offline" ? "#8A5A1F" : "#5B18E5")
 
-        // Title and the state of the network.
+    // Left: the state of the connection, big and clear, and the way to install.
+    Rectangle {
+        id: hero
+        x: page.frameX
+        y: 28
+        width: Math.max(320, page.frameWidth * 0.40)
+        height: page.height - 52
+        radius: 24
+        clip: true
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.darker(page.heroTone, 1.35) }
+            GradientStop { position: 0.55; color: Qt.darker(page.heroTone, 2.6) }
+            GradientStop { position: 1.0; color: "#16131F" }
+        }
+
+        // Soft circles behind the emblem.
+        Rectangle {
+            x: hero.width - 180
+            y: -120
+            width: 320
+            height: 320
+            radius: 160
+            color: Qt.rgba(1, 1, 1, 0.05)
+        }
+
+        // The emblem: rings that pulse out from the icon.
         Item {
-            width: parent.width
-            height: Math.max(titleColumn.height, statusPill.height)
-            Column {
-                id: titleColumn
-                anchors.left: parent.left
-                anchors.right: statusPill.left
-                anchors.rightMargin: 16
-                spacing: 6
-                Text {
-                    width: parent.width
-                    text: qsTr("Internet connection")
-                    color: "#FFFFFF"
-                    font.family: "Inter"
-                    font.pixelSize: 24
-                    font.weight: Font.DemiBold
-                }
-                Text {
-                    width: parent.width
-                    text: qsTr("We strongly recommend going online first: the newest fixes and improvements are then installed together with Choutes Project.")
-                    color: "#B4AFC8"
-                    font.family: "Inter"
-                    font.pixelSize: 13
-                    wrapMode: Text.WordWrap
+            id: emblem
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 36
+            width: 168
+            height: 168
+            Repeater {
+                model: 3
+                Rectangle {
+                    id: ring
+                    required property int index
+                    anchors.centerIn: parent
+                    width: 168
+                    height: 168
+                    radius: 84
+                    color: "transparent"
+                    border.width: 2
+                    border.color: "#FFFFFF"
+                    opacity: 0
+                    scale: 0.45
+                    SequentialAnimation {
+                        running: hero.visible
+                        loops: Animation.Infinite
+                        PauseAnimation { duration: ring.index * 900 }
+                        ParallelAnimation {
+                            NumberAnimation { target: ring; property: "scale"; from: 0.45; to: 1.0; duration: 2700; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: ring; property: "opacity"; from: 0.45; to: 0; duration: 2700; easing.type: Easing.OutCubic }
+                        }
+                        PauseAnimation { duration: (2 - ring.index) * 900 }
+                    }
                 }
             }
             Rectangle {
-                id: statusPill
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.topMargin: 2
-                width: statusText.implicitWidth + 44
-                height: 32
-                radius: 16
-                color: page.online ? "#14301F" : "#231F33"
-                border.width: 1
-                border.color: page.online ? "#2F6B45" : "#3A3450"
-                Rectangle {
-                    id: statusDot
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: page.online ? "#43C57A" : "#8E88A6"
+                anchors.centerIn: parent
+                width: 84
+                height: 84
+                radius: 42
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.lighter(page.heroTone, 1.25) }
+                    GradientStop { position: 1.0; color: page.heroTone }
                 }
-                Text {
-                    id: statusText
-                    anchors.left: statusDot.right
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.online ? qsTr("Online")
-                        : (networkStatus.activeConnections !== "" && networkStatus.activeConnections.indexOf(":") > 0
-                           ? qsTr("No internet access") : qsTr("Offline"))
-                    color: "#EEECF6"
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.35)
+                LineIcon {
+                    anchors.centerIn: parent
+                    width: 40
+                    height: 40
+                    kind: page.mode === "offline" ? "medium" : (page.online ? "check" : "wifi")
+                    tint: "#FFFFFF"
                 }
             }
         }
 
-        Row {
-            width: parent.width
-            spacing: 12
-            Choice {
-                width: (parent.width - parent.spacing) / 2
+        Column {
+            id: heroText
+            anchors.top: emblem.bottom
+            anchors.topMargin: 14
+            x: 28
+            width: hero.width - 56
+            spacing: 8
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: page.mode === "offline" ? qsTr("Installing offline")
+                    : page.online ? qsTr("You're online")
+                    : (networkStatus.activeConnections !== "" && networkStatus.activeConnections.indexOf(":") > 0
+                       ? qsTr("Connected, but no internet") : qsTr("Let's get you online"))
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 24
+                font.weight: Font.Bold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: page.mode === "offline"
+                      ? qsTr("Only the versions on this installation medium are installed. Updates come later, from Software.")
+                      : page.online ? qsTr("The newest fixes and improvements are installed together with Choutes Project.")
+                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable. Going online first is strongly recommended.")
+                color: Qt.rgba(1, 1, 1, 0.74)
+                font.family: "Inter"
+                font.pixelSize: 13
+                lineHeight: 1.25
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        Column {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 20
+            spacing: 10
+            Text {
+                text: qsTr("How to install")
+                color: Qt.rgba(1, 1, 1, 0.6)
+                font.family: "Inter"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                font.letterSpacing: 1.2
+                font.capitalization: Font.AllUppercase
+            }
+            ModeRow {
+                width: parent.width
                 key: "online"
                 current: page.mode
                 onPicked: (key) => page.mode = key
                 icon: "wifi"
-                title: qsTr("Go online (recommended)")
-                text: page.online ? qsTr("You are online. The latest fixes come along with the installation.")
-                                  : qsTr("Pick a Wi-Fi network below, or plug in a network cable.")
+                title: qsTr("Online (recommended)")
+                text: page.online ? qsTr("Connected and ready") : qsTr("Wi-Fi or a network cable")
             }
-            Choice {
-                width: (parent.width - parent.spacing) / 2
+            ModeRow {
+                width: parent.width
                 key: "offline"
                 current: page.mode
                 onPicked: (key) => { if (page.mode !== "offline") page.askOffline = true; }
                 icon: "medium"
-                title: qsTr("Stay offline")
-                text: qsTr("Not recommended. Only the versions on this installation medium are used.")
+                title: qsTr("Offline")
+                text: qsTr("Not recommended")
+            }
+        }
+    }
+
+    // Right, when installing offline: what that means.
+    Rectangle {
+        x: hero.x + hero.width + 20
+        y: hero.y
+        width: page.frameX + page.frameWidth - x
+        height: hero.height
+        radius: 24
+        color: "#1A1726"
+        border.width: 1
+        border.color: "#2E2843"
+        visible: page.mode === "offline"
+        Column {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 80, 420)
+            spacing: 12
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 56
+                height: 56
+                radius: 16
+                color: "#2A2236"
+                LineIcon {
+                    anchors.centerIn: parent
+                    width: 28
+                    height: 28
+                    kind: "medium"
+                    tint: "#FFC46B"
+                }
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Everything comes from this installation medium")
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 17
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Problems that are already fixed online may show up until the first update. Connect any time later and Software brings Choutes Project up to date.")
+                color: "#B4AFC8"
+                font.family: "Inter"
+                font.pixelSize: 13
+                lineHeight: 1.25
+                wrapMode: Text.WordWrap
+            }
+            Item { width: 1; height: 4 }
+            PageButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                primary: true
+                label: qsTr("Go Online Instead")
+                onActivated: page.mode = "online"
             }
         }
     }
@@ -385,13 +515,11 @@ Rectangle {
     // Wi-Fi networks, shown when "Connect to the internet" is chosen.
     Rectangle {
         id: wifiPanel
-        anchors.top: content.bottom
-        anchors.topMargin: 16
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: content.width
-        radius: 16
+        x: hero.x + hero.width + 20
+        y: hero.y
+        width: page.frameX + page.frameWidth - x
+        height: hero.height
+        radius: 24
         color: "#1A1726"
         border.width: 1
         border.color: "#2E2843"

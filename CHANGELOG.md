@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Choutes Project 2026.11.14
 
+- New Network page: the state of the connection on the left (a pulsing emblem, purple while not connected, green when online, amber offline) with the two ways to install; the Wi-Fi networks, or what an offline installation means, on the right.
+- The searches of the lists (languages, formats, cities, keyboard layouts) show only what matches, from the top of the list; nothing found is said plainly.
 - The Summary page uses the Choutes Project design (the file is `summaryq.qml`, the name the module looks for).
 - Location and Welcome: the lists of languages and formats open over the page (no list inside the scrolling page), and the chosen one has a tick.
 - A read-only factory copy of the new system (`@factory`, btrfs only) is kept at the end of the installation, for Reset System.

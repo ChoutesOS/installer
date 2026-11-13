@@ -18,6 +18,23 @@ Rectangle {
     property bool languagesOpen: false
     property string languageFilter: ""
 
+    // The languages that match the search, as a plain list (rows that are only hidden confuse
+    // the scrolling of a list): {label, englishLabel, index}.
+    readonly property var languageList: {
+        var out = [];
+        if (!page.languagesOpen)
+            return out;
+        for (var i = 0; i < languageNames.count; i++) {
+            var item = languageNames.itemAt(i);
+            if (!item)
+                continue;
+            if (page.languageFilter === "" || item.label.toLowerCase().indexOf(page.languageFilter) >= 0
+                    || item.englishLabel.toLowerCase().indexOf(page.languageFilter) >= 0)
+                out.push({ label: item.label, englishLabel: item.englishLabel, index: i });
+        }
+        return out;
+    }
+
     function openLanguages() {
         page.languageFilter = "";
         search.text = "";
@@ -520,6 +537,14 @@ Rectangle {
                     }
                 }
             }
+            Text {
+                anchors.centerIn: languages
+                visible: page.languagesOpen && page.languageList.length === 0
+                text: qsTr("No language found")
+                color: "#8C86A3"
+                font.family: "Inter"
+                font.pixelSize: 13
+            }
             ListView {
                 id: languages
                 anchors.top: pickerHead.bottom
@@ -530,21 +555,17 @@ Rectangle {
                 width: parent.width - 24
                 clip: true
                 spacing: 2
-                model: config.languagesModel
+                model: page.languageList
                 boundsBehavior: Flickable.StopAtBounds
                 Controls.ScrollBar.vertical: Controls.ScrollBar { }
                 delegate: Rectangle {
                     id: language
-                    required property int index
-                    required property string label
-                    required property string englishLabel
-                    readonly property bool matches: page.languageFilter === ""
-                        || label.toLowerCase().indexOf(page.languageFilter) >= 0
-                        || englishLabel.toLowerCase().indexOf(page.languageFilter) >= 0
-                    readonly property bool chosen: index === config.localeIndex
+                    required property var modelData
+                    readonly property string label: modelData.label
+                    readonly property string englishLabel: modelData.englishLabel
+                    readonly property bool chosen: modelData.index === config.localeIndex
                     width: languages.width - 8
-                    height: matches ? 40 : 0
-                    visible: matches
+                    height: 40
                     radius: 9
                     color: chosen ? "#2A1F4A" : (languageRowArea.containsMouse ? "#1E1A2C" : "transparent")
                     Text {
@@ -574,7 +595,7 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            config.localeIndex = language.index;
+                            config.localeIndex = language.modelData.index;
                             page.languagesOpen = false;
                         }
                     }

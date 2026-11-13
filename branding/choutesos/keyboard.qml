@@ -14,6 +14,30 @@ Rectangle {
     color: "#15131F"
 
     property string layoutFilter: ""
+    // The layouts that match the search: {label, index}.
+    readonly property var layoutList: {
+        var out = [];
+        if (page.layoutFilter === "")
+            return out;
+        for (var i = 0; i < layoutNames.count; i++) {
+            var item = layoutNames.itemAt(i);
+            if (item && (item.label.toLowerCase().indexOf(page.layoutFilter) >= 0
+                         || item.key.toLowerCase().indexOf(page.layoutFilter) >= 0))
+                out.push({ label: item.label, index: i });
+        }
+        return out;
+    }
+    Item {
+        visible: false
+        Repeater {
+            id: layoutNames
+            model: config.keyboardLayoutsModel
+            delegate: Item {
+                required property string label
+                required property string key
+            }
+        }
+    }
     property bool modelsOpen: false
 
     Component.onCompleted: {
@@ -229,22 +253,19 @@ Rectangle {
                         width: parent.width
                         clip: true
                         spacing: 2
-                        model: config.keyboardLayoutsModel
+                        model: page.layoutFilter === "" ? config.keyboardLayoutsModel : page.layoutList
                         boundsBehavior: Flickable.StopAtBounds
                         Controls.ScrollBar.vertical: Controls.ScrollBar { }
+                        // Without a search: the model itself; with a search: the plain list of
+                        // the layouts that match (rows that are only hidden confuse the scrolling).
                         delegate: ListRow {
                             required property int index
-                            required property string label
-                            required property string key
-                            caption: label
-                            readonly property bool matches: page.layoutFilter === ""
-                                || label.toLowerCase().indexOf(page.layoutFilter) >= 0
-                                || key.toLowerCase().indexOf(page.layoutFilter) >= 0
+                            required property var model
+                            readonly property int layoutIndex: page.layoutFilter === "" ? index : model.modelData.index
                             width: layouts.width - 8
-                            height: matches ? 38 : 0
-                            visible: matches
-                            chosen: index === config.keyboardLayoutsModel.currentIndex
-                            onPicked: config.keyboardLayoutsModel.currentIndex = index
+                            caption: page.layoutFilter === "" ? model.label : model.modelData.label
+                            chosen: layoutIndex === config.keyboardLayoutsModel.currentIndex
+                            onPicked: config.keyboardLayoutsModel.currentIndex = layoutIndex
                         }
                     }
                 }

@@ -26,20 +26,58 @@ Rectangle {
     function shortLocale(code) {
         return String(code).split(" ")[0].replace(/\.UTF-8$/i, "").replace(/\.utf8$/i, "");
     }
+    // The lists show only what matches the search: they are built here as plain lists (rows
+    // that are only hidden confuse the scrolling of a list).
+    readonly property var localeList: {
+        if (page.openList === "")
+            return [];
+        var all = config.supportedLocales, out = [];
+        for (var i = 0; i < all.length; i++)
+            if (page.localeFilter === "" || String(all[i]).toLowerCase().indexOf(page.localeFilter) >= 0)
+                out.push(all[i]);
+        return out;
+    }
+    property var cityList: []
+    function buildCities() {
+        var out = [];
+        for (var i = 0; i < cityNames.count; i++) {
+            var item = cityNames.itemAt(i);
+            if (item && (page.cityFilter === "" || item.name.toLowerCase().indexOf(page.cityFilter) >= 0))
+                out.push({ name: item.name, key: item.key });
+        }
+        page.cityList = out;
+    }
+    onCityFilterChanged: buildCities()
+
     function openPicker(which) {
         page.localeFilter = "";
         pickerSearch.text = "";
         page.openList = which;
         pickerSearch.forceActiveFocus();
-        // Show the chosen one.
+        // Show the chosen one in the middle of the list.
         var current = page.shortLocale(which === "language" ? config.currentLanguageCode : config.currentLCCode);
-        var all = config.supportedLocales;
+        var all = page.localeList;
         for (var i = 0; i < all.length; i++) {
             if (page.shortLocale(all[i]) === current) {
                 var index = i;
                 Qt.callLater(function() { pickerList.positionViewAtIndex(index, ListView.Center); });
                 break;
             }
+        }
+    }
+
+    // The cities of the chosen region (read from the model, for the list above).
+    Item {
+        visible: false
+        Repeater {
+            id: cityNames
+            model: config.regionalZonesModel
+            delegate: Item {
+                required property string name
+                required property string key
+            }
+            onItemAdded: Qt.callLater(page.buildCities)
+            onItemRemoved: Qt.callLater(page.buildCities)
         }
     }
 
@@ -409,6 +447,14 @@ Rectangle {
                         placeholder: qsTr("Search for a city")
                         onTextChanged: page.cityFilter = text.trim().toLowerCase()
                     }
+                    Text {
+                        anchors.centerIn: cities
+                        visible: page.cityList.length === 0 && page.cityFilter !== ""
+                        text: qsTr("No city found")
+                        color: "#8C86A3"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                    }
                     ListView {
                         id: cities
                         anchors.top: citySearch.bottom
@@ -417,19 +463,15 @@ Rectangle {
                         width: parent.width
                         clip: true
                         spacing: 2
-                        model: config.regionalZonesModel
+                        model: page.cityList
                         boundsBehavior: Flickable.StopAtBounds
                         Controls.ScrollBar.vertical: Controls.ScrollBar { }
                         delegate: ListRow {
-                            required property string name
-                            required property string key
-                            readonly property bool matches: page.cityFilter === "" || name.toLowerCase().indexOf(page.cityFilter) >= 0
+                            required property var modelData
                             width: cities.width - 8
-                            height: matches ? 38 : 0
-                            visible: matches
-                            caption: name
-                            chosen: key === page.currentZone && page.shownRegion === page.currentRegion
-                            onPicked: config.setCurrentLocation(page.shownRegion, key)
+                            caption: modelData.name
+                            chosen: modelData.key === page.currentZone && page.shownRegion === page.currentRegion
+                            onPicked: config.setCurrentLocation(page.shownRegion, modelData.key)
                         }
                     }
                 }
@@ -524,6 +566,14 @@ Rectangle {
                     onTextChanged: page.localeFilter = text.trim().toLowerCase()
                 }
             }
+            Text {
+                anchors.centerIn: pickerList
+                visible: page.localeList.length === 0 && page.openList !== ""
+                text: qsTr("Nothing found")
+                color: "#8C86A3"
+                font.family: "Inter"
+                font.pixelSize: 13
+            }
             ListView {
                 id: pickerList
                 anchors.top: pickerHead.bottom
@@ -534,15 +584,12 @@ Rectangle {
                 width: parent.width - 24
                 clip: true
                 spacing: 2
-                model: page.openList !== "" ? config.supportedLocales : []
+                model: page.localeList
                 boundsBehavior: Flickable.StopAtBounds
                 Controls.ScrollBar.vertical: Controls.ScrollBar { }
                 delegate: ListRow {
                     required property string modelData
-                    readonly property bool matches: page.localeFilter === "" || modelData.toLowerCase().indexOf(page.localeFilter) >= 0
                     width: pickerList.width - 8
-                    height: matches ? 38 : 0
-                    visible: matches
                     caption: page.shortLocale(modelData)
                     chosen: page.shortLocale(modelData) === page.shortLocale(page.openList === "language" ? config.currentLanguageCode : config.currentLCCode)
                     onPicked: {
