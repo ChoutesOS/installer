@@ -85,14 +85,14 @@ Rectangle {
                 }
             }
 
-            // The mascot of Choutes Project jumps for joy (frames of /usr/share/choutesos/mascot).
+            // The mascot of Choutes Project jumps for joy (frames of /usr/share/choutes/mascot).
             AnimatedSprite {
                 id: mascot
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: -4
                 height: 138
                 width: Math.round(height * 220 / 340)
-                source: "file:///usr/share/choutesos/mascot/celebrate-frames.png"
+                source: "file:///usr/share/choutes/mascot/celebrate-frames.png"
                 frameCount: 26
                 frameWidth: 220
                 frameHeight: 340

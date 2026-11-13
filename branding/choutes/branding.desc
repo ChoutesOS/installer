@@ -1,5 +1,5 @@
 ---
-componentName: choutesos
+componentName: choutes
 
 welcomeStyleCalamares: false
 # The welcome page is welcome.qml (module welcomeq): no picture of the desktop any more.

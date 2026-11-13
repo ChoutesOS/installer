@@ -22,14 +22,14 @@ if [ "$(findmnt -no FSTYPE /)" = "btrfs" ] && command -v snapper >/dev/null 2>&1
 fi
 
 # Remove the live session helpers.
-rm -f /usr/local/bin/choutesos-live-setup \
-      /usr/local/bin/choutesos-install \
-      /usr/local/bin/choutesos-installer-session \
-      /usr/local/bin/choutesos-remove-medium \
-      /etc/systemd/system/choutesos-live-setup.service \
-      /etc/systemd/system/multi-user.target.wants/choutesos-live-setup.service \
-      /etc/systemd/system/choutesos-remove-medium.service \
-      /etc/systemd/system/reboot.target.wants/choutesos-remove-medium.service
+rm -f /usr/local/bin/choutes-live-setup \
+      /usr/local/bin/choutes-install \
+      /usr/local/bin/choutes-installer-session \
+      /usr/local/bin/choutes-remove-medium \
+      /etc/systemd/system/choutes-live-setup.service \
+      /etc/systemd/system/multi-user.target.wants/choutes-live-setup.service \
+      /etc/systemd/system/choutes-remove-medium.service \
+      /etc/systemd/system/reboot.target.wants/choutes-remove-medium.service
 
 # The first user account is created at the first start by Plasma Setup, which also asks
 # for the language, keyboard, time zone, network, and computer name. Without it the
@@ -53,8 +53,8 @@ fi
 echo "Plasma Setup creates the first account with the groups ${groups}."
 # Members of wheel may use sudo with their own password.
 install -dm750 /etc/sudoers.d
-printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-choutesos-wheel
-chmod 440 /etc/sudoers.d/10-choutesos-wheel
+printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-choutes-wheel
+chmod 440 /etc/sudoers.d/10-choutes-wheel
 
 # Kernel version files for GRUB. The live medium does not carry /boot from the packages,
 # so recreate the <pkgbase>.kver files that kernel packages such as XanMod install.

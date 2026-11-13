@@ -20,14 +20,14 @@ if ! mount -o subvolid=5 "${dev}" "${top}"; then
   exit 0
 fi
 # The mark first, so that it is in the copy too.
-install -d "${root}/var/lib/choutesos"
-date '+%Y-%m-%d' > "${root}/var/lib/choutesos/factory-image"
+install -d "${root}/var/lib/choutes"
+date '+%Y-%m-%d' > "${root}/var/lib/choutes/factory-image"
 [[ -d "${top}/@factory" ]] && btrfs subvolume delete "${top}/@factory" >/dev/null 2>&1
 sync
 if btrfs subvolume snapshot -r "${top}/@" "${top}/@factory" >/dev/null; then
   echo "Factory copy made (@factory)."
 else
-  rm -f "${root}/var/lib/choutesos/factory-image"
+  rm -f "${root}/var/lib/choutes/factory-image"
   echo "The factory copy could not be made (Reset System is not offered)."
 fi
 sync

@@ -8,7 +8,7 @@
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
-if ! grep -qx 'mode=online' /run/choutesos-installer.conf 2>/dev/null; then
+if ! grep -qx 'mode=online' /run/choutes-installer.conf 2>/dev/null; then
   echo "online-update: offline installation chosen; the updates come later in Software"
   exit 0
 fi
@@ -16,7 +16,7 @@ if ! curl -fsSI --max-time 15 https://github.com >/dev/null 2>&1; then
   echo "online-update: not online; the updates come later in Software"
   exit 0
 fi
-if [[ ! -x "${root}/usr/lib/choutesos/system-update" ]]; then
+if [[ ! -x "${root}/usr/lib/choutes/system-update" ]]; then
   echo "online-update: the Choutes Project update helper is missing in the new system; skipped"
   exit 0
 fi
@@ -25,7 +25,7 @@ fi
 resolv="${root}/etc/resolv.conf"
 backup=""
 if [[ -e "${resolv}" || -L "${resolv}" ]]; then
-  backup="$(mktemp -p "${root}/etc" .resolv.conf.choutesos.XXXXXX)"
+  backup="$(mktemp -p "${root}/etc" .resolv.conf.choutes.XXXXXX)"
   rm -f "${backup}"
   mv "${resolv}" "${backup}"
 fi
@@ -47,7 +47,7 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
 fi
 
 echo "online-update: installing the newest Choutes Project updates"
-if chroot "${root}" /usr/lib/choutesos/system-update all; then
+if chroot "${root}" /usr/lib/choutes/system-update all; then
   echo "online-update: the new system is up to date"
 else
   echo "online-update: the updates could not be installed now; Software offers them later"

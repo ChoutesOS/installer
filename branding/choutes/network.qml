@@ -49,7 +49,7 @@ Rectangle {
     // the computer is online. The bar runs in another QML engine and reads this file.
     Settings {
         id: shared
-        location: "file:///run/choutesos-installer.conf"
+        location: "file:///run/choutes-installer.conf"
     }
     function publish() {
         shared.setValue("networkPending", page.mode === "online" && !page.online)

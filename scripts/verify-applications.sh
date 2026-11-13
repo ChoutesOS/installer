@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # Runs inside the new system. Verifies the applications listed in
-# /usr/share/choutesos/applications.json (generated from the Choutes Project manifest):
+# /usr/share/choutes/applications.json (generated from the Choutes Project manifest):
 # Flatpak applications and runtimes in the system installation, and native packages.
 set -u
-list=/usr/share/choutesos/applications.json
+list=/usr/share/choutes/applications.json
 [ -f "${list}" ] || { echo "missing ${list}"; exit 1; }
 
 python3 - "${list}" <<'PY'

@@ -3,7 +3,7 @@
     medium (a web browser while online, and GParted before the installation starts), Cancel,
     Back, and Next. On the last page there is only "Restart Now": the installation is complete
     and the computer starts Choutes Project from the disk.
-    The tools are opened by the live session (choutesos-installer-session, as the live user):
+    The tools are opened by the live session (choutes-installer-session, as the live user):
     the installer runs as root and only leaves a request in the shared settings file.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -32,7 +32,7 @@ Rectangle {
     property bool networkPending: false
     Settings {
         id: shared
-        location: "file:///run/choutesos-installer.conf"
+        location: "file:///run/choutes-installer.conf"
     }
     Timer {
         interval: 300
