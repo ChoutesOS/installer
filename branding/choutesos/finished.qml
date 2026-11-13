@@ -1,8 +1,8 @@
 /*
     Choutes Project installer, last page. After a successful installation the computer restarts by
-    itself after 15 seconds: a ring empties and the number counts down every second. Restart
-    Now restarts at once; Stay in the Live System stops the countdown. When the installation
-    failed, nothing restarts: the page says what went wrong.
+    itself after 15 seconds: the Choutes Project mascot celebrates inside a ring that empties
+    while the seconds count down. Restart Now restarts at once. When the installation failed,
+    nothing restarts: the page says what went wrong, and Close Installer closes it.
     Used by the finishedq module (finishedq.conf: qmlFilename finished).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -18,7 +18,6 @@ Rectangle {
     readonly property int total: 15
     property int secondsLeft: total
     property bool counting: false
-    property bool stopped: false
     readonly property bool failed: config.failed
 
     function restartNow() {
@@ -27,7 +26,7 @@ Rectangle {
     }
 
     function onActivate() {
-        if (!page.failed && !page.stopped) {
+        if (!page.failed) {
             page.secondsLeft = page.total;
             page.counting = true;
             ring.requestPaint();
@@ -44,7 +43,6 @@ Rectangle {
         onTriggered: {
             if (page.secondsLeft > 1) {
                 page.secondsLeft -= 1;
-                tick.restart();
             } else {
                 page.secondsLeft = 0;
                 page.restartNow();
@@ -57,11 +55,11 @@ Rectangle {
         width: Math.min(parent.width - 96, 640)
         spacing: 18
 
-        // The countdown: a ring that empties and the number of seconds left.
+        // The countdown: the mascot inside a ring that empties.
         Item {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 168
-            height: 168
+            width: 196
+            height: 196
             visible: !page.failed
 
             Canvas {
@@ -73,43 +71,37 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    var r = width / 2 - 8;
-                    ctx.lineWidth = 8;
+                    var r = width / 2 - 6;
+                    ctx.lineWidth = 6;
                     ctx.lineCap = "round";
                     ctx.strokeStyle = "#2E2843";
                     ctx.beginPath();
                     ctx.arc(width / 2, height / 2, r, 0, 2 * Math.PI);
                     ctx.stroke();
-                    ctx.strokeStyle = page.stopped ? "#6B6585" : "#9660F8";
+                    ctx.strokeStyle = "#9660F8";
                     ctx.beginPath();
                     ctx.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * shown);
                     ctx.stroke();
                 }
             }
 
-            Text {
-                id: number
+            Image {
+                id: mascot
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -8
-                text: page.stopped ? "✓" : page.secondsLeft
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 64
-                font.weight: Font.Bold
+                height: 132
+                width: 132
+                source: "file:///usr/share/choutesos/mascot/celebrate.svg"
+                sourceSize.height: 264
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                transform: Translate { id: hop }
                 SequentialAnimation {
-                    id: tick
-                    NumberAnimation { target: number; property: "scale"; from: 1.25; to: 1; duration: 350; easing.type: Easing.OutBack }
+                    running: page.counting
+                    loops: Animation.Infinite
+                    NumberAnimation { target: hop; property: "y"; from: 0; to: -10; duration: 420; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: hop; property: "y"; from: -10; to: 0; duration: 420; easing.type: Easing.InQuad }
+                    PauseAnimation { duration: 260 }
                 }
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: number.bottom
-                anchors.topMargin: -4
-                visible: !page.stopped
-                text: page.secondsLeft === 1 ? qsTr("second") : qsTr("seconds")
-                color: "#B4AFC8"
-                font.family: "Inter"
-                font.pixelSize: 13
             }
         }
 
@@ -151,9 +143,7 @@ Rectangle {
             text: page.failed
                   ? (config.failureMessage !== "" ? config.failureMessage
                      : qsTr("Ask on the Choutes Project Discord server for help, and send the installation log (installation.log in the home folder of the live system)."))
-                  : page.stopped
-                    ? qsTr("Restart the computer when you are ready. Remove the installation medium when the screen goes dark.")
-                    : qsTr("Your computer restarts by itself in %n second(s). Remove the installation medium when the screen goes dark.", "", page.secondsLeft)
+                  : qsTr("Your computer restarts by itself in %n second(s). Remove the installation medium when the screen goes dark.", "", page.secondsLeft)
             color: "#B4AFC8"
             font.family: "Inter"
             font.pixelSize: 15
@@ -186,16 +176,7 @@ Rectangle {
                 onClicked: page.restartNow()
             }
             Controls.Button {
-                visible: !page.failed && !page.stopped
-                text: qsTr("Stay in the Live System")
-                onClicked: {
-                    page.counting = false;
-                    page.stopped = true;
-                    ring.requestPaint();
-                }
-            }
-            Controls.Button {
-                visible: page.failed || page.stopped
+                visible: page.failed
                 text: qsTr("Close Installer")
                 icon.name: "application-exit"
                 onClicked: ViewManager.quit()

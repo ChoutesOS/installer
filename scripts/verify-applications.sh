@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Runs inside the new system. Verifies the applications listed in
-# /usr/share/choutesos/applications.json (generated from the ChoutesOS manifest):
+# /usr/share/choutesos/applications.json (generated from the Choutes Project manifest):
 # Flatpak applications and runtimes in the system installation, and native packages.
 set -u
 list=/usr/share/choutesos/applications.json

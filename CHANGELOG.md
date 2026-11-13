@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Choutes Project 2026.11.13
+
+- The installer is named Choutes Project everywhere, with the new logo.
+- New Network page: two clear choices (install offline or connect to the internet), a Wi-Fi list with signal bars and security, Wi-Fi on and off, a password field with Show and Hide, a clear message when the password is wrong (the wrong password is not kept), Forget for saved networks, and Disconnect.
+- The Multimedia page is removed: multimedia codecs are always installed.
+- Last page: the mascot of Choutes Project celebrates while the computer restarts by itself; Stay in the Live System is removed.
+- The entry of the new system in the startup menu of the computer is named Choutes Project (`efi-label.sh`); the boot loader folder is `EFI/Choutes-Project`.
+
 ### ChoutesOS 2026.11.07
 
 - Online installation: with "Connect to the internet" chosen and the computer online, the new system gets the newest ChoutesOS updates before its boot files are made (`online-update.sh`).
@@ -64,7 +72,7 @@ First release of ChoutesOS.
 - The Network page uses ChoutesOS line icons.
 - New slideshow artwork, and a slide for LongVek MC, a friend of ChoutesOS.
 - No kernel, udev, or cursor output before the boot splash on the installed system.
-- The installer window is full screen.
+- The installer window fills the screen.
 - The installer no longer has a Users page.
 - Installation requirements: 40 GB of storage and 4 GB of memory.
 - New installer design: a sidebar with the ChoutesOS logo and a step indicator, a navigation bar with the installation progress, a full-size slideshow, and the ChoutesOS logo on the welcome page.
