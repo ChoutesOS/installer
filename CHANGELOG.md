@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Choutes Project 2026.11.13
 
+- Network page: going online is recommended and chosen first; staying offline shows a warning before it is allowed.
+- The bar of the installer has a web browser (when online) and GParted (before the installation starts); GParted is removed from the installed system.
+- New texts on the slides and the last page; the mascot jumps for joy on the last page.
 - The installer is named Choutes Project everywhere, with the new logo.
 - New Network page: two clear choices (install offline or connect to the internet), a Wi-Fi list with signal bars and security, Wi-Fi on and off, a password field with Show and Hide, a clear message when the password is wrong (the wrong password is not kept), Forget for saved networks, and Disconnect.
 - The Multimedia page is removed: multimedia codecs are always installed.

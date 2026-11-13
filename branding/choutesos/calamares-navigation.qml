@@ -1,7 +1,10 @@
 /*
-    Choutes Project installer navigation bar: step progress, Cancel, Back, and Next.
-    On the last page there is only "Restart Now": the installation is complete and the
-    computer starts Choutes Project from the disk.
+    Choutes Project installer navigation bar: step progress, the tools of the installation
+    medium (a web browser while online, and GParted before the installation starts), Cancel,
+    Back, and Next. On the last page there is only "Restart Now": the installation is complete
+    and the computer starts Choutes Project from the disk.
+    The tools are opened by the live session (choutesos-installer-session, as the live user):
+    the installer runs as root and only leaves a request in the shared settings file.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -9,6 +12,7 @@ import io.calamares.ui 1.0
 import QtQuick 2.15
 import QtCore
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.networkmanagement as PlasmaNM
 
 Rectangle {
     id: bar
@@ -35,6 +39,17 @@ Rectangle {
         repeat: true
         running: bar.currentName === "Network"
         onTriggered: bar.networkPending = String(shared.value("networkPending", false)) === "true"
+    }
+
+    PlasmaNM.NetworkStatus { id: networkStatus }
+    readonly property bool online: networkStatus.connectivity == 4
+    // Before anything is written to the disk (the Back and Next buttons are shown).
+    readonly property bool beforeInstall: ViewManager.backAndNextVisible && !bar.atEnd
+    property int launches: 0
+    function launch(tool) {
+        bar.launches++;
+        shared.setValue("launch", tool + "-" + Date.now() + "-" + bar.launches);
+        shared.sync();
     }
 
     // Counts the steps and keeps their names; the steps are added after the window is created.
@@ -138,6 +153,36 @@ Rectangle {
             enabled: button.enabled
             cursorShape: Qt.PointingHandCursor
             onClicked: button.activated()
+        }
+    }
+
+    // Tools of the installation medium.
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: 24 + 180 + 28
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 10
+        visible: !bar.atEnd
+
+        NavButton {
+            label: qsTr("Web Browser")
+            iconName: "internet-web-browser"
+            enabled: bar.online
+            onActivated: bar.launch("browser")
+        }
+        NavButton {
+            label: qsTr("GParted")
+            iconName: "gparted"
+            visible: bar.beforeInstall
+            onActivated: bar.launch("gparted")
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !bar.online && bar.width > 1240
+            text: qsTr("The browser needs the internet")
+            color: "#8C86A3"
+            font.family: "Inter"
+            font.pixelSize: 12
         }
     }
 

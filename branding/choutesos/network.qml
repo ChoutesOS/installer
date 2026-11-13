@@ -1,8 +1,9 @@
 /*
     Choutes Project installer page: install offline, or connect to the internet first.
 
-    Choutes Project installs completely from the installation medium, so the internet is
-    optional. The Wi-Fi list uses the Plasma network management QML module; the password is
+    Connecting to the internet is strongly recommended: the newest fixes are installed with the
+    system. Installing offline stays possible after a warning (offline, the versions of the
+    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; the password is
     passed to NetworkManager directly, so no secret agent is needed.
 
     Wi-Fi: the networks around the computer with their signal and security; a password field
@@ -23,7 +24,9 @@ Rectangle {
     color: "#15131F"
 
     // "offline" or "online": what the user chose on this page.
-    property string mode: "offline"
+    property string mode: "online"
+    // The warning before an offline installation.
+    property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
 
     // The Wi-Fi network being joined, and the network whose last try failed (with the reason).
@@ -310,7 +313,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Everything Choutes Project needs is on this installation medium, so an internet connection is optional.")
+                    text: qsTr("We strongly recommend going online first: the newest fixes and improvements are then installed together with Choutes Project.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -359,22 +362,22 @@ Rectangle {
             spacing: 12
             Choice {
                 width: (parent.width - parent.spacing) / 2
-                key: "offline"
-                current: page.mode
-                onPicked: (key) => page.mode = key
-                icon: "medium"
-                title: qsTr("Install offline")
-                text: qsTr("Recommended. Installs from this medium; updates come after the first start.")
-            }
-            Choice {
-                width: (parent.width - parent.spacing) / 2
                 key: "online"
                 current: page.mode
                 onPicked: (key) => page.mode = key
                 icon: "wifi"
-                title: qsTr("Connect to the internet")
-                text: page.online ? qsTr("Connected. The newest updates are installed with the system.")
-                                  : qsTr("Choose a Wi-Fi network below, or connect a network cable.")
+                title: qsTr("Go online (recommended)")
+                text: page.online ? qsTr("You are online. The latest fixes come along with the installation.")
+                                  : qsTr("Pick a Wi-Fi network below, or plug in a network cable.")
+            }
+            Choice {
+                width: (parent.width - parent.spacing) / 2
+                key: "offline"
+                current: page.mode
+                onPicked: (key) => { if (page.mode !== "offline") page.askOffline = true; }
+                icon: "medium"
+                title: qsTr("Stay offline")
+                text: qsTr("Not recommended. Only the versions on this installation medium are used.")
             }
         }
     }
@@ -498,7 +501,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
-                      : qsTr("Connect a network cable, or choose Install offline: everything Choutes Project needs is on this installation medium.")
+                      : qsTr("Plug in a network cable to go online. Staying offline is possible, but not recommended.")
                 color: "#B4AFC8"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -784,6 +787,80 @@ Rectangle {
                         color: "#8E88A6"
                         font.family: "Inter"
                         font.pixelSize: 12
+                    }
+                }
+            }
+        }
+    }
+
+    // Warning before an installation without the internet.
+    Rectangle {
+        anchors.fill: parent
+        visible: page.askOffline
+        color: "#B30B0A12"
+        z: 100
+        MouseArea { anchors.fill: parent }   // the page behind cannot be used
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 64, 500)
+            height: warnColumn.implicitHeight + 48
+            radius: 18
+            color: "#1E1A2C"
+            border.width: 1
+            border.color: "#3A3450"
+
+            Column {
+                id: warnColumn
+                x: 24
+                y: 24
+                width: parent.width - 48
+                spacing: 12
+                Rectangle {
+                    width: 44
+                    height: 44
+                    radius: 12
+                    color: "#3A2A1A"
+                    LineIcon {
+                        anchors.centerIn: parent
+                        kind: "warning"
+                        tint: "#FFC46B"
+                    }
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Install without the internet?")
+                    color: "#FFFFFF"
+                    font.family: "Inter"
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                    color: "#B4AFC8"
+                    font.family: "Inter"
+                    font.pixelSize: 13
+                    lineHeight: 1.25
+                    wrapMode: Text.WordWrap
+                }
+                Item { width: 1; height: 6 }
+                Row {
+                    anchors.right: parent.right
+                    spacing: 10
+                    PageButton {
+                        label: qsTr("Stay Offline Anyway")
+                        danger: true
+                        onActivated: {
+                            page.askOffline = false;
+                            page.mode = "offline";
+                        }
+                    }
+                    PageButton {
+                        label: qsTr("Go Online")
+                        primary: true
+                        onActivated: page.askOffline = false
                     }
                 }
             }

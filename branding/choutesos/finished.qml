@@ -85,23 +85,22 @@ Rectangle {
                 }
             }
 
-            Image {
+            // The mascot of Choutes Project jumps for joy (frames of /usr/share/choutesos/mascot).
+            AnimatedSprite {
                 id: mascot
                 anchors.centerIn: parent
-                height: 132
-                width: 132
-                source: "file:///usr/share/choutesos/mascot/celebrate.svg"
-                sourceSize.height: 264
-                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenterOffset: -4
+                height: 138
+                width: Math.round(height * 220 / 340)
+                source: "file:///usr/share/choutesos/mascot/celebrate-frames.png"
+                frameCount: 26
+                frameWidth: 220
+                frameHeight: 340
+                frameDuration: 70
+                loops: AnimatedSprite.Infinite
+                running: page.counting
+                interpolate: false
                 smooth: true
-                transform: Translate { id: hop }
-                SequentialAnimation {
-                    running: page.counting
-                    loops: Animation.Infinite
-                    NumberAnimation { target: hop; property: "y"; from: 0; to: -10; duration: 420; easing.type: Easing.OutQuad }
-                    NumberAnimation { target: hop; property: "y"; from: -10; to: 0; duration: 420; easing.type: Easing.InQuad }
-                    PauseAnimation { duration: 260 }
-                }
             }
         }
 
@@ -128,8 +127,8 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.failed ? qsTr("The installation did not finish")
-                              : qsTr("Choutes Project is installed")
+            text: page.failed ? qsTr("Something went wrong")
+                              : qsTr("All set! Choutes Project is ready")
             color: "#FFFFFF"
             font.family: "Inter"
             font.pixelSize: 30
@@ -142,8 +141,8 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             text: page.failed
                   ? (config.failureMessage !== "" ? config.failureMessage
-                     : qsTr("Ask on the Choutes Project Discord server for help, and send the installation log (installation.log in the home folder of the live system)."))
-                  : qsTr("Your computer restarts by itself in %n second(s). Remove the installation medium when the screen goes dark.", "", page.secondsLeft)
+                     : qsTr("Visit help.choutes.com for help, and include the installation log (installation.log in the home folder of the live system)."))
+                  : qsTr("Restarting in %n second(s). Take out the USB drive or disc once the screen turns dark.", "", page.secondsLeft)
             color: "#B4AFC8"
             font.family: "Inter"
             font.pixelSize: 15

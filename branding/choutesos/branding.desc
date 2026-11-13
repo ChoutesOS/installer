@@ -24,7 +24,7 @@ strings:
     shortVersionedName:  "Choutes Project ${VERSION_ID}"
     bootloaderEntryName: Choutes
     productUrl:          https://choutes.com
-    supportUrl:          https://discord.gg/nYdsKv7Fra
+    supportUrl:          https://help.choutes.com
     knownIssuesUrl:      https://choutes.com
     releaseNotesUrl:     https://choutes.com
     donateUrl:           https://sociabuzz.com/choutesproject/tribe

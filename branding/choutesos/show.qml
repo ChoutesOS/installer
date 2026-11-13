@@ -171,92 +171,92 @@ Presentation {
     ChoutesSlide {
         image: "slide-01-welcome.jpg"
         label: "WELCOME"
-        heading: "Welcome to Choutes Project"
-        text: "Choutes Project is being installed. Everything it needs is on this installation medium, so the installation takes a few minutes and needs no internet connection."
+        heading: "Make yourself at home"
+        text: "Choutes Project is settling onto your computer. Sit back: this takes a few minutes, and the browser in the bar below keeps you company while you wait."
     }
     ChoutesSlide {
         image: "slide-02-desktop.jpg"
         label: "DESKTOP"
-        heading: "A desktop of its own"
-        text: "The Choutes Project desktop with its own theme, its own icons, cursor, sounds, and wallpapers, and the applications you use every day one click away."
+        heading: "Familiar from the first click"
+        text: "A clean desktop with a panel, a start menu, and your apps where you expect them, dressed in the Choutes Project look: icons, cursor, sounds, and wallpapers."
     }
     ChoutesSlide {
         image: "slide-03-themes.jpg"
         label: "YOUR STYLE"
-        heading: "Light, dark, or both"
-        text: "Choose the light or the dark theme, or let the desktop switch between them by itself during the day. The Choutes Project applications follow your choice and your accent colour."
+        heading: "Your colours, your way"
+        text: "Pick light or dark and any accent colour you like. The desktop, the login screen, the boot screen, and the Choutes Project apps all follow along."
     }
     ChoutesSlide {
         image: "slide-04-store.jpg"
-        label: "CHOUTESOS STORE"
-        heading: "Thousands of apps in Software"
-        text: "Software installs applications and games from Flathub and the AUR in a few clicks, shows who makes them, and keeps them up to date."
+        label: "SOFTWARE"
+        heading: "Apps and games in one place"
+        text: "Software brings thousands of apps and games from Flathub and the AUR. See the download size first, install with one click, and keep everything fresh."
     }
     ChoutesSlide {
         image: "slide-05-gaming.jpg"
         label: "GAMING"
-        heading: "Made for gaming"
-        text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready from the first start, so your games run without extra setup."
+        heading: "Ready for game night"
+        text: "Steam, Proton, GameMode, MangoHud, and Gamescope are set up for you. Choose Gaming, Everyday, or Automatic, and gaming mode switches on by itself when a game starts."
     }
     ChoutesSlide {
         image: "slide-06-windows-games.jpg"
-        label: "WINDOWS GAMES"
-        heading: "Your Windows games, ready to play"
-        text: "Proton and Wine run most Windows games from Steam and other stores. Faugus Launcher adds games from outside Steam in a few clicks."
+        label: "WINDOWS APPS"
+        heading: "Windows programs, with a double-click"
+        text: "Windows App Support opens .exe and .msi files like Windows does. Games run with Proton through Faugus Launcher for the best performance."
     }
     ChoutesSlide {
         image: "slide-07-games.jpg"
         label: "EVERY GAME"
-        heading: "Every kind of game"
-        text: "Sober for Roblox, Prism Launcher for Minecraft, and ProtonPlus for newer Proton versions are installed together with the system."
+        heading: "Roblox, Minecraft, and more"
+        text: "Sober for Roblox, Prism Launcher for Minecraft, and ProtonPlus for the latest Proton versions are already waiting in your menu."
     }
     ChoutesSlide {
         image: "slide-08-performance.jpg"
         label: "PERFORMANCE"
-        heading: "Tuned for speed"
-        text: "The XanMod kernel, compressed memory, an I/O scheduler for each disk, and kernel settings for games keep the system fast and responsive."
+        heading: "Fast where it counts"
+        text: "The XanMod kernel, compressed memory, and tuned system settings keep your desktop smooth and your games quick, even on modest hardware."
     }
     ChoutesSlide {
         image: "slide-09-system.jpg"
         label: "UNDER THE HOOD"
-        heading: "A modern base"
-        text: "A modern desktop on Wayland, the Btrfs file system, and the newest drivers, on a fast rolling-release base that is always up to date."
+        heading: "Built on solid ground"
+        text: "Wayland, Btrfs, and an Arch Linux base that rolls forward with the newest drivers and features, checked by Choutes Project before they reach you."
     }
     ChoutesSlide {
         image: "slide-10-memory.jpg"
         label: "LIGHTWEIGHT"
-        heading: "Light on your computer"
-        text: "After you log in, Choutes Project uses about 1 GB of memory, so it runs well with 4 GB and leaves the rest to your games and applications."
+        heading: "Leaves room for you"
+        text: "About 1 GB of memory after login means 4 GB is enough to work and play, and the rest of your memory goes to the things you run."
     }
     ChoutesSlide {
         image: "slide-11-drivers.jpg"
         label: "DRIVERS"
-        heading: "Drivers that just work"
-        text: "Open-source drivers for AMD, Intel, and NVIDIA graphics are included. Driver Manager checks your hardware and installs what is still missing in one click."
+        heading: "The right drivers, found for you"
+        text: "Drivers looks at your hardware, shows what is missing or out of date, and lets you search for any driver you want, such as printers or controllers."
     }
     ChoutesSlide {
         image: "slide-12-updates.jpg"
         label: "UPDATES"
-        heading: "Always up to date"
-        text: "Software checks for updates in the background and tells you when updates or a new version of Choutes Project are ready. One click and one password install everything; on Btrfs, a snapshot before every update lets you undo it."
+        heading: "Updates without the hassle"
+        text: "Software lets you know when something new is ready. System updates install while the computer restarts, with the progress on screen: restart now or later."
     }
     ChoutesSlide {
         image: "slide-13-login.jpg"
         label: "LOGIN SCREEN"
-        heading: "A login screen of its own"
-        text: "Your accounts with their pictures, a clock in your format, and the light or dark colours and accent colour you choose, on every screen size."
+        heading: "A warm welcome every time"
+        text: "Your account picture, a clock in your format, and your colours greet you on the login and lock screens, on any display."
     }
     ChoutesSlide {
         image: "slide-14-security.jpg"
-        label: "SECURITY"
-        heading: "Secure by default"
-        text: "A firewall from the first start, signed packages for every update, and applications that run in their own sandbox."
+        label: "PRIVACY"
+        heading: "Your data stays yours"
+        text: "Choutes Project collects nothing about you: no tracking and no telemetry. A firewall, signed updates, and sandboxed apps keep your computer safe."
     }
     ChoutesSlide {
         image: "slide-15-community.jpg"
         label: "COMMUNITY"
-        heading: "Join the community"
-        text: "Get help, report problems, and share your setup on the Choutes Project Discord server. Guides and downloads are on choutes.com."
+        heading: "You are not alone"
+        text: "Questions, ideas, or a setup to show off? Guides live on help.choutes.com, and the Choutes Project community is happy to help."
     }
 
     // Position and time until the next slide.
