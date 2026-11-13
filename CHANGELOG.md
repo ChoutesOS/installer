@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Choutes Project 2026.11.13
 
+- New look for every page: Welcome, Location, Keyboard, and Summary are QML pages in the style of the Network page (one centred column, cards, the Choutes Project purple); the Partitions page gets the same fields, lists, and buttons.
+- Welcome: no picture of the desktop any more; a searchable language list, what the computer still needs, and what makes Choutes Project different.
+- Location: region and city lists with search, and searchable lists for the language of the system and the formats. No GeoIP lookup.
+- Keyboard: searchable layouts, variants, a field to try the keyboard, and the keyboard model.
+- Summary: one card for every step and a clear notice before the disk is changed.
 - Network page: going online is recommended and chosen first; staying offline shows a warning before it is allowed.
 - The bar of the installer has a web browser (when online) and GParted (before the installation starts); GParted is removed from the installed system.
 - New texts on the slides and the last page; the mascot jumps for joy on the last page.

@@ -2,9 +2,8 @@
 componentName: choutesos
 
 welcomeStyleCalamares: false
-# The welcome page shows a picture of the Choutes Project desktop (welcome.png), scaled to the
-# free space of the page.
-welcomeExpandingLogo: true
+# The welcome page is welcome.qml (module welcomeq): no picture of the desktop any more.
+welcomeExpandingLogo: false
 # The live session of the installation medium shows only the installer.
 windowExpanding: fullscreen
 windowSize: 1100px,700px
@@ -33,7 +32,7 @@ images:
     productLogo:    "logo.png"
     productIcon:    "icon.png"
     productBanner:  "banner.png"
-    productWelcome: "welcome.png"
+    productWelcome: "logo.png"
 
 slideshow: "show.qml"
 slideshowAPI: 2

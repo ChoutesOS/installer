@@ -1,7 +1,9 @@
 /*
     Choutes Project installer style. The sidebar and the navigation bar are drawn by
-    calamares-sidebar.qml and calamares-navigation.qml; the pages follow the
-    Choutes Project colour scheme of the live session.
+    calamares-sidebar.qml and calamares-navigation.qml, and most pages are QML pages of their
+    own (welcome, network, location, keyboard, summary, finished). The rules below give the
+    pages made of widgets (Partitions, and the installation itself) the same look: the dark
+    Choutes Project background, rounded fields, and the purple of the other pages.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
@@ -72,4 +74,123 @@
     background-color: #17151F;
     border-color: #262238;
     color: #6E6A80;
+}
+
+/* Pages made of widgets (Partitions): the look of the QML pages. */
+QComboBox {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid #2E2843;
+    border-radius: 10px;
+    background-color: #1A1726;
+    color: #EEECF6;
+}
+
+QComboBox:hover,
+QComboBox:focus {
+    border-color: #7C46F3;
+}
+
+QComboBox::drop-down {
+    border: 0;
+    width: 28px;
+}
+
+QComboBox QAbstractItemView {
+    border: 1px solid #2E2843;
+    background-color: #1A1726;
+    color: #EEECF6;
+    selection-background-color: #3A2A66;
+    selection-color: #FFFFFF;
+    outline: 0;
+}
+
+QPushButton {
+    min-height: 32px;
+    padding: 0 16px;
+    border: 1px solid #3A3450;
+    border-radius: 10px;
+    background-color: transparent;
+    color: #EEECF6;
+}
+
+QPushButton:hover {
+    background-color: #2A2440;
+}
+
+QPushButton:pressed {
+    background-color: #3A2A66;
+}
+
+QPushButton:disabled {
+    border-color: #262238;
+    color: #6E6A80;
+}
+
+QRadioButton,
+QCheckBox {
+    color: #EEECF6;
+    spacing: 10px;
+}
+
+QLineEdit,
+QSpinBox {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #2E2843;
+    border-radius: 10px;
+    background-color: #15131F;
+    color: #EEECF6;
+    selection-background-color: #5B18E5;
+}
+
+QLineEdit:focus,
+QSpinBox:focus {
+    border-color: #7C46F3;
+}
+
+QTreeView,
+QListView,
+QTableView {
+    border: 1px solid #2E2843;
+    border-radius: 12px;
+    background-color: #1A1726;
+    alternate-background-color: #1C1929;
+    color: #EEECF6;
+    selection-background-color: #3A2A66;
+    selection-color: #FFFFFF;
+    outline: 0;
+}
+
+QHeaderView::section {
+    padding: 6px 10px;
+    border: 0;
+    border-bottom: 1px solid #2E2843;
+    background-color: #1C1929;
+    color: #8C86A3;
+    font-weight: 600;
+}
+
+QScrollBar:vertical {
+    width: 10px;
+    margin: 2px;
+    background: transparent;
+}
+
+QScrollBar::handle:vertical {
+    min-height: 32px;
+    border-radius: 4px;
+    background-color: #3A3450;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #5B4C86;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    height: 0;
+    background: transparent;
 }
