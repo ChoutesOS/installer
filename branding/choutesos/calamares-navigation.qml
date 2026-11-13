@@ -85,7 +85,7 @@ Rectangle {
         }
     }
 
-    // Buttons in the style of the desktop buttons: dark, thin border, icon and text. The
+    // Buttons in the style of the Plasma buttons: dark, thin border, icon and text. The
     // main action has the Choutes Project purple border.
     component NavButton: Rectangle {
         id: button
