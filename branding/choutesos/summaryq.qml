@@ -1,5 +1,6 @@
 /*
-    Choutes Project installer: Summary (module summaryq). Everything that was chosen, one card
+    Choutes Project installer: Summary (module summaryq; it reads no settings file, so this file
+    must be named summaryq.qml to be found in the branding). Everything that was chosen, one card
     for every step, and what happens when Install is pressed. The same look as the other pages
     of the installer.
     SPDX-License-Identifier: GPL-3.0-or-later

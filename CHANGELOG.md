@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Choutes Project 2026.11.14
+
+- The Summary page uses the Choutes Project design (the file is `summaryq.qml`, the name the module looks for).
+- Location and Welcome: the lists of languages and formats open over the page (no list inside the scrolling page), and the chosen one has a tick.
+- A read-only factory copy of the new system (`@factory`, btrfs only) is kept at the end of the installation, for Reset System.
+
 ### Choutes Project 2026.11.13
 
 - New look for every page: Welcome, Location, Keyboard, and Summary are QML pages in the style of the Network page (one centred column, cards, the Choutes Project purple); the Partitions page gets the same fields, lists, and buttons.

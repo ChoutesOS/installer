@@ -18,6 +18,15 @@ Rectangle {
     property bool languagesOpen: false
     property string languageFilter: ""
 
+    function openLanguages() {
+        page.languageFilter = "";
+        search.text = "";
+        page.languagesOpen = true;
+        search.forceActiveFocus();
+        var index = config.localeIndex;
+        Qt.callLater(function() { languages.positionViewAtIndex(index, ListView.Center); });
+    }
+
     // The names of the languages (all of them, so the chosen one can be shown).
     Item {
         visible: false
@@ -241,183 +250,78 @@ Rectangle {
             }
             Item { width: 1; height: 4 }
 
-            // Language of the installer (and the first choice for the new system).
+            // Language of the installer (and the first choice for the new system). A click
+            // opens the list over the page.
             Rectangle {
-                id: languageCard
                 width: parent.width
-                height: languageHeader.height + (page.languagesOpen ? languageList.height + 1 : 0)
+                height: 76
                 radius: 16
-                color: "#1A1726"
-                border.width: page.languagesOpen ? 2 : 1
-                border.color: page.languagesOpen ? "#7C46F3" : "#2E2843"
-                clip: true
-                Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                Item {
-                    id: languageHeader
-                    width: parent.width
-                    height: 76
-                    Rectangle {
-                        id: languageIcon
-                        x: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 42
-                        height: 42
-                        radius: 12
-                        color: "#262236"
-                        LineIcon {
-                            anchors.centerIn: parent
-                            kind: "globe"
-                        }
-                    }
-                    Column {
-                        anchors.left: languageIcon.right
-                        anchors.leftMargin: 14
-                        anchors.right: languageChevron.left
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 3
-                        Text {
-                            text: qsTr("Language")
-                            color: "#8C86A3"
-                            font.family: "Inter"
-                            font.pixelSize: 12
-                        }
-                        Text {
-                            width: parent.width
-                            text: page.currentLanguage
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 15
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
-                        }
-                    }
+                color: languageArea.containsMouse ? "#1E1A2C" : "#1A1726"
+                border.width: 1
+                border.color: languageArea.containsMouse ? "#4A3A7A" : "#2E2843"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Rectangle {
+                    id: languageIcon
+                    x: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 42
+                    height: 42
+                    radius: 12
+                    color: "#262236"
                     LineIcon {
-                        id: languageChevron
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        kind: "chevron"
-                        tint: "#B4AFC8"
-                        rotation: page.languagesOpen ? 180 : 0
-                        Behavior on rotation { NumberAnimation { duration: 180 } }
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            page.languagesOpen = !page.languagesOpen;
-                            page.languageFilter = "";
-                            search.text = "";
-                            if (page.languagesOpen)
-                                search.forceActiveFocus();
-                        }
+                        anchors.centerIn: parent
+                        kind: "globe"
                     }
                 }
-
                 Column {
-                    id: languageList
-                    anchors.top: languageHeader.bottom
-                    width: parent.width
-                    Rectangle { width: parent.width; height: 1; color: "#2E2843" }
-                    // Search in the list.
-                    Item {
-                        width: parent.width
-                        height: 52
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            radius: 10
-                            color: "#15131F"
-                            border.width: 1
-                            border.color: search.activeFocus ? "#7C46F3" : "#2E2843"
-                            LineIcon {
-                                id: searchIcon
-                                x: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18
-                                height: 18
-                                kind: "search"
-                                tint: "#8C86A3"
-                            }
-                            TextInput {
-                                id: search
-                                anchors.left: searchIcon.right
-                                anchors.leftMargin: 8
-                                anchors.right: parent.right
-                                anchors.rightMargin: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: "#FFFFFF"
-                                selectionColor: "#5B18E5"
-                                font.family: "Inter"
-                                font.pixelSize: 13
-                                clip: true
-                                onTextChanged: page.languageFilter = text.trim().toLowerCase()
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: search.text === ""
-                                    text: qsTr("Search for a language")
-                                    color: "#6E6A80"
-                                    font: search.font
-                                }
-                            }
-                        }
+                    anchors.left: languageIcon.right
+                    anchors.leftMargin: 14
+                    anchors.right: languageButton.left
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Text {
+                        text: qsTr("Language")
+                        color: "#8C86A3"
+                        font.family: "Inter"
+                        font.pixelSize: 12
                     }
-                    ListView {
-                        id: languages
+                    Text {
                         width: parent.width
-                        height: 250
-                        clip: true
-                        model: config.languagesModel
-                        boundsBehavior: Flickable.StopAtBounds
-                        Controls.ScrollBar.vertical: Controls.ScrollBar { }
-                        delegate: Rectangle {
-                            id: language
-                            required property int index
-                            required property string label
-                            required property string englishLabel
-                            readonly property bool matches: page.languageFilter === ""
-                                || label.toLowerCase().indexOf(page.languageFilter) >= 0
-                                || englishLabel.toLowerCase().indexOf(page.languageFilter) >= 0
-                            readonly property bool chosen: index === config.localeIndex
-                            width: languages.width
-                            height: matches ? 40 : 0
-                            visible: matches
-                            color: chosen ? "#221839" : (languageArea.containsMouse ? "#1E1A2C" : "transparent")
-                            Text {
-                                x: 22
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 80
-                                text: language.label + (language.englishLabel !== language.label ? "  ·  " + language.englishLabel : "")
-                                color: language.chosen ? "#FFFFFF" : "#DCD8EA"
-                                font.family: "Inter"
-                                font.pixelSize: 13
-                                font.weight: language.chosen ? Font.DemiBold : Font.Normal
-                                elide: Text.ElideRight
-                            }
-                            LineIcon {
-                                anchors.right: parent.right
-                                anchors.rightMargin: 22
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18
-                                height: 18
-                                kind: "check"
-                                tint: "#9660F8"
-                                visible: language.chosen
-                            }
-                            MouseArea {
-                                id: languageArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    config.localeIndex = language.index;
-                                    page.languagesOpen = false;
-                                }
-                            }
-                        }
+                        text: page.currentLanguage
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
                     }
+                }
+                Rectangle {
+                    id: languageButton
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: languageButtonText.implicitWidth + 28
+                    height: 32
+                    radius: 16
+                    color: "transparent"
+                    border.width: 1
+                    border.color: "#3A3450"
+                    Text {
+                        id: languageButtonText
+                        anchors.centerIn: parent
+                        text: qsTr("Change")
+                        color: "#EEECF6"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                    }
+                }
+                MouseArea {
+                    id: languageArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.openLanguages()
                 }
             }
 
@@ -510,6 +414,170 @@ Rectangle {
                     kind: "heart"
                     label: qsTr("Support the Project")
                     url: config.donateUrl
+                }
+            }
+        }
+    }
+
+    // The languages, over the page.
+    Rectangle {
+        anchors.fill: parent
+        visible: page.languagesOpen
+        color: Qt.rgba(0.04, 0.03, 0.08, 0.72)
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.languagesOpen = false
+            onWheel: (wheel) => wheel.accepted = true
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 80, 560)
+            height: Math.min(parent.height - 80, 580)
+            radius: 18
+            color: "#1A1726"
+            border.width: 1
+            border.color: "#4A3A7A"
+            MouseArea { anchors.fill: parent }
+            Column {
+                id: pickerHead
+                x: 20
+                y: 20
+                width: parent.width - 40
+                spacing: 12
+                Item {
+                    width: parent.width
+                    height: 28
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Language")
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 17
+                        font.weight: Font.DemiBold
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: closeText.implicitWidth + 28
+                        height: 30
+                        radius: 15
+                        color: closeArea.containsMouse ? "#2A2440" : "transparent"
+                        border.width: 1
+                        border.color: "#3A3450"
+                        Text {
+                            id: closeText
+                            anchors.centerIn: parent
+                            text: qsTr("Close")
+                            color: "#EEECF6"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                        }
+                        MouseArea {
+                            id: closeArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.languagesOpen = false
+                        }
+                    }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 38
+                    radius: 10
+                    color: "#15131F"
+                    border.width: 1
+                    border.color: search.activeFocus ? "#7C46F3" : "#2E2843"
+                    LineIcon {
+                        id: searchIcon
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        kind: "search"
+                        tint: "#8C86A3"
+                    }
+                    TextInput {
+                        id: search
+                        anchors.left: searchIcon.right
+                        anchors.leftMargin: 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#FFFFFF"
+                        selectionColor: "#5B18E5"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        clip: true
+                        onTextChanged: page.languageFilter = text.trim().toLowerCase()
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: search.text === ""
+                            text: qsTr("Search for a language")
+                            color: "#6E6A80"
+                            font: search.font
+                        }
+                    }
+                }
+            }
+            ListView {
+                id: languages
+                anchors.top: pickerHead.bottom
+                anchors.topMargin: 10
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 12
+                x: 12
+                width: parent.width - 24
+                clip: true
+                spacing: 2
+                model: config.languagesModel
+                boundsBehavior: Flickable.StopAtBounds
+                Controls.ScrollBar.vertical: Controls.ScrollBar { }
+                delegate: Rectangle {
+                    id: language
+                    required property int index
+                    required property string label
+                    required property string englishLabel
+                    readonly property bool matches: page.languageFilter === ""
+                        || label.toLowerCase().indexOf(page.languageFilter) >= 0
+                        || englishLabel.toLowerCase().indexOf(page.languageFilter) >= 0
+                    readonly property bool chosen: index === config.localeIndex
+                    width: languages.width - 8
+                    height: matches ? 40 : 0
+                    visible: matches
+                    radius: 9
+                    color: chosen ? "#2A1F4A" : (languageRowArea.containsMouse ? "#1E1A2C" : "transparent")
+                    Text {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 56
+                        text: language.label + (language.englishLabel !== language.label ? "  ·  " + language.englishLabel : "")
+                        color: language.chosen ? "#FFFFFF" : "#DCD8EA"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        font.weight: language.chosen ? Font.DemiBold : Font.Normal
+                        elide: Text.ElideRight
+                    }
+                    LineIcon {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        height: 16
+                        kind: "check"
+                        tint: "#9660F8"
+                        visible: language.chosen
+                    }
+                    MouseArea {
+                        id: languageRowArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            config.localeIndex = language.index;
+                            page.languagesOpen = false;
+                        }
+                    }
                 }
             }
         }

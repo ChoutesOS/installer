@@ -18,8 +18,30 @@ Rectangle {
     readonly property string currentZone: config.currentLocation ? config.currentLocation.zone : ""
     property string shownRegion: currentRegion
     property string cityFilter: ""
-    // "language" or "formats": the list that is open.
+    // "language" or "formats": the list that is open (over the page).
     property string openList: ""
+    property string localeFilter: ""
+
+    // "de_DE.UTF-8 UTF-8" and "de_DE.UTF-8" -> "de_DE".
+    function shortLocale(code) {
+        return String(code).split(" ")[0].replace(/\.UTF-8$/i, "").replace(/\.utf8$/i, "");
+    }
+    function openPicker(which) {
+        page.localeFilter = "";
+        pickerSearch.text = "";
+        page.openList = which;
+        pickerSearch.forceActiveFocus();
+        // Show the chosen one.
+        var current = page.shortLocale(which === "language" ? config.currentLanguageCode : config.currentLCCode);
+        var all = config.supportedLocales;
+        for (var i = 0; i < all.length; i++) {
+            if (page.shortLocale(all[i]) === current) {
+                var index = i;
+                Qt.callLater(function() { pickerList.positionViewAtIndex(index, ListView.Center); });
+                break;
+            }
+        }
+    }
 
     Component.onCompleted: {
         if (page.currentRegion !== "")
@@ -151,126 +173,82 @@ Rectangle {
         }
     }
 
-    // Language or formats: the current choice, and the list when it is open. (An inline
-    // component cannot use the ids of this file, so everything comes in as properties.)
+    // Language or formats: the current choice; a click opens the list (the picker below).
     component LocaleChoice: Rectangle {
         id: choice
         property string kind
         property string title
         property string status
-        property string current
-        property var locales: []
-        property bool open: false
-        property string filter: ""
-        signal toggled()
-        signal picked(string code)
-        function shortLocale(code) {
-            return String(code).split(" ")[0].replace(".UTF-8", "");
-        }
-        onOpenChanged: {
-            choice.filter = "";
-            localeSearch.text = "";
-        }
-        height: choiceHeader.height + (open ? choiceList.height + 1 : 0)
+        signal clicked()
+        height: 72
         radius: 16
-        color: "#1A1726"
-        border.width: open ? 2 : 1
-        border.color: open ? "#7C46F3" : "#2E2843"
-        clip: true
-        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-        Item {
-            id: choiceHeader
-            width: parent.width
-            height: 72
-            Rectangle {
-                id: choiceIcon
-                x: 18
-                anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                height: 40
-                radius: 12
-                color: "#262236"
-                LineIcon {
-                    anchors.centerIn: parent
-                    kind: choice.kind
-                }
-            }
-            Column {
-                anchors.left: choiceIcon.right
-                anchors.leftMargin: 14
-                anchors.right: choiceChevron.left
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
-                Text {
-                    text: choice.title
-                    color: "#FFFFFF"
-                    font.family: "Inter"
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                }
-                Text {
-                    width: parent.width
-                    text: choice.status
-                    color: "#B4AFC8"
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    textFormat: Text.StyledText
-                    elide: Text.ElideRight
-                }
-            }
+        color: choiceArea.containsMouse ? "#1E1A2C" : "#1A1726"
+        border.width: 1
+        border.color: choiceArea.containsMouse ? "#4A3A7A" : "#2E2843"
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Rectangle {
+            id: choiceIcon
+            x: 18
+            anchors.verticalCenter: parent.verticalCenter
+            width: 40
+            height: 40
+            radius: 12
+            color: "#262236"
             LineIcon {
-                id: choiceChevron
-                anchors.right: parent.right
-                anchors.rightMargin: 20
-                anchors.verticalCenter: parent.verticalCenter
-                kind: "chevron"
-                tint: "#B4AFC8"
-                rotation: choice.open ? 180 : 0
-                Behavior on rotation { NumberAnimation { duration: 180 } }
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: choice.toggled()
+                anchors.centerIn: parent
+                kind: choice.kind
             }
         }
         Column {
-            id: choiceList
-            anchors.top: choiceHeader.bottom
-            width: parent.width
-            Rectangle { width: parent.width; height: 1; color: "#2E2843" }
-            Item { width: 1; height: 10 }
-            SearchField {
-                id: localeSearch
-                x: 12
-                width: parent.width - 24
-                placeholder: qsTr("Search, for example “en_GB” or “ms_MY”")
-                onTextChanged: choice.filter = text.trim().toLowerCase()
+            anchors.left: choiceIcon.right
+            anchors.leftMargin: 14
+            anchors.right: choiceButton.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 3
+            Text {
+                text: choice.title
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
             }
-            Item { width: 1; height: 6 }
-            ListView {
-                id: localeView
-                x: 8
-                width: parent.width - 16
-                height: 220
-                clip: true
-                model: choice.open ? choice.locales : []
-                boundsBehavior: Flickable.StopAtBounds
-                Controls.ScrollBar.vertical: Controls.ScrollBar { }
-                delegate: ListRow {
-                    required property string modelData
-                    readonly property bool matches: choice.filter === "" || modelData.toLowerCase().indexOf(choice.filter) >= 0
-                    width: localeView.width
-                    height: matches ? 38 : 0
-                    visible: matches
-                    caption: choice.shortLocale(modelData)
-                    chosen: modelData === choice.current
-                    onPicked: choice.picked(modelData)
-                }
+            Text {
+                width: parent.width
+                text: choice.status
+                color: "#B4AFC8"
+                font.family: "Inter"
+                font.pixelSize: 12
+                textFormat: Text.StyledText
+                elide: Text.ElideRight
             }
-            Item { width: 1; height: 8 }
+        }
+        Rectangle {
+            id: choiceButton
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            width: changeText.implicitWidth + 28
+            height: 32
+            radius: 16
+            color: "transparent"
+            border.width: 1
+            border.color: "#3A3450"
+            Text {
+                id: changeText
+                anchors.centerIn: parent
+                text: qsTr("Change")
+                color: "#EEECF6"
+                font.family: "Inter"
+                font.pixelSize: 13
+            }
+        }
+        MouseArea {
+            id: choiceArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: choice.clicked()
         }
     }
 
@@ -462,27 +440,118 @@ Rectangle {
                 kind: "language"
                 title: qsTr("Language of the system")
                 status: config.currentLanguageStatus
-                current: config.currentLanguageCode
-                locales: config.supportedLocales
-                open: page.openList === "language"
-                onToggled: page.openList = open ? "" : "language"
-                onPicked: (code) => {
-                    config.currentLanguageCode = code;
-                    page.openList = "";
-                }
+                onClicked: page.openPicker("language")
             }
             LocaleChoice {
                 width: parent.width
                 kind: "calendar"
                 title: qsTr("Dates, times, and numbers")
                 status: config.currentLCStatus
-                current: config.currentLCCode
-                locales: config.supportedLocales
-                open: page.openList === "formats"
-                onToggled: page.openList = open ? "" : "formats"
-                onPicked: (code) => {
-                    config.currentLCCode = code;
-                    page.openList = "";
+                onClicked: page.openPicker("formats")
+            }
+        }
+    }
+
+    // The list of languages or formats, over the page.
+    Rectangle {
+        id: picker
+        anchors.fill: parent
+        visible: page.openList !== ""
+        color: Qt.rgba(0.04, 0.03, 0.08, 0.72)
+        opacity: visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.openList = ""
+            onWheel: (wheel) => wheel.accepted = true
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 80, 560)
+            height: Math.min(parent.height - 80, 560)
+            radius: 18
+            color: "#1A1726"
+            border.width: 1
+            border.color: "#4A3A7A"
+            MouseArea { anchors.fill: parent }
+            Column {
+                id: pickerHead
+                x: 20
+                y: 20
+                width: parent.width - 40
+                spacing: 12
+                Item {
+                    width: parent.width
+                    height: 28
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: page.openList === "language" ? qsTr("Language of the system") : qsTr("Dates, times, and numbers")
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 17
+                        font.weight: Font.DemiBold
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: doneText.implicitWidth + 28
+                        height: 30
+                        radius: 15
+                        color: doneArea.containsMouse ? "#2A2440" : "transparent"
+                        border.width: 1
+                        border.color: "#3A3450"
+                        Text {
+                            id: doneText
+                            anchors.centerIn: parent
+                            text: qsTr("Close")
+                            color: "#EEECF6"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                        }
+                        MouseArea {
+                            id: doneArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.openList = ""
+                        }
+                    }
+                }
+                SearchField {
+                    id: pickerSearch
+                    width: parent.width
+                    placeholder: qsTr("Search, for example “en_GB” or “ms_MY”")
+                    onTextChanged: page.localeFilter = text.trim().toLowerCase()
+                }
+            }
+            ListView {
+                id: pickerList
+                anchors.top: pickerHead.bottom
+                anchors.topMargin: 10
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 12
+                x: 12
+                width: parent.width - 24
+                clip: true
+                spacing: 2
+                model: page.openList !== "" ? config.supportedLocales : []
+                boundsBehavior: Flickable.StopAtBounds
+                Controls.ScrollBar.vertical: Controls.ScrollBar { }
+                delegate: ListRow {
+                    required property string modelData
+                    readonly property bool matches: page.localeFilter === "" || modelData.toLowerCase().indexOf(page.localeFilter) >= 0
+                    width: pickerList.width - 8
+                    height: matches ? 38 : 0
+                    visible: matches
+                    caption: page.shortLocale(modelData)
+                    chosen: page.shortLocale(modelData) === page.shortLocale(page.openList === "language" ? config.currentLanguageCode : config.currentLCCode)
+                    onPicked: {
+                        if (page.openList === "language")
+                            config.currentLanguageCode = modelData;
+                        else
+                            config.currentLCCode = modelData;
+                        page.openList = "";
+                    }
                 }
             }
         }
