@@ -26,9 +26,10 @@ rm -f /usr/local/bin/choutesos-live-setup \
       /usr/local/bin/choutesos-install \
       /usr/local/bin/choutesos-installer-session \
       /usr/local/bin/choutesos-remove-medium \
-      /usr/local/bin/choutesos-network \
-      /usr/local/share/choutes/Network.qml \
+      /usr/local/bin/choutesos-start \
+      /usr/local/share/choutes/Start.qml \
       /etc/choutes/installer-openbox.xml \
+      /etc/choutes/installer-config/lxqt/lxqt.conf \
       /etc/systemd/system/choutesos-live-setup.service \
       /etc/systemd/system/multi-user.target.wants/choutesos-live-setup.service \
       /etc/systemd/system/choutesos-remove-medium.service \

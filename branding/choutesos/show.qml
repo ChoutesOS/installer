@@ -169,61 +169,61 @@ Presentation {
     }
 
     ChoutesSlide {
-        image: "slide-07-kontur.jpg"
+        image: "slide-welcome.jpg"
         label: "WELCOME"
         heading: "Welcome to Choutes Project"
         text: "Choutes Project is being installed. Your applications, games, and drivers are installed together with the system, so the computer is ready from the first start."
     }
     ChoutesSlide {
-        image: "slide-02-cahaya.jpg"
+        image: "slide-desktop.jpg"
         label: "DESKTOP"
         heading: "A desktop of its own"
         text: "A fast desktop with a centred bar, a classic bar, a top bar with a dock, or a clock bar with a dock. Change the layout, the theme, and the colours in Settings."
     }
     ChoutesSlide {
-        image: "slide-12-gradien.jpg"
+        image: "slide-themes.jpg"
         label: "THEMES"
         heading: "Dark or light"
         text: "Choose the dark or the light theme and an accent colour. The desktop, the applications, and the login screen follow your choice."
     }
     ChoutesSlide {
-        image: "slide-05-grid.jpg"
+        image: "slide-software.jpg"
         label: "SOFTWARE"
         heading: "Software in a few clicks"
         text: "Software installs applications and games from Flathub and the AUR, shows the download size before you install, and keeps everything up to date."
     }
     ChoutesSlide {
-        image: "slide-08-bintang.jpg"
+        image: "slide-gaming.jpg"
         label: "GAMING"
         heading: "Ready for games"
         text: "Steam with Proton, GameMode, MangoHud, and Gamescope are ready from the first start. Faugus Launcher adds Windows games from outside Steam."
     }
     ChoutesSlide {
-        image: "slide-04-gelombang.jpg"
+        image: "slide-performance.jpg"
         label: "PERFORMANCE"
         heading: "Fast on every computer"
         text: "The XanMod kernel, compressed memory, and light window effects keep the system fast. It runs well with 4 GB of memory."
     }
     ChoutesSlide {
-        image: "slide-13-cincin.jpg"
+        image: "slide-updates.jpg"
         label: "UPDATES"
         heading: "Updates that are tested"
         text: "Updates of the system are tested before they are released. Light updates install at once; a new kernel installs at a restart that you choose."
     }
     ChoutesSlide {
-        image: "slide-03-aurora.jpg"
+        image: "slide-drivers.jpg"
         label: "DRIVERS"
         heading: "Drivers for your hardware"
         text: "Drivers finds what your computer still needs, such as graphics or Wi-Fi drivers, and installs it in one click."
     }
     ChoutesSlide {
-        image: "slide-14-terminal.jpg"
+        image: "slide-security.jpg"
         label: "SECURITY"
         heading: "Safe from the start"
         text: "A firewall from the first start, signed packages for every update, and applications that run in their own sandbox."
     }
     ChoutesSlide {
-        image: "slide-10-wordmark.jpg"
+        image: "slide-help.jpg"
         label: "HELP"
         heading: "Help when you need it"
         text: "Guides and answers are on help.choutes.com. Get help and share your setup on the Choutes Project Discord server."

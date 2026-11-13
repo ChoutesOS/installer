@@ -73,3 +73,116 @@
     border-color: #262238;
     color: #6E6A80;
 }
+
+/* Controls of the pages (Location, Keyboard, Partitions, …): the same look as the buttons of
+   the navigation bar. */
+QComboBox, QLineEdit, QSpinBox {
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid #3A3354;
+    border-radius: 6px;
+    background-color: #1C1929;
+    color: #EEECF6;
+    selection-background-color: #5B18E5;
+}
+QComboBox:hover, QLineEdit:hover, QSpinBox:hover {
+    border-color: #7C46F3;
+}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus {
+    border-color: #9660F8;
+}
+QComboBox::drop-down {
+    width: 28px;
+    border: 0;
+}
+QComboBox QAbstractItemView {
+    padding: 4px;
+    border: 1px solid #3A3354;
+    border-radius: 6px;
+    background-color: #1C1929;
+    color: #EEECF6;
+    selection-background-color: #2B2342;
+    selection-color: #FFFFFF;
+    outline: 0;
+}
+QPushButton, QToolButton {
+    min-height: 30px;
+    padding: 0 16px;
+    border: 1px solid #3E3954;
+    border-radius: 6px;
+    background-color: #232030;
+    color: #EEECF6;
+}
+QPushButton:hover, QToolButton:hover {
+    border-color: #9660F8;
+    background-color: #2E2A3D;
+}
+QPushButton:pressed, QToolButton:pressed, QPushButton:checked, QToolButton:checked {
+    background-color: #3A2A66;
+    border-color: #9660F8;
+}
+QPushButton:disabled, QToolButton:disabled {
+    color: #8C86A3;
+    border-color: #2E2843;
+}
+QListView, QTreeView, QTableView, QListWidget, QTreeWidget, QTextBrowser, QPlainTextEdit {
+    border: 1px solid #2E2843;
+    border-radius: 8px;
+    background-color: #1C1929;
+    alternate-background-color: #201C2E;
+    color: #EEECF6;
+    selection-background-color: #2B2342;
+    selection-color: #FFFFFF;
+    outline: 0;
+}
+QListView::item, QTreeView::item {
+    min-height: 26px;
+    border-radius: 4px;
+}
+QListView::item:selected, QTreeView::item:selected {
+    background-color: #2B2342;
+    color: #FFFFFF;
+}
+QHeaderView::section {
+    padding: 6px 8px;
+    border: 0;
+    border-bottom: 1px solid #2E2843;
+    background-color: #221D33;
+    color: #B4AFC8;
+}
+QGroupBox {
+    margin-top: 14px;
+    padding: 12px 10px 10px 10px;
+    border: 1px solid #2E2843;
+    border-radius: 8px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    color: #B4AFC8;
+}
+QScrollBar:vertical {
+    width: 10px;
+    margin: 2px;
+    background: transparent;
+}
+QScrollBar::handle:vertical {
+    min-height: 32px;
+    border-radius: 3px;
+    background-color: #3A3354;
+}
+QScrollBar::handle:vertical:hover {
+    background-color: #5B4E86;
+}
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {
+    width: 0;
+    height: 0;
+    background: transparent;
+}
+QToolTip {
+    padding: 4px 8px;
+    border: 1px solid #3A3354;
+    border-radius: 6px;
+    background-color: #232030;
+    color: #EEECF6;
+}
