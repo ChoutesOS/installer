@@ -1,7 +1,7 @@
 /*
     Choutes Project installer slideshow, shown while the system is installed.
 
-    Eighteen slides: screenshots of Choutes Project and of games played on it. Each one fades in
+    Fourteen slides: screenshots of Choutes Project and of games played on it. Each one fades in
     over the dark background while its artwork settles from a slight zoom; the label, title
     and text follow one after the other, and the artwork then drifts very slowly until the
     next slide. The counter and the line at the bottom show the position and the time until
@@ -172,7 +172,7 @@ Presentation {
         image: "slide-01-welcome.jpg"
         label: "WELCOME"
         heading: "Make yourself at home"
-        text: "Choutes Project is settling onto your computer. Sit back: this takes a few minutes, and the browser in the bar below keeps you company while you wait. After the first login, Welcome helps you set things up in a few steps."
+        text: "Choutes Project is settling onto your computer; this takes a few minutes. After the first login, Welcome helps you set things up in a few steps. Your privacy comes first: no tracking and no telemetry."
     }
     ChoutesSlide {
         image: "slide-02-desktop.jpg"
@@ -190,7 +190,7 @@ Presentation {
         image: "slide-04-browser.jpg"
         label: "BROWSER"
         heading: "A fresh start on every tab"
-        text: "Helium opens on a calm new tab with the time, a search box for the engine you choose, and shortcuts to your favourite sites."
+        text: "Helium opens on a calm new tab with the time, a search box for the engine you choose, and shortcuts to your favourite sites, the Choutes Project help pages, and the community."
     }
     ChoutesSlide {
         image: "slide-05-files.jpg"
@@ -238,43 +238,19 @@ Presentation {
         image: "slide-12-system.jpg"
         label: "UNDER THE HOOD"
         heading: "Built on solid ground"
-        text: "Wayland, Btrfs, and an Arch Linux base that rolls forward with the newest drivers and features, checked by Choutes Project before they reach you."
+        text: "Wayland, Btrfs, and an Arch Linux base that rolls forward with the newest drivers and features, checked by Choutes Project before they reach you. Light on memory, so more is left for what you run."
     }
     ChoutesSlide {
-        image: "slide-13-memory.jpg"
-        label: "LIGHTWEIGHT"
-        heading: "Leaves room for you"
-        text: "About 1 GB of memory after login means 4 GB is enough to work and play, and the rest of your memory goes to the things you run."
-    }
-    ChoutesSlide {
-        image: "slide-14-drivers.jpg"
+        image: "slide-13-drivers.jpg"
         label: "DRIVERS"
         heading: "The right drivers, found for you"
         text: "Drivers looks at your hardware, shows what is missing or out of date, and lets you search for any driver you want, such as printers or controllers."
     }
     ChoutesSlide {
-        image: "slide-15-settings.jpg"
+        image: "slide-14-settings.jpg"
         label: "SETTINGS"
         heading: "Everything within reach"
         text: "System Settings gathers your theme, display, sound, network, and devices in one place, starting with the choices people change most."
-    }
-    ChoutesSlide {
-        image: "slide-16-login.jpg"
-        label: "LOGIN SCREEN"
-        heading: "A warm welcome every time"
-        text: "Your account picture, a clock in your format, and your colours greet you on the login and lock screens, on any display."
-    }
-    ChoutesSlide {
-        image: "slide-17-security.jpg"
-        label: "PRIVACY"
-        heading: "Your data stays yours"
-        text: "Choutes Project collects nothing about you: no tracking and no telemetry. A firewall, signed updates, and sandboxed apps keep your computer safe."
-    }
-    ChoutesSlide {
-        image: "slide-18-community.jpg"
-        label: "COMMUNITY"
-        heading: "You are not alone"
-        text: "Questions, ideas, or a setup to show off? Guides live on help.choutes.com, and the Choutes Project community is happy to help."
     }
 
     // Position and time until the next slide.

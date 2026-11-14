@@ -1,8 +1,8 @@
 /*
     Choutes Project installer navigation bar: step progress, the tools of the installation
     medium (a web browser while online, and GParted before the installation starts), Cancel,
-    Back, and Next. On the last page there is only "Restart Now": the installation is complete
-    and the computer starts Choutes Project from the disk.
+    Back, and Next. The last page has its own Restart Now button (or Close Installer when the
+    installation failed), so the bar shows no buttons there.
     The tools are opened by the live session (choutes-installer-session, as the live user):
     the installer runs as root and only leaves a request in the shared settings file.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -217,14 +217,5 @@ Rectangle {
             onActivated: ViewManager.next()
         }
 
-        // Last page: the installer closes and the computer restarts (finished.conf:
-        // restartNowMode always).
-        NavButton {
-            label: qsTr("Restart Now")
-            iconName: "system-reboot"
-            primary: true
-            visible: bar.atEnd
-            onActivated: ViewManager.quit()
-        }
     }
 }

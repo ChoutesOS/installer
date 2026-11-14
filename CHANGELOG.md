@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Choutes Project 2026.11.14
 
-- The slides show real screenshots of Choutes Project 2026.11.14: Welcome, the desktop, light and dark, the browser, Files, ONLYOFFICE, Software, fastfetch, Drivers, and System Settings. New slides for the browser, Files, office work, and System Settings (eighteen slides).
+- The last page has one Restart Now button (on the page); the bar at the bottom shows none there.
+- The slides show real screenshots of Choutes Project 2026.11.14: Welcome, the desktop, light and dark, the browser, Files, ONLYOFFICE, Software, fastfetch, Drivers, and System Settings, next to the game screenshots. The earlier pictures (memory, login screen, privacy, community) are removed; fourteen slides.
 - New Network page: the state of the connection on the left (a pulsing emblem, purple while not connected, green when online, amber offline) with the two ways to install; the Wi-Fi networks, or what an offline installation means, on the right.
 - The searches of the lists (languages, formats, cities, keyboard layouts) show only what matches, from the top of the list; nothing found is said plainly.
 - The Summary page uses the Choutes Project design (the file is `summaryq.qml`, the name the module looks for).
