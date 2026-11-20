@@ -230,16 +230,35 @@ Rectangle {
             width: Math.min(flick.width - 64, 720)
             spacing: 18
 
-            // Logo and welcome.
-            Image {
+            // Logo and welcome, with the stick figure of Choutes Project saying hello.
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 92
-                height: 92
-                source: "logo.png"
-                sourceSize.width: 184
-                sourceSize.height: 184
-                fillMode: Image.PreserveAspectFit
-                smooth: true
+                spacing: 18
+                Image {
+                    width: 92
+                    height: 92
+                    source: "logo.png"
+                    sourceSize.width: 184
+                    sourceSize.height: 184
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
+                Rectangle {
+                    width: 92
+                    height: 92
+                    radius: 46
+                    color: "#F6F2FC"
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        source: "mascot-hello.png"
+                        sourceSize.width: 320
+                        sourceSize.height: 320
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                    }
+                }
             }
             Column {
                 width: parent.width
