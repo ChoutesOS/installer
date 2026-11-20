@@ -60,6 +60,14 @@ Rectangle {
     onOnlineChanged: publish()
     Component.onCompleted: publish()
 
+    // The processor level, written by choutes-install: x86-64-v3 processors use the modern kernel,
+    // which is downloaded during the installation, so they cannot install offline.
+    Settings {
+        id: cpuInfo
+        location: "file:///run/choutes-cpu.conf"
+    }
+    readonly property bool modernCpu: String(cpuInfo.value("level", "v1")) === "v3"
+
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.AvailableDevices { id: devices }
     PlasmaNM.EnabledConnections { id: enabledConnections }
@@ -448,7 +456,7 @@ Rectangle {
                 onPicked: (key) => { if (page.mode !== "offline") page.askOffline = true; }
                 icon: "medium"
                 title: qsTr("Offline")
-                text: qsTr("Not recommended")
+                text: page.modernCpu ? qsTr("Not possible on this processor") : qsTr("Not recommended")
             }
         }
     }
@@ -957,7 +965,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Install without the internet?")
+                    text: page.modernCpu ? qsTr("This processor needs the internet") : qsTr("Install without the internet?")
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 18
@@ -966,7 +974,9 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                    text: page.modernCpu
+                          ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
+                          : qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -980,6 +990,7 @@ Rectangle {
                     PageButton {
                         label: qsTr("Stay Offline Anyway")
                         danger: true
+                        visible: !page.modernCpu
                         onActivated: {
                             page.askOffline = false;
                             page.mode = "offline";

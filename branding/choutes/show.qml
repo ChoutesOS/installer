@@ -1,11 +1,10 @@
 /*
-    Choutes Project installer slideshow, shown while the system is installed.
+    Choutes Project installer: a small game while the system is installed, instead of slides.
 
-    Fourteen slides: screenshots of Choutes Project and of games played on it. Each one fades in
-    over the dark background while its artwork settles from a slight zoom; the label, title
-    and text follow one after the other, and the artwork then drifts very slowly until the
-    next slide. The counter and the line at the bottom show the position and the time until
-    the next slide.
+    Star Catcher: stars fall from the top; move the catcher (mouse, touch, or the arrow keys)
+    to catch them. Purple stars give one point, gold stars three. Nothing is lost when a star
+    falls past, so it never gets stressful, and the installation goes on by itself. The game is
+    light (one timer, a few items) so that it runs smoothly on older computers too.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -14,315 +13,214 @@ import calamares.slideshow 1.0
 Presentation {
     id: presentation
 
-    readonly property int slideDuration: 8000
-
-    // The slideshow view is white until something is drawn; fill it.
     Rectangle {
         anchors.fill: parent
         color: "#08060F"
     }
 
-    Timer {
-        id: advance
-        interval: presentation.slideDuration
-        running: presentation.activatedInCalamares
-        repeat: true
-        onTriggered: presentation.goToNextSlide()
-    }
-
-    // A slide chosen by hand (click, arrow keys) gets its full time again.
-    Connections {
-        target: presentation
-        function onCurrentSlideChanged() {
-            advance.restart();
-            progress.restart();
-        }
-    }
-
-    component ChoutesSlide: Slide {
-        id: slide
-        property string image
-        property string label
-        property string heading
-        property string text
-
-        // Use the whole slideshow area instead of the default inner frame.
+    Slide {
+        id: game
         x: 0
         y: 0
         width: parent.width
         height: parent.height
         clip: true
+        focus: true
 
-        Image {
-            id: art
-            anchors.fill: parent
-            source: slide.image
-            fillMode: Image.PreserveAspectCrop
-            // The artwork is on the right; narrower views crop the empty left part.
-            horizontalAlignment: Image.AlignRight
-            transformOrigin: Item.Right
-            asynchronous: true
-            smooth: true
-            mipmap: true
-        }
+        property int score: 0
+        property int best: 0
+        property int caught: 0
+        property real catcherX: width / 2
+        readonly property real catcherWidth: Math.max(90, width * 0.12)
+        readonly property real catcherY: height - 70
+        property var stars: []
+        property int keyDirection: 0
 
-        // Keeps the text readable on every screen size.
+        // The background: a soft purple glow and a few still dots.
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#E607050C" }
-                GradientStop { position: 0.32; color: "#9907050C" }
-                GradientStop { position: 0.55; color: "#0007050C" }
+                GradientStop { position: 0.0; color: "#120B2A" }
+                GradientStop { position: 1.0; color: "#08060F" }
+            }
+        }
+        Repeater {
+            model: 40
+            Rectangle {
+                required property int index
+                width: 2 + (index % 3)
+                height: width
+                radius: width / 2
+                color: "#CDB0FF"
+                opacity: 0.12 + (index % 5) * 0.05
+                x: (index * 97 % 1000) / 1000 * game.width
+                y: (index * 61 % 1000) / 1000 * game.height * 0.85
             }
         }
 
+        // Heading and score.
         Column {
-            id: copy
-            anchors.left: parent.left
-            anchors.leftMargin: Math.round(parent.width * 0.06)
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -Math.round(parent.height * 0.03)
-            width: Math.min(Math.round(parent.width * 0.38), 560)
-            spacing: 14
-
+            x: 32
+            y: 26
+            spacing: 6
             Text {
-                id: labelText
-                text: slide.label
-                color: "#A57CFF"
+                text: "Choutes Project is being installed"
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 22
+                font.weight: Font.Bold
+            }
+            Text {
+                text: "Catch the falling stars while you wait. Move with the mouse or the arrow keys."
+                color: "#B8AEDB"
+                font.family: "Inter"
+                font.pixelSize: 14
+            }
+        }
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 32
+            y: 26
+            width: scoreRow.implicitWidth + 36
+            height: 48
+            radius: 24
+            color: "#1C1438"
+            border.width: 1
+            border.color: "#3A2A6E"
+            Row {
+                id: scoreRow
+                anchors.centerIn: parent
+                spacing: 18
+                Text {
+                    text: "Score " + game.score
+                    color: "#FFFFFF"
+                    font.family: "Inter"
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    text: "Best " + game.best
+                    color: "#B8AEDB"
+                    font.family: "Inter"
+                    font.pixelSize: 16
+                }
+            }
+        }
+
+        // The stars.
+        Repeater {
+            id: starView
+            model: ListModel { id: starModel }
+            Item {
+                required property real sx
+                required property real sy
+                required property bool gold
+                x: sx - 14
+                y: sy - 14
+                width: 28
+                height: 28
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: gold ? "#FFC94D" : "#9660F8"
+                    opacity: 0.25
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: gold ? "#FFE08A" : "#CDB0FF"
+                }
+            }
+        }
+
+        // A short "+1" where a star was caught.
+        Text {
+            id: pop
+            property real px: 0
+            x: px - width / 2
+            y: game.catcherY - 46
+            color: "#FFE08A"
+            font.family: "Inter"
+            font.pixelSize: 18
+            font.weight: Font.Bold
+            opacity: 0
+            NumberAnimation on opacity { id: popFade; from: 1; to: 0; duration: 600; running: false }
+        }
+
+        // The catcher: the ">_" of the Choutes Project logo.
+        Rectangle {
+            id: catcher
+            x: game.catcherX - width / 2
+            y: game.catcherY
+            width: game.catcherWidth
+            height: 18
+            radius: 9
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#6A2DEB" }
+                GradientStop { position: 1.0; color: "#B05AEA" }
+            }
+            Text {
+                anchors.centerIn: parent
+                text: ">_"
+                color: "#FFFFFF"
                 font.family: "Inter"
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                font.letterSpacing: 2.4
-                transform: Translate { id: labelShift }
-            }
-            Text {
-                id: headingText
-                width: parent.width
-                text: slide.heading
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: Math.max(26, Math.min(38, Math.round(slide.width / 46)))
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap
-                lineHeight: 1.1
-                transform: Translate { id: headingShift }
-            }
-            Rectangle {
-                id: rule
-                width: 48
-                height: 3
-                radius: 2
-                color: "#9660F8"
-            }
-            Text {
-                id: bodyText
-                width: parent.width
-                text: slide.text
-                color: "#D0CCE0"
-                font.family: "Inter"
-                font.pixelSize: Math.max(14, Math.min(17, Math.round(slide.width / 100)))
-                lineHeight: 1.35
-                wrapMode: Text.WordWrap
-                transform: Translate { id: bodyShift }
             }
         }
 
-        onVisibleChanged: {
-            if (visible) {
-                enter.restart();
-            } else {
-                enter.stop();
-            }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onPositionChanged: (mouse) => game.catcherX = Math.max(game.catcherWidth / 2, Math.min(game.width - game.catcherWidth / 2, mouse.x))
+            onPressed: (mouse) => { game.forceActiveFocus(); game.catcherX = mouse.x; }
+        }
+        Keys.onLeftPressed: game.keyDirection = -1
+        Keys.onRightPressed: game.keyDirection = 1
+        Keys.onReleased: (event) => {
+            if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) game.keyDirection = 0;
         }
 
-        ParallelAnimation {
-            id: enter
-            // Artwork: fade in, settle from a slight zoom, then drift slowly.
-            NumberAnimation { target: art; property: "opacity"; from: 0; to: 1; duration: 700; easing.type: Easing.OutCubic }
-            SequentialAnimation {
-                NumberAnimation { target: art; property: "scale"; from: 1.06; to: 1.0; duration: 1200; easing.type: Easing.OutCubic }
-                NumberAnimation { target: art; property: "scale"; from: 1.0; to: 1.025; duration: 6800; easing.type: Easing.Linear }
-            }
-            // Text: label, title, rule and text rise into place one after the other.
-            SequentialAnimation {
-                PropertyAction { targets: [labelText, headingText, rule, bodyText]; property: "opacity"; value: 0 }
-                PauseAnimation { duration: 180 }
-                ParallelAnimation {
-                    NumberAnimation { target: labelText; property: "opacity"; to: 1; duration: 450 }
-                    NumberAnimation { target: labelShift; property: "y"; from: 14; to: 0; duration: 450; easing.type: Easing.OutCubic }
-                }
-                ParallelAnimation {
-                    NumberAnimation { target: headingText; property: "opacity"; to: 1; duration: 500 }
-                    NumberAnimation { target: headingShift; property: "y"; from: 18; to: 0; duration: 500; easing.type: Easing.OutCubic }
-                }
-                ParallelAnimation {
-                    NumberAnimation { target: rule; property: "opacity"; to: 1; duration: 300 }
-                    NumberAnimation { target: rule; property: "width"; from: 0; to: 48; duration: 400; easing.type: Easing.OutCubic }
-                }
-                ParallelAnimation {
-                    NumberAnimation { target: bodyText; property: "opacity"; to: 1; duration: 500 }
-                    NumberAnimation { target: bodyShift; property: "y"; from: 14; to: 0; duration: 500; easing.type: Easing.OutCubic }
+        function spawn() {
+            starModel.append({ sx: 30 + Math.random() * (width - 60), sy: -20,
+                               gold: Math.random() < 0.15, speed: 2.2 + Math.random() * 2.2 + Math.min(3, caught / 25) });
+        }
+
+        Timer {
+            interval: 16
+            repeat: true
+            running: presentation.activatedInCalamares && game.width > 0
+            property int ticks: 0
+            onTriggered: {
+                ticks++;
+                if (game.keyDirection !== 0)
+                    game.catcherX = Math.max(game.catcherWidth / 2, Math.min(game.width - game.catcherWidth / 2, game.catcherX + game.keyDirection * 9));
+                if (ticks % 45 === 0 && starModel.count < 8) game.spawn();
+                for (var i = starModel.count - 1; i >= 0; i--) {
+                    var s = starModel.get(i);
+                    var ny = s.sy + s.speed;
+                    if (ny >= game.catcherY - 6 && ny <= game.catcherY + 18
+                            && Math.abs(s.sx - game.catcherX) <= game.catcherWidth / 2 + 10) {
+                        var points = s.gold ? 3 : 1;
+                        game.score += points;
+                        game.caught++;
+                        if (game.score > game.best) game.best = game.score;
+                        pop.text = "+" + points;
+                        pop.px = s.sx;
+                        popFade.restart();
+                        starModel.remove(i);
+                    } else if (ny > game.height + 20) {
+                        starModel.remove(i);
+                    } else {
+                        starModel.setProperty(i, "sy", ny);
+                    }
                 }
             }
         }
-    }
-
-    ChoutesSlide {
-        image: "slide-01-welcome.jpg"
-        label: "WELCOME"
-        heading: "Make yourself at home"
-        text: "Choutes Project is settling onto your computer; this takes a few minutes. After the first login, Welcome helps you set things up in a few steps. Your privacy comes first: no tracking and no telemetry."
-    }
-    ChoutesSlide {
-        image: "slide-02-desktop.jpg"
-        label: "DESKTOP"
-        heading: "Familiar from the first click"
-        text: "A clean desktop with a panel, a start menu, and your apps where you expect them, dressed in the Choutes Project look: icons, cursor, sounds, and wallpapers."
-    }
-    ChoutesSlide {
-        image: "slide-03-themes.jpg"
-        label: "YOUR STYLE"
-        heading: "Light or dark, your colours"
-        text: "Pick light or dark and any accent colour you like. The panel, the folders, the login screen, and the Choutes Project apps all follow along."
-    }
-    ChoutesSlide {
-        image: "slide-04-browser.jpg"
-        label: "BROWSER"
-        heading: "A fresh start on every tab"
-        text: "Helium opens on a calm new tab with the time, a search box for the engine you choose, and shortcuts to your favourite sites, the Choutes Project help pages, and the community."
-    }
-    ChoutesSlide {
-        image: "slide-05-files.jpg"
-        label: "FILES"
-        heading: "Your files, neatly in place"
-        text: "Dolphin keeps your documents, pictures, music, and drives in one tidy window, with folders that take on your accent colour."
-    }
-    ChoutesSlide {
-        image: "slide-06-office.jpg"
-        label: "WORK"
-        heading: "Ready for real work"
-        text: "ONLYOFFICE opens Word, Excel, and PowerPoint files as they are, so school and office documents look the way they should."
-    }
-    ChoutesSlide {
-        image: "slide-07-store.jpg"
-        label: "SOFTWARE"
-        heading: "Apps and games in one place"
-        text: "Software brings thousands of apps and games from Flathub and the AUR. See the download size first, install with one click, and get updates when they are ready."
-    }
-    ChoutesSlide {
-        image: "slide-08-gaming.jpg"
-        label: "GAMING"
-        heading: "Ready for game night"
-        text: "Steam, Proton, GameMode, MangoHud, and Gamescope are set up for you. Choose Gaming, Everyday, or Automatic, and gaming mode switches on by itself when a game starts."
-    }
-    ChoutesSlide {
-        image: "slide-09-windows-games.jpg"
-        label: "WINDOWS APPS"
-        heading: "Windows programs, with a double-click"
-        text: "Windows App Support opens .exe and .msi files like Windows does. Games run with Proton through Faugus Launcher for the best performance."
-    }
-    ChoutesSlide {
-        image: "slide-10-games.jpg"
-        label: "EVERY GAME"
-        heading: "Roblox, Minecraft, and more"
-        text: "Sober for Roblox, Prism Launcher for Minecraft, and ProtonPlus for the latest Proton versions are already waiting in your menu."
-    }
-    ChoutesSlide {
-        image: "slide-11-performance.jpg"
-        label: "PERFORMANCE"
-        heading: "Fast where it counts"
-        text: "The XanMod kernel, compressed memory, and tuned system settings keep your desktop smooth and your games quick, even on modest hardware."
-    }
-    ChoutesSlide {
-        image: "slide-12-system.jpg"
-        label: "UNDER THE HOOD"
-        heading: "Built on solid ground"
-        text: "Wayland, Btrfs, and an Arch Linux base that rolls forward with the newest drivers and features, checked by Choutes Project before they reach you. Light on memory, so more is left for what you run."
-    }
-    ChoutesSlide {
-        image: "slide-13-drivers.jpg"
-        label: "DRIVERS"
-        heading: "The right drivers, found for you"
-        text: "Drivers looks at your hardware, shows what is missing or out of date, and lets you search for any driver you want, such as printers or controllers."
-    }
-    ChoutesSlide {
-        image: "slide-14-settings.jpg"
-        label: "SETTINGS"
-        heading: "Everything within reach"
-        text: "System Settings gathers your theme, display, sound, network, and devices in one place, starting with the choices people change most."
-    }
-
-    // Position and time until the next slide.
-    Row {
-        anchors.left: parent.left
-        anchors.leftMargin: Math.round(parent.width * 0.06)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(parent.height * 0.07)
-        spacing: 14
-        z: 10
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: String(presentation.currentSlide + 1).padStart(2, "0") + " / "
-                  + String(presentation.slides.length).padStart(2, "0")
-            color: "#B4AFC8"
-            font.family: "Inter"
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-            font.letterSpacing: 1
-        }
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 140
-            height: 3
-            radius: 2
-            color: "#33FFFFFF"
-            Rectangle {
-                id: progressFill
-                height: parent.height
-                radius: 2
-                color: "#9660F8"
-                NumberAnimation on width {
-                    id: progress
-                    from: 0
-                    to: 140
-                    duration: presentation.slideDuration
-                    running: presentation.activatedInCalamares
-                }
-            }
-        }
-    }
-
-    // Slide position indicator.
-    Row {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: Math.round(parent.width * 0.04)
-        anchors.bottomMargin: Math.round(parent.height * 0.07)
-        spacing: 6
-        z: 10
-
-        Repeater {
-            model: presentation.slides.length
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: index === presentation.currentSlide ? 22 : 6
-                height: 6
-                radius: 3
-                color: index === presentation.currentSlide ? "#9660F8" : "#4DFFFFFF"
-                Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 300 } }
-            }
-        }
-    }
-
-    function onActivate() {
-        advance.restart();
-        progress.restart();
-    }
-    function onLeave() {
-        advance.stop();
-        progress.stop();
     }
 }

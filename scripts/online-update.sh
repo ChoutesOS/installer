@@ -52,4 +52,15 @@ if chroot "${root}" /usr/lib/choutes/system-update all; then
 else
   echo "online-update: the updates could not be installed now; Software offers them later"
 fi
+
+# The modern Choutes Project kernel for x86-64-v3 processors (written by choutes-install at the
+# start of the installer). The LTS kernel of the medium stays installed as the fallback.
+if grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
+  echo "online-update: installing linux-choutesproject (x86-64-v3 processor)"
+  if chroot "${root}" pacman -S --needed --noconfirm linux-choutesproject linux-choutesproject-headers; then
+    echo "online-update: linux-choutesproject installed"
+  else
+    echo "online-update: linux-choutesproject could not be installed; the LTS kernel is used"
+  fi
+fi
 exit 0

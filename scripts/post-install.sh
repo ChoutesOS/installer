@@ -57,7 +57,7 @@ printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-choutes-wheel
 chmod 440 /etc/sudoers.d/10-choutes-wheel
 
 # Kernel version files for GRUB. The live medium does not carry /boot from the packages,
-# so recreate the <pkgbase>.kver files that kernel packages such as XanMod install.
+# so recreate the <pkgbase>.kver files that some kernel packages install.
 for moddir in /usr/lib/modules/*/; do
   [ -f "${moddir}pkgbase" ] || continue
   pkgbase="$(cat "${moddir}pkgbase")"
