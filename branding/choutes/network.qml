@@ -432,7 +432,7 @@ Rectangle {
             anchors.bottomMargin: 20
             spacing: 10
             Text {
-                text: qsTr("How to install")
+                text: qsTr("Choutes Project is installed from the internet")
                 color: Qt.rgba(1, 1, 1, 0.6)
                 font.family: "Inter"
                 font.pixelSize: 11
@@ -446,17 +446,8 @@ Rectangle {
                 current: page.mode
                 onPicked: (key) => page.mode = key
                 icon: "wifi"
-                title: qsTr("Online (recommended)")
-                text: page.online ? qsTr("Connected and ready") : qsTr("Wi-Fi or a network cable")
-            }
-            ModeRow {
-                width: parent.width
-                key: "offline"
-                current: page.mode
-                onPicked: (key) => { if (page.mode !== "offline") page.askOffline = true; }
-                icon: "medium"
-                title: qsTr("Offline")
-                text: page.modernCpu ? qsTr("Not possible on this processor") : qsTr("Not recommended")
+                title: qsTr("Online")
+                text: page.online ? qsTr("Connected and ready") : qsTr("Connect with Wi-Fi or a network cable to continue")
             }
         }
     }
@@ -637,7 +628,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
-                      : qsTr("Plug in a network cable to go online. Staying offline is possible, but not recommended.")
+                      : qsTr("Plug in a network cable to go online. Choutes Project is installed from the internet.")
                 color: "#B4AFC8"
                 font.family: "Inter"
                 font.pixelSize: 13

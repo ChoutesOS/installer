@@ -1,13 +1,13 @@
 /*
-    Choutes Project installer: a small game while the system is installed, instead of slides.
-
-    Star Catcher: stars fall from the top; move the catcher (mouse, touch, or the arrow keys)
-    to catch them. Purple stars give one point, gold stars three. Nothing is lost when a star
-    falls past, so it never gets stressful, and the installation goes on by itself. The game is
-    light (one timer, a few items) so that it runs smoothly on older computers too.
+    Choutes Project installer: small games while the system is installed, instead of slides.
+    Four games to choose from (Road Racer, Star Catcher, Snake, Bricks), with sound effects. Each
+    game is its own file (game-*.qml) loaded on demand; the sounds are loaded separately
+    (game-sounds.qml), so the games still work silently where sound is not available. Light
+    enough (one timer per game) for older computers.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
+import QtCore
 import calamares.slideshow 1.0
 
 Presentation {
@@ -19,24 +19,35 @@ Presentation {
     }
 
     Slide {
-        id: game
+        id: slide
         x: 0
         y: 0
         width: parent.width
         height: parent.height
         clip: true
-        focus: true
 
-        property int score: 0
-        property int best: 0
-        property int caught: 0
-        property real catcherX: width / 2
-        readonly property real catcherWidth: Math.max(90, width * 0.12)
-        readonly property real catcherY: height - 70
-        property var stars: []
-        property int keyDirection: 0
+        property int current: 0
+        readonly property var games: [
+            { name: "Road Racer", file: "game-racer.qml", hint: "Change lanes with the arrow keys or a click. Pick up the coins, pass the cars." },
+            { name: "Star Catcher", file: "game-stars.qml", hint: "Catch the falling stars. Move with the mouse or the arrow keys." },
+            { name: "Snake", file: "game-snake.qml", hint: "Steer with the arrow keys and eat the gold dots." },
+            { name: "Bricks", file: "game-bricks.qml", hint: "Keep the ball up with the paddle and clear the bricks." }
+        ]
+        function sfx(name) { if (sounds.item) sounds.item.play(name); }
 
-        // The background: a soft purple glow and a few still dots.
+        // What the installer is doing now (written by online-update.sh during the long step).
+        Settings {
+            id: progress
+            location: "file:///run/choutes-install-status.conf"
+        }
+        property string status: ""
+        Timer {
+            interval: 2000
+            repeat: true
+            running: presentation.activatedInCalamares
+            onTriggered: { progress.sync(); slide.status = String(progress.value("status", "")); }
+        }
+
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -44,24 +55,11 @@ Presentation {
                 GradientStop { position: 1.0; color: "#08060F" }
             }
         }
-        Repeater {
-            model: 40
-            Rectangle {
-                required property int index
-                width: 2 + (index % 3)
-                height: width
-                radius: width / 2
-                color: "#CDB0FF"
-                opacity: 0.12 + (index % 5) * 0.05
-                x: (index * 97 % 1000) / 1000 * game.width
-                y: (index * 61 % 1000) / 1000 * game.height * 0.85
-            }
-        }
 
-        // Heading and score.
+        // Heading, the choice of game, and the score.
         Column {
             x: 32
-            y: 26
+            y: 22
             spacing: 6
             Text {
                 text: "Choutes Project is being installed"
@@ -71,10 +69,56 @@ Presentation {
                 font.weight: Font.Bold
             }
             Text {
-                text: "Catch the falling stars while you wait. Move with the mouse or the arrow keys."
+                visible: slide.status !== ""
+                text: slide.status
+                color: "#CDB0FF"
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+            Text {
+                text: slide.games[slide.current].hint
                 color: "#B8AEDB"
                 font.family: "Inter"
                 font.pixelSize: 14
+            }
+            Row {
+                spacing: 8
+                topPadding: 6
+                Repeater {
+                    model: slide.games.length
+                    Rectangle {
+                        required property int index
+                        width: label.implicitWidth + 28
+                        height: 32
+                        radius: 16
+                        color: slide.current === index ? "#7C46F3" : (mouse.containsMouse ? "#2A2440" : "#1C1438")
+                        border.width: 1
+                        border.color: slide.current === index ? "#9660F8" : "#3A2A6E"
+                        Text {
+                            id: label
+                            anchors.centerIn: parent
+                            text: slide.games[index].name
+                            color: "#FFFFFF"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                        }
+                        MouseArea {
+                            id: mouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (slide.current !== index) {
+                                    slide.current = index;
+                                    slide.sfx("start");
+                                }
+                                if (stage.item) stage.item.forceActiveFocus();
+                            }
+                        }
+                    }
+                }
             }
         }
         Rectangle {
@@ -92,14 +136,14 @@ Presentation {
                 anchors.centerIn: parent
                 spacing: 18
                 Text {
-                    text: "Score " + game.score
+                    text: "Score " + (stage.item ? stage.item.score : 0)
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "Best " + game.best
+                    text: "Best " + (stage.item ? stage.item.best : 0)
                     color: "#B8AEDB"
                     font.family: "Inter"
                     font.pixelSize: 16
@@ -107,120 +151,27 @@ Presentation {
             }
         }
 
-        // The stars.
-        Repeater {
-            id: starView
-            model: ListModel { id: starModel }
-            Item {
-                required property real sx
-                required property real sy
-                required property bool gold
-                x: sx - 14
-                y: sy - 14
-                width: 28
-                height: 28
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 26
-                    height: 26
-                    radius: 13
-                    color: gold ? "#FFC94D" : "#9660F8"
-                    opacity: 0.25
-                }
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 14
-                    height: 14
-                    radius: 7
-                    color: gold ? "#FFE08A" : "#CDB0FF"
-                }
+        // The game, below the heading (nothing falls over the text).
+        Loader {
+            id: stage
+            x: 0
+            y: 150
+            width: parent.width
+            height: parent.height - 150
+            clip: true
+            source: Qt.resolvedUrl(slide.games[slide.current].file)
+            onLoaded: {
+                item.anchors.fill = stage;
+                item.running = Qt.binding(function() { return presentation.activatedInCalamares; });
+                item.sound.connect(slide.sfx);
+                item.forceActiveFocus();
             }
         }
 
-        // A short "+1" where a star was caught.
-        Text {
-            id: pop
-            property real px: 0
-            x: px - width / 2
-            y: game.catcherY - 46
-            color: "#FFE08A"
-            font.family: "Inter"
-            font.pixelSize: 18
-            font.weight: Font.Bold
-            opacity: 0
-            NumberAnimation on opacity { id: popFade; from: 1; to: 0; duration: 600; running: false }
-        }
-
-        // The catcher: the ">_" of the Choutes Project logo.
-        Rectangle {
-            id: catcher
-            x: game.catcherX - width / 2
-            y: game.catcherY
-            width: game.catcherWidth
-            height: 18
-            radius: 9
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#6A2DEB" }
-                GradientStop { position: 1.0; color: "#B05AEA" }
-            }
-            Text {
-                anchors.centerIn: parent
-                text: ">_"
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 13
-                font.weight: Font.Bold
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            onPositionChanged: (mouse) => game.catcherX = Math.max(game.catcherWidth / 2, Math.min(game.width - game.catcherWidth / 2, mouse.x))
-            onPressed: (mouse) => { game.forceActiveFocus(); game.catcherX = mouse.x; }
-        }
-        Keys.onLeftPressed: game.keyDirection = -1
-        Keys.onRightPressed: game.keyDirection = 1
-        Keys.onReleased: (event) => {
-            if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) game.keyDirection = 0;
-        }
-
-        function spawn() {
-            starModel.append({ sx: 30 + Math.random() * (width - 60), sy: -20,
-                               gold: Math.random() < 0.15, speed: 2.2 + Math.random() * 2.2 + Math.min(3, caught / 25) });
-        }
-
-        Timer {
-            interval: 16
-            repeat: true
-            running: presentation.activatedInCalamares && game.width > 0
-            property int ticks: 0
-            onTriggered: {
-                ticks++;
-                if (game.keyDirection !== 0)
-                    game.catcherX = Math.max(game.catcherWidth / 2, Math.min(game.width - game.catcherWidth / 2, game.catcherX + game.keyDirection * 9));
-                if (ticks % 45 === 0 && starModel.count < 8) game.spawn();
-                for (var i = starModel.count - 1; i >= 0; i--) {
-                    var s = starModel.get(i);
-                    var ny = s.sy + s.speed;
-                    if (ny >= game.catcherY - 6 && ny <= game.catcherY + 18
-                            && Math.abs(s.sx - game.catcherX) <= game.catcherWidth / 2 + 10) {
-                        var points = s.gold ? 3 : 1;
-                        game.score += points;
-                        game.caught++;
-                        if (game.score > game.best) game.best = game.score;
-                        pop.text = "+" + points;
-                        pop.px = s.sx;
-                        popFade.restart();
-                        starModel.remove(i);
-                    } else if (ny > game.height + 20) {
-                        starModel.remove(i);
-                    } else {
-                        starModel.setProperty(i, "sy", ny);
-                    }
-                }
-            }
+        // The sound effects (silently absent when sound cannot be played).
+        Loader {
+            id: sounds
+            source: Qt.resolvedUrl("game-sounds.qml")
         }
     }
 }

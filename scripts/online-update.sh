@@ -12,6 +12,8 @@ set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
 list="${root}/usr/share/choutes/applications.json"
+# What is being done now, shown under the games of the installer (show.qml reads this file).
+status() { printf '[General]\nstatus=%s\n' "$*" > /run/choutes-install-status.conf 2>/dev/null || true; echo "online-update: $*"; }
 
 online=1
 if ! grep -qx 'mode=online' /run/choutes-installer.conf 2>/dev/null; then
@@ -100,7 +102,7 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
 fi
 
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
-  echo "online-update: installing the newest Choutes Project updates"
+  status "Getting the newest updates of Choutes Project"
   if chroot "${root}" /usr/lib/choutes/system-update all; then
     echo "online-update: the new system is up to date"
   else
@@ -111,7 +113,7 @@ fi
 # The modern Choutes Project kernel for x86-64-v3 processors (written by choutes-install at the
 # start of the installer). The LTS kernel of the medium stays installed as the fallback.
 if grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
-  echo "online-update: installing linux-choutesproject (x86-64-v3 processor)"
+  status "Installing the Choutes Project kernel for this processor"
   if chroot "${root}" pacman -S --needed --noconfirm linux-choutesproject linux-choutesproject-headers; then
     echo "online-update: linux-choutesproject installed"
   else
@@ -122,25 +124,31 @@ fi
 # The Flatpak applications from Flathub, into the Flatpak installation of the new system (flatpak of
 # the live system writes there; the same way the medium was prepared before).
 if [[ -f "${list}" ]]; then
-  echo "online-update: installing the applications from Flathub (this takes a while)"
+  status "Preparing the applications from Flathub"
   export FLATPAK_SYSTEM_DIR="${root}/var/lib/flatpak"
   ok=1
   flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
   flatpak --system config --set languages "en;ms" >/dev/null 2>&1 || true
-  mapfile -t ids < <(python3 -c 'import json,sys; print("\n".join(a["id"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
-  if (( ok )) && (( ${#ids[@]} )); then
-    for attempt in 1 2 3; do
-      flatpak --system install -y --noninteractive flathub "${ids[@]}" && break
-      (( attempt == 3 )) && ok=0
-      echo "online-update: Flathub did not answer; trying again"
-      sleep 10
+  mapfile -t apps < <(python3 -c 'import json,sys; print("\n".join(a["id"] + "\t" + a["name"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+  total=${#apps[@]}
+  n=0
+  if (( ok )); then
+    for entry in "${apps[@]}"; do
+      n=$((n + 1))
+      id="${entry%%$'\t'*}"; name="${entry#*$'\t'}"
+      status "Installing the applications: ${name} (${n} of ${total})"
+      for attempt in 1 2 3; do
+        flatpak --system install -y --noninteractive flathub "${id}" && break
+        if (( attempt == 3 )); then ok=0; break; fi
+        sleep 10
+      done
     done
   fi
   if (( ok )); then
     for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freedesktop\.Platform/x86_64/\([^/]*\)$|\1|p' | sort -u); do
       flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
     done
-    echo "online-update: the applications are installed"
+    status "The applications are installed"
   else
     echo "online-update: the applications could not all be installed now"
     later
