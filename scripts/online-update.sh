@@ -110,9 +110,13 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   fi
 fi
 
-# The modern Choutes Project kernel for x86-64-v3 processors (written by choutes-install at the
-# start of the installer). The LTS kernel of the medium stays installed as the fallback.
-if grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
+# The kernel: the modern Choutes Project kernel on x86-64-v3 processors (written by choutes-install
+# at the start of the installer), unless LTS was chosen on the internet page of the installer
+# (kernel=lts). The LTS kernel of the medium stays installed as the fallback.
+kernel="$(sed -n 's/^kernel=//p' /run/choutes-installer.conf 2>/dev/null | tail -n 1)"
+if [[ "${kernel}" == "lts" ]]; then
+  echo "online-update: the LTS kernel was chosen"
+elif grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
   status "Installing the Choutes Project kernel for this processor"
   if chroot "${root}" pacman -S --needed --noconfirm linux-choutesproject linux-choutesproject-headers; then
     echo "online-update: linux-choutesproject installed"

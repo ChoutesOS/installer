@@ -1,6 +1,8 @@
 /*
     Choutes Project installer: small games while the system is installed, instead of slides.
-    Four games to choose from (Road Racer, Star Catcher, Snake, Bricks), with sound effects. Each
+    Four games to choose from (Road Racer, Star Catcher, Snake, Bricks), with sound effects, played
+    with the keyboard only (the arrow keys; 1 to 4 choose the game). A game runs only while it has the
+    keyboard; until then it asks for one click on it. Each
     game is its own file (game-*.qml) loaded on demand; the sounds are loaded separately
     (game-sounds.qml), so the games still work silently where sound is not available. Light
     enough (one timer per game) for older computers.
@@ -12,6 +14,14 @@ import calamares.slideshow 1.0
 
 Presentation {
     id: presentation
+
+    // The keys go to the game first (the slideshow would use the arrow keys to change slides).
+    Keys.priority: Keys.BeforeItem
+    Keys.forwardTo: stage.item ? [stage.item] : []
+    Keys.onPressed: (event) => {
+        var n = event.key - Qt.Key_1;
+        if (n >= 0 && n < slide.games.length) { slide.pick(n); event.accepted = true; }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -28,12 +38,20 @@ Presentation {
 
         property int current: 0
         readonly property var games: [
-            { name: "Road Racer", file: "game-racer.qml", hint: "Change lanes with the arrow keys or a click. Pick up the coins, pass the cars." },
-            { name: "Star Catcher", file: "game-stars.qml", hint: "Catch the falling stars. Move with the mouse or the arrow keys." },
+            { name: "Road Racer", file: "game-racer.qml", hint: "Change lanes with the left and right arrow keys. Pick up the coins, pass the cars." },
+            { name: "Star Catcher", file: "game-stars.qml", hint: "Catch the falling stars. Move with the left and right arrow keys." },
             { name: "Snake", file: "game-snake.qml", hint: "Steer with the arrow keys and eat the gold dots." },
-            { name: "Bricks", file: "game-bricks.qml", hint: "Keep the ball up with the paddle and clear the bricks." }
+            { name: "Bricks", file: "game-bricks.qml", hint: "Keep the ball up with the paddle (left and right arrow keys) and clear the bricks." }
         ]
         function sfx(name) { if (sounds.item) sounds.item.play(name); }
+        function pick(n) {
+            if (slide.current !== n) {
+                slide.current = n;
+                slide.sfx("start");
+            }
+            if (stage.item) stage.item.forceActiveFocus();
+        }
+        readonly property bool playing: stage.item !== null && stage.item.activeFocus
 
         // What the installer is doing now (written by online-update.sh during the long step).
         Settings {
@@ -109,13 +127,7 @@ Presentation {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (slide.current !== index) {
-                                    slide.current = index;
-                                    slide.sfx("start");
-                                }
-                                if (stage.item) stage.item.forceActiveFocus();
-                            }
+                            onClicked: slide.pick(index)
                         }
                     }
                 }
@@ -162,10 +174,40 @@ Presentation {
             source: Qt.resolvedUrl(slide.games[slide.current].file)
             onLoaded: {
                 item.anchors.fill = stage;
-                item.running = Qt.binding(function() { return presentation.activatedInCalamares; });
+                // Only while the game has the keyboard (nothing happens behind the player's back).
+                item.running = Qt.binding(function() { return presentation.activatedInCalamares && item.activeFocus; });
                 item.sound.connect(slide.sfx);
                 item.forceActiveFocus();
             }
+        }
+
+        // Until the game has the keyboard: one click on it (the installer window keeps the keyboard
+        // for its buttons until then).
+        Rectangle {
+            anchors.centerIn: stage
+            visible: presentation.activatedInCalamares && stage.item !== null && !slide.playing
+            width: askText.implicitWidth + 48
+            height: 52
+            radius: 26
+            color: "#7C46F3"
+            border.width: 1
+            border.color: "#9660F8"
+            Text {
+                id: askText
+                anchors.centerIn: parent
+                text: "Click here once, then play with the arrow keys"
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+        }
+        // The game asks for the keyboard again when it lost it (another page, a dialog).
+        Timer {
+            interval: 1500
+            repeat: true
+            running: presentation.activatedInCalamares && stage.item !== null && !slide.playing
+            onTriggered: stage.item.forceActiveFocus()
         }
 
         // The sound effects (silently absent when sound cannot be played).

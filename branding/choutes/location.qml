@@ -589,7 +589,8 @@ Rectangle {
                 Controls.ScrollBar.vertical: Controls.ScrollBar { }
                 delegate: ListRow {
                     required property string modelData
-                    width: pickerList.width - 8
+                    // Room for the scroll bar: the check mark of the chosen row stays visible.
+                    width: pickerList.width - 22
                     caption: page.shortLocale(modelData)
                     chosen: page.shortLocale(modelData) === page.shortLocale(page.openList === "language" ? config.currentLanguageCode : config.currentLCCode)
                     onPicked: {

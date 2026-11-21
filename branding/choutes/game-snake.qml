@@ -1,6 +1,5 @@
 /*
-    Choutes Project installer game: Snake. Steer with the arrow keys (or click left or right of the
-    head to turn); eat the dots and grow. Running into yourself or a wall starts again.
+    Choutes Project installer game: Snake. Steer with the arrow keys; eat the dots and grow. Running into yourself or a wall starts again.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -53,13 +52,10 @@ Item {
             }
         }
     }
+    // Keyboard only: a click only gives the game the keyboard (nothing is steered with the mouse).
     MouseArea {
         anchors.fill: parent
-        onClicked: (mouse) => {
-            g.forceActiveFocus();
-            var hx = g.ox + (g.body[0].x + 0.5) * g.cell, hy = g.oy + (g.body[0].y + 0.5) * g.cell;
-            if (g.dx !== 0) g.turn(0, mouse.y < hy ? -1 : 1); else g.turn(mouse.x < hx ? -1 : 1, 0);
-        }
+        onPressed: g.forceActiveFocus()
     }
     Keys.onLeftPressed: turn(-1, 0)
     Keys.onRightPressed: turn(1, 0)

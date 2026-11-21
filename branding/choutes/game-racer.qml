@@ -1,6 +1,5 @@
 /*
-    Choutes Project installer game: Road Racer. Three lanes; change lanes with the arrow keys, the
-    mouse, or a click; pass the other cars and pick up the coins. A crash only slows you down.
+    Choutes Project installer game: Road Racer. Three lanes; change lanes with the arrow keys; pass the other cars and pick up the coins. A crash only slows you down.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -66,9 +65,10 @@ Item {
         }
     }
 
+    // Keyboard only: a click only gives the game the keyboard (nothing is steered with the mouse).
     MouseArea {
         anchors.fill: parent
-        onClicked: (mouse) => { g.forceActiveFocus(); g.lane = mouse.x < g.roadX + g.laneW ? 0 : (mouse.x < g.roadX + g.laneW * 2 ? 1 : 2); }
+        onPressed: g.forceActiveFocus()
     }
     Keys.onLeftPressed: if (lane > 0) lane--
     Keys.onRightPressed: if (lane < 2) lane++

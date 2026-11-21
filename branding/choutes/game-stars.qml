@@ -1,6 +1,6 @@
 /*
-    Choutes Project installer game: Star Catcher. Stars fall from the top; move the catcher (mouse,
-    touch, or the arrow keys) to catch them. Purple stars give one point, gold stars three.
+    Choutes Project installer game: Star Catcher. Stars fall from the top; move the catcher with the arrow
+    keys to catch them. Purple stars give one point, gold stars three.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -110,11 +110,10 @@ Item {
         }
     }
 
+    // Keyboard only: a click only gives the game the keyboard (nothing is steered with the mouse).
     MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
-        onPositionChanged: (mouse) => game.catcherX = Math.max(game.catcherWidth / 2, Math.min(game.width - game.catcherWidth / 2, mouse.x))
-        onPressed: (mouse) => { game.forceActiveFocus(); game.catcherX = mouse.x; }
+        onPressed: game.forceActiveFocus()
     }
     Keys.onLeftPressed: game.keyDirection = -1
     Keys.onRightPressed: game.keyDirection = 1

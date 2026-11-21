@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer game: Bricks. Keep the ball up with the paddle (mouse or arrow keys)
+    Choutes Project installer game: Bricks. Keep the ball up with the paddle (arrow keys)
     and clear the bricks; a lost ball simply comes back.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -51,10 +51,9 @@ Item {
             c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(g.bx, g.by, 9, 0, Math.PI * 2); c.fill();
         }
     }
+    // Keyboard only: a click only gives the game the keyboard (nothing is steered with the mouse).
     MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
-        onPositionChanged: (mouse) => g.padX = Math.max(g.padW / 2, Math.min(g.width - g.padW / 2, mouse.x))
         onPressed: g.forceActiveFocus()
     }
     Keys.onLeftPressed: keyDir = -1

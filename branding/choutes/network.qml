@@ -27,6 +27,10 @@ Rectangle {
 
     // "offline" or "online": what the user chose on this page.
     property string mode: "online"
+    // The kernel: "auto" (the recommended one for this processor), "modern" or "lts".
+    property string kernel: "auto"
+    readonly property string kernelRecommended: page.modernCpu ? "modern" : "lts"
+    readonly property string kernelChoice: (page.kernel === "lts" || (page.kernel === "modern" && page.modernCpu)) ? page.kernel : page.kernelRecommended
     // The warning before an offline installation.
     property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
@@ -54,9 +58,11 @@ Rectangle {
     function publish() {
         shared.setValue("networkPending", page.mode === "online" && !page.online)
         shared.setValue("mode", page.mode)      // read by online-update.sh
+        shared.setValue("kernel", page.kernelChoice)   // read by online-update.sh
         shared.sync()
     }
     onModeChanged: publish()
+    onKernelChoiceChanged: publish()
     onOnlineChanged: publish()
     Component.onCompleted: publish()
 
@@ -448,6 +454,66 @@ Rectangle {
                 icon: "wifi"
                 title: qsTr("Online")
                 text: page.online ? qsTr("Connected and ready") : qsTr("Connect with Wi-Fi or a network cable to continue")
+            }
+            // The kernel (Choutes Project kernel for this computer).
+            Text {
+                topPadding: 6
+                text: qsTr("Kernel")
+                color: Qt.rgba(1, 1, 1, 0.6)
+                font.family: "Inter"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                font.letterSpacing: 1.2
+                font.capitalization: Font.AllUppercase
+            }
+            Row {
+                spacing: 8
+                Repeater {
+                    model: [
+                        { key: "modern", name: qsTr("Modern"), possible: page.modernCpu },
+                        { key: "lts", name: qsTr("LTS"), possible: true }
+                    ]
+                    delegate: Rectangle {
+                        id: kernelChip
+                        required property var modelData
+                        readonly property bool chosen: page.kernelChoice === kernelChip.modelData.key
+                        width: kernelLabel.implicitWidth + 32
+                        height: 36
+                        radius: 18
+                        opacity: kernelChip.modelData.possible ? 1 : 0.4
+                        color: kernelChip.chosen ? "#7C46F3" : (kernelArea.containsMouse && kernelChip.modelData.possible ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05))
+                        border.width: 1
+                        border.color: kernelChip.chosen ? "#9660F8" : Qt.rgba(1, 1, 1, 0.16)
+                        Text {
+                            id: kernelLabel
+                            anchors.centerIn: parent
+                            text: kernelChip.modelData.name + (kernelChip.modelData.key === page.kernelRecommended ? qsTr(" (recommended)") : "")
+                            color: "#FFFFFF"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                        }
+                        MouseArea {
+                            id: kernelArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: kernelChip.modelData.possible
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.kernel = kernelChip.modelData.key
+                        }
+                    }
+                }
+            }
+            Text {
+                width: parent.width
+                text: page.modernCpu
+                      ? (page.kernelChoice === "modern" ? qsTr("The newest kernel, built for this processor: the best for games and heavy work.")
+                                                        : qsTr("The long-term support kernel: the most compatible. You can change it later in Kernel Manager."))
+                      : qsTr("This processor does not support the modern kernel (it needs x86-64-v3), so the LTS kernel is used.")
+                color: Qt.rgba(1, 1, 1, 0.6)
+                font.family: "Inter"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
             }
         }
     }
