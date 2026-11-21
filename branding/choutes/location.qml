@@ -416,7 +416,7 @@ Rectangle {
                         delegate: ListRow {
                             required property string name
                             required property string key
-                            width: regions.width - 8
+                            width: regions.width - 22   // room for the scroll bar
                             caption: name
                             chosen: key === page.shownRegion
                             onPicked: {
@@ -468,7 +468,7 @@ Rectangle {
                         Controls.ScrollBar.vertical: Controls.ScrollBar { }
                         delegate: ListRow {
                             required property var modelData
-                            width: cities.width - 8
+                            width: cities.width - 22   // room for the scroll bar
                             caption: modelData.name
                             chosen: modelData.key === page.currentZone && page.shownRegion === page.currentRegion
                             onPicked: config.setCurrentLocation(page.shownRegion, modelData.key)
