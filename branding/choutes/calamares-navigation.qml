@@ -1,6 +1,7 @@
 /*
     Choutes Project installer navigation bar: step progress, the tools of the installation
-    medium (a web browser while online, and GParted before the installation starts), Cancel,
+    medium (Desktop shows the live KDE Plasma desktop, a web browser while online, and GParted
+    before the installation starts), Cancel,
     Back, and Next. The last page has its own Restart Now button (or Close Installer when the
     installation failed), so the bar shows no buttons there.
     The tools are opened by the live session (choutes-installer-session, as the live user):
@@ -164,6 +165,11 @@ Rectangle {
         spacing: 10
         visible: !bar.atEnd
 
+        NavButton {
+            label: qsTr("Desktop")
+            iconName: "user-desktop"
+            onActivated: bar.launch("desktop")
+        }
         NavButton {
             label: qsTr("Web Browser")
             iconName: "internet-web-browser"

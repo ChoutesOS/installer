@@ -2,12 +2,14 @@
 # Runs inside the new system. Verifies the applications listed in
 # /usr/share/choutes/applications.json (generated from the Choutes Project manifest):
 # Flatpak applications and runtimes in the system installation, and native packages.
+# After an installation without the internet the Flatpak applications are installed at the first
+# start with the internet (/var/lib/choutes/flatpak-pending); only the native packages are checked.
 set -u
 list=/usr/share/choutes/applications.json
 [ -f "${list}" ] || { echo "missing ${list}"; exit 1; }
 
 python3 - "${list}" <<'PY'
-import json, subprocess, sys
+import json, os, subprocess, sys
 data = json.load(open(sys.argv[1]))
 failed = []
 
@@ -23,7 +25,10 @@ apps = flatpak_list("--app", "--columns=application")
 runtime_ids = flatpak_list("--runtime", "--columns=application")
 runtime_refs = flatpak_list("--runtime", "--columns=ref")
 
-for app in data["flatpak"]:
+pending = os.path.exists("/var/lib/choutes/flatpak-pending")
+if pending:
+    print("later   the Flatpak applications are installed at the first start with the internet")
+for app in ([] if pending else data["flatpak"]):
     if app["kind"] == "app":
         ok = app["id"] in apps
         if ok:
@@ -43,7 +48,7 @@ for app in data["native"]:
         failed.append(app["name"])
 remotes = subprocess.run(["flatpak", "remotes", "--system", "--columns=name"],
                          capture_output=True, text=True).stdout.split()
-if "flathub" not in remotes:
+if "flathub" not in remotes and not pending:
     print("MISSING flathub remote")
     failed.append("Flathub remote")
 if failed:

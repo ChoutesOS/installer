@@ -1,23 +1,76 @@
 #!/usr/bin/bash
-# Online installation: when "Connect to the internet" was chosen on the Network page and the
-# computer is online, the new system gets the newest Choutes Project updates (Choutes Project and Arch
-# together, the same system update as Software) before its boot files are made.
-# The installation medium only provides the starting point. Never fails the installation:
-# without the internet, or when the update cannot finish, Choutes Project is installed as it is on
-# the medium and Software offers the updates later.
+# Online installation: the new system gets the newest Choutes Project updates (Choutes Project and
+# Arch together, the same system update as Software), the Choutes Project kernel that suits the
+# processor, and the Flatpak applications of Choutes Project from Flathub, before its boot files
+# are made. The installation medium carries the system without the Flatpak applications, which
+# keeps it small (2 to 3 GB).
+# Without the internet (allowed only on processors without x86-64-v3, which use the LTS kernel of
+# the medium), Choutes Project is installed as it is on the medium; the Flatpak applications are
+# then installed by choutes-flatpak-apps.service at the first start with the internet, and Software
+# offers the updates. Never fails the installation.
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
+list="${root}/usr/share/choutes/applications.json"
+
+online=1
 if ! grep -qx 'mode=online' /run/choutes-installer.conf 2>/dev/null; then
-  echo "online-update: offline installation chosen; the updates come later in Software"
-  exit 0
+  echo "online-update: offline installation chosen"
+  online=0
+elif ! curl -fsSI --max-time 15 https://github.com >/dev/null 2>&1; then
+  echo "online-update: not online"
+  online=0
 fi
-if ! curl -fsSI --max-time 15 https://github.com >/dev/null 2>&1; then
-  echo "online-update: not online; the updates come later in Software"
-  exit 0
-fi
-if [[ ! -x "${root}/usr/lib/choutes/system-update" ]]; then
-  echo "online-update: the Choutes Project update helper is missing in the new system; skipped"
+
+# The applications that come later: a service of the new system installs them at the first start
+# with the internet (it tries again every 10 minutes and removes itself when it is done).
+later() {
+  install -d -m 755 "${root}/var/lib/choutes" "${root}/usr/lib/choutes" "${root}/etc/systemd/system/multi-user.target.wants"
+  : > "${root}/var/lib/choutes/flatpak-pending"
+  cat > "${root}/usr/lib/choutes/flatpak-apps" <<'APPS'
+#!/usr/bin/bash
+# Choutes Project: installs the Flatpak applications of Choutes Project from Flathub when the
+# installation was made without the internet. Run by choutes-flatpak-apps.service until it is done.
+set -u
+list=/usr/share/choutes/applications.json
+curl -fsSI --max-time 20 https://dl.flathub.org >/dev/null 2>&1 || { echo "not online yet"; exit 1; }
+flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || exit 1
+flatpak --system config --set languages "en;ms" >/dev/null 2>&1 || true
+mapfile -t ids < <(python3 -c 'import json,sys; print("\n".join(a["id"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+flatpak --system install -y --noninteractive flathub "${ids[@]}" || exit 1
+for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freedesktop\.Platform/x86_64/\([^/]*\)$|\1|p' | sort -u); do
+  flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
+done
+rm -f /var/lib/choutes/flatpak-pending
+echo "The Flatpak applications of Choutes Project are installed."
+APPS
+  chmod 755 "${root}/usr/lib/choutes/flatpak-apps"
+  cat > "${root}/etc/systemd/system/choutes-flatpak-apps.service" <<'UNIT'
+[Unit]
+Description=Choutes Project: install the Flatpak applications (installation without the internet)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/choutes/flatpak-pending
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/flatpak-apps
+Restart=on-failure
+RestartSec=10min
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  ln -sf ../choutes-flatpak-apps.service "${root}/etc/systemd/system/multi-user.target.wants/choutes-flatpak-apps.service"
+  echo "online-update: the Flatpak applications are installed at the first start with the internet"
+}
+
+if (( online == 0 )); then
+  later
+  echo "online-update: the updates come later in Software"
   exit 0
 fi
 
@@ -43,14 +96,16 @@ trap finish EXIT
 if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
   echo "online-update: preparing the package keyring"
   chroot "${root}" pacman-key --init >/dev/null 2>&1 && chroot "${root}" pacman-key --populate >/dev/null 2>&1 \
-    || { echo "online-update: the package keyring could not be prepared; skipped"; exit 0; }
+    || echo "online-update: the package keyring could not be prepared"
 fi
 
-echo "online-update: installing the newest Choutes Project updates"
-if chroot "${root}" /usr/lib/choutes/system-update all; then
-  echo "online-update: the new system is up to date"
-else
-  echo "online-update: the updates could not be installed now; Software offers them later"
+if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
+  echo "online-update: installing the newest Choutes Project updates"
+  if chroot "${root}" /usr/lib/choutes/system-update all; then
+    echo "online-update: the new system is up to date"
+  else
+    echo "online-update: the updates could not be installed now; Software offers them later"
+  fi
 fi
 
 # The modern Choutes Project kernel for x86-64-v3 processors (written by choutes-install at the
@@ -62,5 +117,34 @@ if grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
   else
     echo "online-update: linux-choutesproject could not be installed; the LTS kernel is used"
   fi
+fi
+
+# The Flatpak applications from Flathub, into the Flatpak installation of the new system (flatpak of
+# the live system writes there; the same way the medium was prepared before).
+if [[ -f "${list}" ]]; then
+  echo "online-update: installing the applications from Flathub (this takes a while)"
+  export FLATPAK_SYSTEM_DIR="${root}/var/lib/flatpak"
+  ok=1
+  flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
+  flatpak --system config --set languages "en;ms" >/dev/null 2>&1 || true
+  mapfile -t ids < <(python3 -c 'import json,sys; print("\n".join(a["id"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+  if (( ok )) && (( ${#ids[@]} )); then
+    for attempt in 1 2 3; do
+      flatpak --system install -y --noninteractive flathub "${ids[@]}" && break
+      (( attempt == 3 )) && ok=0
+      echo "online-update: Flathub did not answer; trying again"
+      sleep 10
+    done
+  fi
+  if (( ok )); then
+    for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freedesktop\.Platform/x86_64/\([^/]*\)$|\1|p' | sort -u); do
+      flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
+    done
+    echo "online-update: the applications are installed"
+  else
+    echo "online-update: the applications could not all be installed now"
+    later
+  fi
+  unset FLATPAK_SYSTEM_DIR
 fi
 exit 0
