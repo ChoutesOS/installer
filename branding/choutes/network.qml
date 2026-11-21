@@ -724,7 +724,7 @@ Rectangle {
 
             delegate: Rectangle {
                 id: row
-                width: ListView.view.width
+                width: ListView.view.width - 16   // room for the scroll bar
                 readonly property bool open: page.openSsid !== "" && page.openSsid === Ssid
                 readonly property bool connected: ConnectionState == PlasmaNM.Enums.Activated
                 readonly property bool connecting: ConnectionState == PlasmaNM.Enums.Activating

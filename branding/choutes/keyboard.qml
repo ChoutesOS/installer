@@ -262,7 +262,7 @@ Rectangle {
                             required property int index
                             required property var model
                             readonly property int layoutIndex: page.layoutFilter === "" ? index : model.modelData.index
-                            width: layouts.width - 8
+                            width: layouts.width - 22   // room for the scroll bar
                             caption: page.layoutFilter === "" ? model.label : model.modelData.label
                             chosen: layoutIndex === config.keyboardLayoutsModel.currentIndex
                             onPicked: config.keyboardLayoutsModel.currentIndex = layoutIndex
@@ -303,7 +303,7 @@ Rectangle {
                             required property int index
                             required property string label
                             caption: label
-                            width: variants.width - 8
+                            width: variants.width - 22   // room for the scroll bar
                             chosen: index === config.keyboardVariantsModel.currentIndex
                             onPicked: config.keyboardVariantsModel.currentIndex = index
                         }
@@ -436,7 +436,7 @@ Rectangle {
                             required property int index
                             required property string label
                             caption: label
-                            width: modelView.width
+                            width: modelView.width - 16   // room for the scroll bar
                             chosen: index === config.keyboardModelsModel.currentIndex
                             onPicked: {
                                 config.keyboardModelsModel.currentIndex = index;

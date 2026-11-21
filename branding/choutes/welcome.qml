@@ -564,7 +564,7 @@ Rectangle {
                     readonly property string label: modelData.label
                     readonly property string englishLabel: modelData.englishLabel
                     readonly property bool chosen: modelData.index === config.localeIndex
-                    width: languages.width - 8
+                    width: languages.width - 22   // room for the scroll bar
                     height: 40
                     radius: 9
                     color: chosen ? "#2A1F4A" : (languageRowArea.containsMouse ? "#1E1A2C" : "transparent")
