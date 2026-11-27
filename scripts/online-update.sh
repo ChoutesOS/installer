@@ -159,7 +159,9 @@ ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && laptop=1
 
 # The Flatpak applications from Flathub, into the Flatpak installation of the new system (flatpak of
 # the live system writes there; the same way the medium was prepared before).
-if [[ -f "${list}" ]]; then
+if grep -qx 'desktop=none' "${root}/var/lib/choutes/installer-choices.conf" 2>/dev/null; then
+  echo "online-update: no desktop: the Flatpak applications are not installed (Software installs them later)"
+elif [[ -f "${list}" ]]; then
   status "Preparing the applications from Flathub"
   export FLATPAK_SYSTEM_DIR="${root}/var/lib/flatpak"
   ok=1
@@ -188,6 +190,9 @@ if [[ -f "${list}" ]]; then
       status "Installing the applications: Snapshot (camera)"
       flatpak --system install -y --noninteractive flathub org.gnome.Snapshot \
         || echo "online-update: Snapshot could not be installed; it is in Software"
+      status "Installing the applications: EasyEffects (sound of the laptop speakers)"
+      flatpak --system install -y --noninteractive flathub com.github.wwmm.easyeffects \
+        || echo "online-update: EasyEffects could not be installed; it is in Software"
     fi
     status "The applications are installed"
   else
