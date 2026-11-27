@@ -422,30 +422,23 @@ Rectangle {
                     anchors.top: modelHeader.bottom
                     width: parent.width
                     Rectangle { width: parent.width; height: 1; color: "#2E2843" }
+                    Item { width: 1; height: 8 }
                     ListView {
                         id: modelView
-                        x: 8
-                        width: parent.width - 16
-                        height: 220
+                        x: 12
+                        width: parent.width - 24
+                        height: 216
                         clip: true
                         spacing: 2
                         model: config.keyboardModelsModel
                         boundsBehavior: Flickable.StopAtBounds
-                        // A slim scroll bar of its own, inside the list (pack 204).
-                        Controls.ScrollBar.vertical: Controls.ScrollBar {
-                            policy: Controls.ScrollBar.AsNeeded
-                            contentItem: Rectangle {
-                                implicitWidth: 6
-                                radius: 3
-                                color: "#4A4363"
-                            }
-                            background: Item { }
-                        }
+                        // The same scroll bar as the layout and variant lists (pack 205).
+                        Controls.ScrollBar.vertical: Controls.ScrollBar { }
                         delegate: ListRow {
                             required property int index
                             required property string label
                             caption: label
-                            width: modelView.width - 24   // room for the scroll bar (slim, pack 204)
+                            width: modelView.width - 22   // room for the scroll bar
                             chosen: index === config.keyboardModelsModel.currentIndex
                             onPicked: {
                                 config.keyboardModelsModel.currentIndex = index;
