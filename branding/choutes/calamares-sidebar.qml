@@ -17,6 +17,8 @@ Rectangle {
     readonly property color textDim: "#5F5A75"
     readonly property color line: "#2A2440"
     readonly property int current: ViewManager.currentStepIndex
+    // Narrow sidebar (Calamares gives 100 pixels when the screen was narrow at the start, pack 211).
+    readonly property bool compact: width < 150
 
     // The "&" of keyboard mnemonics is not shown in Qt Quick text.
     function plain(label) {
@@ -52,9 +54,9 @@ Rectangle {
         anchors.top: parent.top
         anchors.topMargin: 26
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width - 36, 156)
-        height: width / 4
-        source: "wordmark.png"
+        width: sidebar.compact ? 40 : Math.min(parent.width - 36, 156)
+        height: sidebar.compact ? 40 : width / 4
+        source: sidebar.compact ? "file:///usr/share/choutes/logo/choutes-icon-512.png" : "wordmark.png"
         sourceSize.width: width * 2
         sourceSize.height: height * 2
         fillMode: Image.PreserveAspectFit
@@ -100,7 +102,7 @@ Rectangle {
                 // Line to the next step.
                 Rectangle {
                     visible: !step.isLast
-                    x: 18
+                    x: sidebar.compact ? step.width / 2 - 1 : 18
                     y: parent.height / 2 + 12
                     width: 2
                     height: parent.height + steps.spacing - 24
@@ -141,7 +143,7 @@ Rectangle {
 
                 Rectangle {
                     id: marker
-                    x: 8
+                    x: sidebar.compact ? (step.width - width) / 2 : 8
                     anchors.verticalCenter: parent.verticalCenter
                     width: 22
                     height: 22
@@ -186,6 +188,7 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: !sidebar.compact
                     text: sidebar.plain(display)
                     elide: Text.ElideRight
                     color: step.isCurrent ? "#FFFFFF" : (step.isDone ? sidebar.textNormal : sidebar.textMuted)
@@ -214,6 +217,7 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            visible: !sidebar.compact
             text: "Choutes Project"
             color: sidebar.textMuted
             font.family: "Inter"
