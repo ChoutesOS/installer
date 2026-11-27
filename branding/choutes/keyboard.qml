@@ -431,12 +431,21 @@ Rectangle {
                         spacing: 2
                         model: config.keyboardModelsModel
                         boundsBehavior: Flickable.StopAtBounds
-                        Controls.ScrollBar.vertical: Controls.ScrollBar { }
+                        // A slim scroll bar of its own, inside the list (pack 204).
+                        Controls.ScrollBar.vertical: Controls.ScrollBar {
+                            policy: Controls.ScrollBar.AsNeeded
+                            contentItem: Rectangle {
+                                implicitWidth: 6
+                                radius: 3
+                                color: "#4A4363"
+                            }
+                            background: Item { }
+                        }
                         delegate: ListRow {
                             required property int index
                             required property string label
                             caption: label
-                            width: modelView.width - 16   // room for the scroll bar
+                            width: modelView.width - 24   // room for the scroll bar (slim, pack 204)
                             chosen: index === config.keyboardModelsModel.currentIndex
                             onPicked: {
                                 config.keyboardModelsModel.currentIndex = index;

@@ -5,8 +5,8 @@
 
     Connecting to the internet is strongly recommended: the newest fixes are installed with the
     system. Installing offline stays possible after a warning (offline, the versions of the
-    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; the password is
-    passed to NetworkManager directly, so no secret agent is needed.
+    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; networks are
+    joined by choutes-wifi-join (root, nmcli), which stores the password for the whole system.
 
     Wi-Fi: the networks around the computer with their signal and security; a password field
     with Show and Hide; a clear message when the password is wrong (the wrong password is not
@@ -27,10 +27,7 @@ Rectangle {
 
     // "offline" or "online": what the user chose on this page.
     property string mode: "online"
-    // The kernel: "auto" (the recommended one for this processor), "modern" or "lts".
-    property string kernel: "auto"
-    readonly property string kernelRecommended: page.modernCpu ? "modern" : "lts"
-    readonly property string kernelChoice: (page.kernel === "lts" || (page.kernel === "modern" && page.modernCpu)) ? page.kernel : page.kernelRecommended
+    // The kernel is chosen on the Kernel page (kernel.qml).
     // The warning before an offline installation.
     property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
@@ -58,11 +55,9 @@ Rectangle {
     function publish() {
         shared.setValue("networkPending", page.mode === "online" && !page.online)
         shared.setValue("mode", page.mode)      // read by online-update.sh
-        shared.setValue("kernel", page.kernelChoice)   // read by online-update.sh
         shared.sync()
     }
     onModeChanged: publish()
-    onKernelChoiceChanged: publish()
     onOnlineChanged: publish()
     Component.onCompleted: publish()
 
@@ -73,6 +68,69 @@ Rectangle {
         location: "file:///run/choutes-cpu.conf"
     }
     readonly property bool modernCpu: String(cpuInfo.value("level", "v1")) === "v3"
+
+    // Wi-Fi networks are joined by choutes-wifi-join (a root service of the installation medium,
+    // with nmcli): the page writes a request, the service answers in result.conf. Texts are sent
+    // as hexadecimal UTF-8, so no character of a name or a password can break the file.
+    Settings {
+        id: wifiRequest
+        location: "file:///run/choutes-wifi/request.conf"
+    }
+    Settings {
+        id: wifiResult
+        location: "file:///run/choutes-wifi/result.conf"
+    }
+    property string requestId: ""
+    function hex(text) {
+        var e = "";
+        try { e = encodeURIComponent(String(text)); } catch (error) { e = ""; }
+        var out = "";
+        for (var i = 0; i < e.length; i++) {
+            if (e[i] === "%") {
+                out += e.substr(i + 1, 2).toLowerCase();
+                i += 2;
+            } else {
+                var h = e.charCodeAt(i).toString(16);
+                out += (h.length < 2 ? "0" : "") + h;
+            }
+        }
+        return out;
+    }
+    function wifiJoin(action, ssid, password, devicePath) {
+        page.failedSsid = "";
+        page.joiningSsid = ssid;
+        page.openSsid = "";
+        page.requestId = String(Date.now());
+        wifiRequest.setValue("action", action);
+        wifiRequest.setValue("ssid", page.hex(ssid));
+        wifiRequest.setValue("password", page.hex(password));
+        wifiRequest.setValue("device", page.hex(devicePath));
+        wifiRequest.setValue("id", page.requestId);
+        wifiRequest.sync();
+    }
+    Timer {
+        interval: 500
+        repeat: true
+        running: page.joiningSsid !== "" && page.requestId !== ""
+        onTriggered: {
+            wifiResult.sync();
+            if (String(wifiResult.value("id", "")) !== page.requestId)
+                return;
+            var status = String(wifiResult.value("status", ""));
+            var ssid = page.joiningSsid;
+            page.requestId = "";
+            if (status === "ok") {
+                page.joiningSsid = "";
+                page.failedSsid = "";
+            } else if (status === "wrong") {
+                page.joinFailed(ssid, qsTr("Wrong password. Check the password and try again."));
+            } else if (status === "notfound") {
+                page.joinFailed(ssid, qsTr("This network is out of reach now. Move closer to the router and try again."));
+            } else {
+                page.joinFailed(ssid, qsTr("This network could not be joined. Try again, or choose another network."));
+            }
+        }
+    }
 
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.AvailableDevices { id: devices }
@@ -93,10 +151,11 @@ Rectangle {
         onTriggered: handler.requestScan()
     }
 
-    // A try that never ends (the network is out of reach): stop waiting after 40 seconds.
+    // A try that never ends (the network is out of reach): stop waiting after 100 seconds (the
+    // service tries WPA2 and then WPA3 when a network offers both).
     Timer {
         id: joinTimeout
-        interval: 40000
+        interval: 100000
         running: page.joiningSsid !== ""
         onTriggered: page.joinFailed(page.joiningSsid,
             qsTr("The network did not answer. Move closer to the router, or check the password and try again."))
@@ -420,7 +479,7 @@ Rectangle {
                 text: page.mode === "offline"
                       ? qsTr("Only the versions on this installation medium are installed. Updates come later, from Software.")
                       : page.online ? qsTr("The newest fixes and improvements are installed together with Choutes Project.")
-                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable. Going online first is strongly recommended.")
+                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable.")
                 color: Qt.rgba(1, 1, 1, 0.74)
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -454,66 +513,6 @@ Rectangle {
                 icon: "wifi"
                 title: qsTr("Online")
                 text: page.online ? qsTr("Connected and ready") : qsTr("Connect with Wi-Fi or a network cable to continue")
-            }
-            // The kernel (Choutes Project kernel for this computer).
-            Text {
-                topPadding: 6
-                text: qsTr("Kernel")
-                color: Qt.rgba(1, 1, 1, 0.6)
-                font.family: "Inter"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                font.letterSpacing: 1.2
-                font.capitalization: Font.AllUppercase
-            }
-            Row {
-                spacing: 8
-                Repeater {
-                    model: [
-                        { key: "modern", name: qsTr("Modern"), possible: page.modernCpu },
-                        { key: "lts", name: qsTr("LTS"), possible: true }
-                    ]
-                    delegate: Rectangle {
-                        id: kernelChip
-                        required property var modelData
-                        readonly property bool chosen: page.kernelChoice === kernelChip.modelData.key
-                        width: kernelLabel.implicitWidth + 32
-                        height: 36
-                        radius: 18
-                        opacity: kernelChip.modelData.possible ? 1 : 0.4
-                        color: kernelChip.chosen ? "#7C46F3" : (kernelArea.containsMouse && kernelChip.modelData.possible ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05))
-                        border.width: 1
-                        border.color: kernelChip.chosen ? "#9660F8" : Qt.rgba(1, 1, 1, 0.16)
-                        Text {
-                            id: kernelLabel
-                            anchors.centerIn: parent
-                            text: kernelChip.modelData.name + (kernelChip.modelData.key === page.kernelRecommended ? qsTr(" (recommended)") : "")
-                            color: "#FFFFFF"
-                            font.family: "Inter"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                        }
-                        MouseArea {
-                            id: kernelArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            enabled: kernelChip.modelData.possible
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: page.kernel = kernelChip.modelData.key
-                        }
-                    }
-                }
-            }
-            Text {
-                width: parent.width
-                text: page.modernCpu
-                      ? (page.kernelChoice === "modern" ? qsTr("The newest kernel, built for this processor: the best for games and heavy work.")
-                                                        : qsTr("The long-term support kernel: the most compatible. You can change it later in Kernel Manager."))
-                      : qsTr("This processor does not support the modern kernel (it needs x86-64-v3), so the LTS kernel is used.")
-                color: Qt.rgba(1, 1, 1, 0.6)
-                font.family: "Inter"
-                font.pixelSize: 12
-                wrapMode: Text.WordWrap
             }
         }
     }
@@ -746,23 +745,9 @@ Rectangle {
                 border.width: open ? 1 : 0
                 border.color: failed ? "#6B3340" : "#3A3450"
 
-                // A try of this network that ended without a connection: the password was wrong
-                // (or the network did not accept the computer). The wrong password is not kept.
-                onConnectingChanged: {
-                    if (row.connecting) {
-                        row.wasConnecting = true;
-                        return;
-                    }
-                    if (row.wasConnecting && !row.connected && page.joiningSsid === Ssid) {
-                        if (row.saved && row.passwordType) {
-                            handler.removeConnection(ConnectionPath);
-                        }
-                        page.joinFailed(Ssid, row.passwordType
-                            ? qsTr("Wrong password, or the network did not accept this computer. Check the password and try again.")
-                            : qsTr("This network could not be joined. Try again, or choose another network."));
-                    }
-                    row.wasConnecting = false;
-                }
+                // A try that ends without a connection is reported by choutes-wifi-join (it also
+                // removes the wrong password, so the next try asks for it again).
+                onConnectingChanged: row.wasConnecting = row.connecting
                 onConnectedChanged: {
                     if (row.connected && page.joiningSsid === Ssid) {
                         page.joiningSsid = "";
@@ -777,16 +762,17 @@ Rectangle {
                         return;
                     }
                     if (row.saved && !row.failed) {
-                        page.failedSsid = "";
-                        page.joiningSsid = Ssid;
-                        handler.activateConnection(ConnectionPath, DevicePath, SpecificPath);
+                        page.wifiJoin("up", Ssid, "", DevicePath);
                     } else if (row.passwordType) {
                         page.openSsid = row.open ? "" : Ssid;
                         if (page.openSsid !== "") {
                             password.text = "";
                             password.forceActiveFocus();
                         }
+                    } else if (!row.secured) {
+                        page.wifiJoin("join", Ssid, "", DevicePath);
                     } else {
+                        // Enterprise networks: the network editor of Plasma asks for the details.
                         page.failedSsid = "";
                         page.joiningSsid = Ssid;
                         handler.addAndActivateConnection(DevicePath, SpecificPath);
@@ -796,14 +782,8 @@ Rectangle {
                     if (password.text.length < row.minimum) {
                         return;
                     }
-                    if (row.saved) {
-                        // A saved profile with a password that did not work: replaced by the new one.
-                        handler.removeConnection(ConnectionPath);
-                    }
-                    page.failedSsid = "";
-                    page.joiningSsid = Ssid;
-                    page.openSsid = "";
-                    handler.addAndActivateConnection(DevicePath, SpecificPath, password.text);
+                    // A saved profile of this network is replaced by the service.
+                    page.wifiJoin("join", Ssid, password.text, DevicePath);
                     password.text = "";
                 }
 

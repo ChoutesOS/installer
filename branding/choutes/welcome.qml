@@ -247,7 +247,7 @@ Rectangle {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Welcome to Choutes Project %1").arg(Branding.string(Branding.Version))
+                    text: qsTr("Welcome to Choutes Project")
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 30

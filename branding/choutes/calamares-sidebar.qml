@@ -210,11 +210,11 @@ Rectangle {
             color: "#221D33"
         }
 
-        // Version of the installation medium, centred under the steps.
+        // The name, centred under the steps (no version in the installer).
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: Branding.versionedName()
+            text: "Choutes Project"
             color: sidebar.textMuted
             font.family: "Inter"
             font.pixelSize: 11

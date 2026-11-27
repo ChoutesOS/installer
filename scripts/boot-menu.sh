@@ -9,10 +9,13 @@ set -u
 grub=/etc/default/grub
 [ -f "${grub}" ] || exit 0
 
-if [ -f /boot/vmlinuz-linux-choutesproject ]; then
-  sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-linux-choutesproject'|" "${grub}"
-  echo "The modern Choutes Project kernel is the default."
-fi
+for k in linux-choutesproject linux-choutesproject-lts linux-lts; do
+  if [ -f "/boot/vmlinuz-${k}" ]; then
+    sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-${k}'|" "${grub}"
+    echo "Default kernel: ${k}"
+    break
+  fi
+done
 
 command -v os-prober >/dev/null 2>&1 || exit 0
 

@@ -4,16 +4,23 @@
 # processor, and the Flatpak applications of Choutes Project from Flathub, before its boot files
 # are made. The installation medium carries the system without the Flatpak applications, which
 # keeps it small (2 to 3 GB).
-# Without the internet (allowed only on processors without x86-64-v3, which use the LTS kernel of
-# the medium), Choutes Project is installed as it is on the medium; the Flatpak applications are
-# then installed by choutes-flatpak-apps.service at the first start with the internet, and Software
-# offers the updates. Never fails the installation.
+# The kernel is the Choutes Project kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
+# LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
+# Without the internet, Choutes Project is installed as it is on the medium (with the kernel of the
+# medium); the Flatpak applications are then installed by choutes-flatpak-apps.service at the first
+# start with the internet, and Software offers the updates. Never fails the installation.
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
 list="${root}/usr/share/choutes/applications.json"
 # What is being done now, shown under the games of the installer (show.qml reads this file).
 status() { printf '[General]\nstatus=%s\n' "$*" > /run/choutes-install-status.conf 2>/dev/null || true; echo "online-update: $*"; }
+
+# The helpers of the installation medium are not part of the installed system.
+rm -f "${root}/usr/local/bin/choutes-medium" "${root}/usr/local/bin/choutes-wifi-join" \
+      "${root}/etc/systemd/system/choutes-wifi-join.path" "${root}/etc/systemd/system/choutes-wifi-join.service" \
+      "${root}/etc/systemd/system/multi-user.target.wants/choutes-wifi-join.path" \
+      "${root}/etc/NetworkManager/conf.d/50-choutes-live-wifi.conf"
 
 online=1
 if ! grep -qx 'mode=online' /run/choutes-installer.conf 2>/dev/null; then
@@ -110,20 +117,45 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   fi
 fi
 
-# The kernel: the modern Choutes Project kernel on x86-64-v3 processors (written by choutes-install
-# at the start of the installer), unless LTS was chosen on the internet page of the installer
-# (kernel=lts). The LTS kernel of the medium stays installed as the fallback.
+# The kernel chosen on the Kernel page (kernel=modern|lts; Modern only on x86-64-v3 processors, the
+# recommended one when nothing was chosen). Modern also gets the Choutes Project LTS kernel as the
+# fallback in the boot menu. The Arch Linux LTS kernel of the medium is removed when the Choutes
+# Project kernel is installed; it stays when the download failed, so the system always starts.
 kernel="$(sed -n 's/^kernel=//p' /run/choutes-installer.conf 2>/dev/null | tail -n 1)"
-if [[ "${kernel}" == "lts" ]]; then
-  echo "online-update: the LTS kernel was chosen"
-elif grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null; then
-  status "Installing the Choutes Project kernel for this processor"
-  if chroot "${root}" pacman -S --needed --noconfirm linux-choutesproject linux-choutesproject-headers; then
-    echo "online-update: linux-choutesproject installed"
-  else
-    echo "online-update: linux-choutesproject could not be installed; the LTS kernel is used"
-  fi
+v3=0; grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null && v3=1
+if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
+  kernel=lts; (( v3 )) && kernel=modern
 fi
+[[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
+if [[ "${kernel}" == "modern" ]]; then
+  kpkgs=(linux-choutesproject linux-choutesproject-headers linux-choutesproject-lts)
+  status "Installing the Modern Choutes Project kernel"
+else
+  kpkgs=(linux-choutesproject-lts linux-choutesproject-lts-headers)
+  status "Installing the LTS Choutes Project kernel"
+fi
+kok=0
+for attempt in 1 2 3; do
+  if chroot "${root}" pacman -S --needed --noconfirm "${kpkgs[@]}"; then kok=1; break; fi
+  sleep 10
+done
+if (( kok )); then
+  echo "online-update: kernel ${kernel} installed (${kpkgs[*]})"
+  if chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
+    if chroot "${root}" pacman -R --noconfirm linux-lts; then
+      echo "online-update: linux-lts of the medium removed"
+    else
+      echo "online-update: linux-lts is needed by another package; it stays"
+    fi
+  fi
+else
+  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used"
+fi
+
+# Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.
+laptop=0
+case "$(cat /sys/class/dmi/id/chassis_type 2>/dev/null)" in 8|9|10|11|14|30|31|32) laptop=1 ;; esac
+ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && laptop=1
 
 # The Flatpak applications from Flathub, into the Flatpak installation of the new system (flatpak of
 # the live system writes there; the same way the medium was prepared before).
@@ -152,6 +184,11 @@ if [[ -f "${list}" ]]; then
     for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freedesktop\.Platform/x86_64/\([^/]*\)$|\1|p' | sort -u); do
       flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
     done
+    if (( laptop )); then
+      status "Installing the applications: Snapshot (camera)"
+      flatpak --system install -y --noninteractive flathub org.gnome.Snapshot \
+        || echo "online-update: Snapshot could not be installed; it is in Software"
+    fi
     status "The applications are installed"
   else
     echo "online-update: the applications could not all be installed now"

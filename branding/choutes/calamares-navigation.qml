@@ -1,6 +1,7 @@
 /*
     Choutes Project installer navigation bar: step progress, the tools of the installation
-    medium (a web browser while online, and GParted before the installation starts), Cancel,
+    medium (a web browser while online, GParted before the installation starts, and a
+    terminal), Cancel,
     Back, and Next. The last page has its own Restart Now button (or Close Installer when the
     installation failed), so the bar shows no buttons there.
     The tools are opened by the live session (choutes-installer-session, as the live user):
@@ -175,6 +176,11 @@ Rectangle {
             iconName: "gparted"
             visible: bar.beforeInstall
             onActivated: bar.launch("gparted")
+        }
+        NavButton {
+            label: qsTr("Terminal")
+            iconName: "utilities-terminal"
+            onActivated: bar.launch("terminal")
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
