@@ -139,28 +139,61 @@ if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
 fi
 [[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
 if [[ "${kernel}" == "modern" ]]; then
-  kpkgs=(linux-choutesproject linux-choutesproject-headers linux-choutesproject-lts)
+  kmain=(linux-choutesproject linux-choutesproject-lts)
   status "Installing the Modern Choutes Project kernel"
 else
-  kpkgs=(linux-choutesproject-lts linux-choutesproject-lts-headers)
+  kmain=(linux-choutesproject-lts)
   status "Installing the LTS Choutes Project kernel"
 fi
+first="${kmain[0]}"
+# Pack 235: the kernel on its own first, its headers in their own step (a header package that could
+# not be downloaded kept the kernel away); a kernel package without its startup files is installed
+# again; linux-lts of the medium goes only when the new kernel is complete.
 kok=0
 for attempt in 1 2 3; do
-  if chroot "${root}" pacman -S --needed --noconfirm "${kpkgs[@]}"; then kok=1; break; fi
+  if chroot "${root}" pacman -S --needed --noconfirm "${kmain[@]}"; then kok=1; break; fi
+  echo "online-update: try ${attempt}: the kernel could not be installed"
   sleep 10
 done
 if (( kok )); then
-  echo "online-update: kernel ${kernel} installed (${kpkgs[*]})"
-  if chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
-    if chroot "${root}" pacman -R --noconfirm linux-lts; then
-      echo "online-update: linux-lts of the medium removed"
+  for k in "${kmain[@]}"; do
+    if [[ ! -s "${root}/boot/vmlinuz-${k}" ]]; then
+      echo "online-update: ${k} has no startup files; installing it again"
+      chroot "${root}" pacman -S --noconfirm "${k}" || kok=0
+    fi
+  done
+fi
+complete=0
+if (( kok )) && [[ -s "${root}/boot/vmlinuz-${first}" ]] && grep -qsx "${first}" "${root}"/usr/lib/modules/*/pkgbase; then
+  complete=1
+fi
+if (( complete )); then
+  echo "online-update: kernel ${kernel} installed (${kmain[*]})"
+  for attempt in 1 2 3; do
+    if chroot "${root}" pacman -S --needed --noconfirm "${first}-headers"; then
+      echo "online-update: ${first}-headers installed"; break
+    fi
+    (( attempt == 3 )) && echo "online-update: ${first}-headers could not be installed now; it comes with an update"
+    sleep 10
+  done
+  old=()
+  for p in linux-lts linux-lts-headers; do
+    chroot "${root}" pacman -Q "${p}" >/dev/null 2>&1 && old+=("${p}")
+  done
+  if (( ${#old[@]} > 0 )); then
+    if chroot "${root}" pacman -Rdd --noconfirm "${old[@]}"; then
+      echo "online-update: ${old[*]} of the medium removed"
     else
-      echo "online-update: linux-lts is needed by another package; it stays"
+      echo "online-update: ${old[*]} could not be removed; it stays after the Choutes Project kernel"
     fi
   fi
+  if ! chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
+    rm -f "${root}/boot/vmlinuz-linux-lts" "${root}/boot/initramfs-linux-lts.img" "${root}/boot/initramfs-linux-lts-fallback.img"
+  fi
+  install -d -m 755 "${root}/var/lib/choutes"
+  if [[ "${kernel}" == "modern" ]]; then echo choutes; else echo lts; fi > "${root}/var/lib/choutes/kernel"
 else
-  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used"
+  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
 fi
 
 # Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.
