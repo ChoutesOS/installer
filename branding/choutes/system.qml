@@ -1,15 +1,13 @@
 /*
-    Choutes Project installer page: the system (step 4, after Kernel).
-      - Desktop: KDE Plasma (the Choutes Project desktop), or No desktop (a text console; the first
-        account is made at the first start, KDE Plasma stays installed and can be turned on later
-        with "choutes desktop on").
+    Choutes Project installer page: the system (step 4, after Kernel). The desktop is always KDE
+    Plasma (there is no desktop choice).
       - Startup: GRUB (every computer; snapshots in the boot menu) or systemd-boot (UEFI only; a
         simple, very fast start). The menu stays hidden unless another operating system is found.
       - Download server: where the packages of the installation and of later updates come from.
         Every server carries the same fixed date of Choutes Project; the page measures which
         servers answer from here and how fast.
-    The choices are written to /run/choutes-installer.conf (desktop=, bootloader=, server=,
-    serverorder=) and applied by choices.sh, post-install.sh, and boot-choice.sh.
+    The choices are written to /run/choutes-installer.conf (bootloader=, server=, serverorder=) and
+    applied by choices.sh and boot-choice.sh.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -19,7 +17,6 @@ Rectangle {
     id: page
     color: "#15131F"
 
-    property string desktop: "plasma"
     property string bootloader: "grub"
     property string server: "auto"
     readonly property bool uefi: String(cpuInfo.value("uefi", "no")) === "yes"
@@ -63,13 +60,11 @@ Rectangle {
         return answered.concat(rest);
     }
     function publish() {
-        shared.setValue("desktop", page.desktop);
         shared.setValue("bootloader", page.bootChoice);
         shared.setValue("server", page.server);
         shared.setValue("serverorder", page.order().join(","));
         shared.sync();
     }
-    onDesktopChanged: publish()
     onBootChoiceChanged: publish()
     onServerChanged: publish()
     onMsChanged: publish()
@@ -281,36 +276,6 @@ Rectangle {
                 Text { text: qsTr("System"); color: "#9660F8"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1.4; font.capitalization: Font.AllUppercase }
                 Text { width: parent.width; text: qsTr("How Choutes Project starts and where it gets its updates"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
                 Text { width: parent.width; text: qsTr("The recommended choices are already made. Change them only when you want something else."); color: "#B4AFC8"; font.family: "Inter"; font.pixelSize: 14; wrapMode: Text.WordWrap }
-            }
-
-            Heading { label: qsTr("Desktop"); text: qsTr("What you see after the computer starts.") }
-            Row {
-                id: desktopRow
-                width: parent.width
-                spacing: 14
-                readonly property real w: (width - spacing) / 2
-                readonly property real h: Math.max(plasmaCard.implicitHeight, noneCard.implicitHeight)
-                OptionCard {
-                    id: plasmaCard
-                    width: desktopRow.w; height: desktopRow.h
-                    title: qsTr("KDE Plasma")
-                    subtitle: qsTr("The Choutes Project desktop")
-                    glyph: "desktop"
-                    chosen: page.desktop === "plasma"
-                    badge: qsTr("Recommended")
-                    points: [qsTr("Windows, panel, Software, games, and every Choutes Project app"), qsTr("Your account is made at the first start (Plasma Setup)")]
-                    onPicked: page.desktop = "plasma"
-                }
-                OptionCard {
-                    id: noneCard
-                    width: desktopRow.w; height: desktopRow.h
-                    title: qsTr("No desktop")
-                    subtitle: qsTr("A text console, for servers and experts")
-                    glyph: "console"
-                    chosen: page.desktop === "none"
-                    points: [qsTr("Your account is made in the text console at the first start"), qsTr("KDE Plasma stays installed: turn it on later with choutes desktop on")]
-                    onPicked: page.desktop = "none"
-                }
             }
 
             Heading { label: qsTr("Startup"); text: qsTr("The boot loader starts Choutes Project. Its menu stays hidden and appears only when another operating system is found.") }
