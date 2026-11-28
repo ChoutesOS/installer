@@ -3,12 +3,13 @@
 # Choutes Project installer: the choices of the System page go into the new system.
 #   - /var/lib/choutes/installer-choices.conf: desktop (always plasma), bootloader, server (read by post-install.sh,
 #     boot-choice.sh, and online-update.sh, which run where /run of the installer is not visible).
-#   - The download server: /etc/choutes/download-server (one server name per line, the first is
-#     used first); /usr/lib/choutes/snapshot-server writes the servers of the fixed date into
+#   - The download server: the Choutes Project mirror (repo.choutes.com), with the Arch Linux
+#     Archive as the fallback; no choice (the maintainer, pack 225). /etc/choutes/download-server
+#     names it; /usr/lib/choutes/snapshot-server writes the servers of the fixed date into
 #     /etc/pacman.d/choutes-snapshot, now and after every update of choutes-release.
 #   choices.sh ROOT
 # Never fails the installation: without the file of the page, the defaults stay (KDE Plasma, GRUB,
-# the Arch Linux Archive).
+# the Choutes Project mirror).
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "choices: no target root"; exit 0; }
@@ -17,23 +18,16 @@ conf=/run/choutes-installer.conf
 value() { sed -n "s/^$1=//p" "${conf}" 2>/dev/null | tail -n 1 | sed 's/^"\(.*\)"$/\1/'; }
 desktop=plasma  # KDE Plasma only (pack 221)
 boot="$(value bootloader)"; [[ "${boot}" == systemd-boot && -d /sys/firmware/efi ]] || boot=grub
-server="$(value server)"; [[ "${server}" =~ ^(auto|choutes|archive|asia|europe|america)$ ]] || server=auto
-order="$(value serverorder)"
+server=choutes  # the Choutes Project mirror only (pack 225); the Arch Linux Archive is the fallback
 install -d -m 755 "${root}/var/lib/choutes" "${root}/etc/choutes"
 printf 'desktop=%s\nbootloader=%s\nserver=%s\n' "${desktop}" "${boot}" "${server}" > "${root}/var/lib/choutes/installer-choices.conf"
 echo "choices: desktop ${desktop}, boot loader ${boot}, server ${server}"
 
-# The download server: the chosen one first, then the others in the measured order; the Arch Linux
-# Archive is always in the list.
+# The download server: the Choutes Project mirror; snapshot-server adds the Arch Linux Archive last.
 {
   echo "# Choutes Project: the download servers, the first is used first (written by the installer)."
-  echo "# Names: choutes, archive, asia, europe, america. After a change: sudo /usr/lib/choutes/snapshot-server"
-  names=()
-  [[ "${server}" != auto ]] && names+=("${server}")
-  IFS=',' read -r -a measured <<<"${order}"
-  for n in "${measured[@]}"; do [[ "${n}" =~ ^(choutes|archive|asia|europe|america)$ ]] && names+=("${n}"); done
-  names+=(archive)
-  printf '%s\n' "${names[@]}" | awk '!seen[$0]++'
+  echo "# The Choutes Project mirror; the Arch Linux Archive is always added last as the fallback."
+  echo choutes
 } > "${root}/etc/choutes/download-server"
 if [[ -x "${root}/usr/lib/choutes/snapshot-server" ]]; then
   chroot "${root}" /usr/lib/choutes/snapshot-server || echo "choices: the server list stays as it is"

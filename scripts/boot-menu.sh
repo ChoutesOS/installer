@@ -17,6 +17,9 @@ for k in linux-choutesproject linux-choutesproject-lts linux-lts; do
   fi
 done
 
+# The name in the boot menu, the Choutes Project theme, and the memory test (pack 227).
+[ -x /usr/lib/choutes/grub-quiet ] && /usr/lib/choutes/grub-quiet || true
+
 command -v os-prober >/dev/null 2>&1 || exit 0
 
 others="$(os-prober 2>/dev/null | grep -v -i 'choutes' || true)"

@@ -3,11 +3,10 @@
     Plasma (there is no desktop choice).
       - Startup: GRUB (every computer; snapshots in the boot menu) or systemd-boot (UEFI only; a
         simple, very fast start). The menu stays hidden unless another operating system is found.
-      - Download server: where the packages of the installation and of later updates come from.
-        Every server carries the same fixed date of Choutes Project; the page measures which
-        servers answer from here and how fast.
-    The choices are written to /run/choutes-installer.conf (bootloader=, server=, serverorder=) and
-    applied by choices.sh and boot-choice.sh.
+    The packages come from the Choutes Project mirror (repo.choutes.com), with the Arch Linux
+    Archive as the fallback; there is no choice of the download mirror (the maintainer, pack 225).
+    The choice is written to /run/choutes-installer.conf (bootloader=) and applied by choices.sh
+    and boot-choice.sh.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -18,22 +17,8 @@ Rectangle {
     color: "#15131F"
 
     property string bootloader: "grub"
-    property string server: "auto"
     readonly property bool uefi: String(cpuInfo.value("uefi", "no")) === "yes"
-    readonly property string snapshot: String(cpuInfo.value("snapshot", ""))
     readonly property string bootChoice: (page.bootloader === "systemd-boot" && page.uefi) ? "systemd-boot" : "grub"
-
-    // The servers: every one serves the Arch Linux Archive layout (repos/YYYY/MM/DD/...).
-    readonly property var servers: [
-        { key: "choutes", title: qsTr("Choutes Project mirror"), area: qsTr("Cloudflare network: near you in every country"), base: "https://repo.choutes.com/archive" },
-        { key: "archive", title: qsTr("Arch Linux Archive"), area: qsTr("Europe; the archive of Arch Linux itself, for every country"), base: "https://archive.archlinux.org" },
-        { key: "asia", title: qsTr("Asia"), area: qsTr("Malaysia, Singapore, Indonesia, Thailand, Philippines, Vietnam, Cambodia, China, Japan, Korea, India"), base: "https://asia.archive.pkgbuild.com" },
-        { key: "europe", title: qsTr("Europe"), area: qsTr("Europe, the Middle East, and Africa"), base: "https://europe.archive.pkgbuild.com" },
-        { key: "america", title: qsTr("America"), area: qsTr("North, Central, and South America"), base: "https://america.archive.pkgbuild.com" }
-    ]
-    // Measured answer times in milliseconds (-1: no answer, undefined: still measuring).
-    property var ms: ({})
-    property int measuring: 0
 
     Settings {
         id: cpuInfo
@@ -44,63 +29,13 @@ Rectangle {
         location: "file:///run/choutes-installer.conf"
     }
 
-    function order() {
-        var answered = [], rest = [];
-        for (var i = 0; i < page.servers.length; i++) {
-            var k = page.servers[i].key;
-            var t = page.ms[k];
-            if (t !== undefined && t >= 0) answered.push(k); else rest.push(k);
-        }
-        answered.sort(function (a, b) { return page.ms[a] - page.ms[b]; });
-        if (page.server !== "auto") {
-            answered = answered.filter(function (k) { return k !== page.server; });
-            rest = rest.filter(function (k) { return k !== page.server; });
-            return [page.server].concat(answered, rest);
-        }
-        return answered.concat(rest);
-    }
     function publish() {
         shared.setValue("bootloader", page.bootChoice);
-        shared.setValue("server", page.server);
-        shared.setValue("serverorder", page.order().join(","));
         shared.sync();
     }
     onBootChoiceChanged: publish()
-    onServerChanged: publish()
-    onMsChanged: publish()
 
-    function measure() {
-        page.ms = ({});
-        for (var i = 0; i < page.servers.length; i++)
-            probe(page.servers[i]);
-    }
-    function probe(s) {
-        var url = s.base + "/repos/" + (page.snapshot !== "" ? page.snapshot + "/core/os/x86_64/core.db" : "");
-        var xhr = new XMLHttpRequest();
-        var started = Date.now();
-        var done = false;
-        page.measuring++;
-        function finish(value) {
-            if (done) return;
-            done = true;
-            page.measuring--;
-            var next = Object.assign({}, page.ms);
-            next[s.key] = value;
-            page.ms = next;
-        }
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === XMLHttpRequest.DONE)
-                finish(xhr.status >= 200 && xhr.status < 400 ? Math.max(1, Date.now() - started) : -1);
-        };
-        var limit = Qt.createQmlObject('import QtQuick; Timer { interval: 8000; repeat: false }', page);
-        limit.triggered.connect(function () { if (!done) { xhr.abort(); finish(-1); } limit.destroy(); });
-        limit.start();
-        xhr.open("HEAD", url);
-        xhr.send();
-    }
-    Component.onCompleted: { publish(); measure(); }
-    // The network may come up only on the Network page: measure again when the page is shown.
-    onVisibleChanged: if (visible) measure()
+    Component.onCompleted: publish()
 
     // Small glyphs drawn as vectors.
     component Glyph: Canvas {
@@ -274,7 +209,7 @@ Rectangle {
                 width: parent.width
                 spacing: 8
                 Text { text: qsTr("System"); color: "#9660F8"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1.4; font.capitalization: Font.AllUppercase }
-                Text { width: parent.width; text: qsTr("How Choutes Project starts and where it gets its updates"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+                Text { width: parent.width; text: qsTr("How Choutes Project starts"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
                 Text { width: parent.width; text: qsTr("The recommended choices are already made. Change them only when you want something else."); color: "#B4AFC8"; font.family: "Inter"; font.pixelSize: 14; wrapMode: Text.WordWrap }
             }
 
@@ -311,71 +246,6 @@ Rectangle {
                 }
             }
 
-            Heading { label: qsTr("Download server"); text: qsTr("Every server has the same tested packages of Choutes Project. Automatic uses the fastest that answers from here.") }
-            Column {
-                width: parent.width
-                spacing: 8
-                Repeater {
-                    model: [{ key: "auto", title: qsTr("Automatic"), area: qsTr("The fastest servers first, the others as a fallback"), base: "" }].concat(page.servers)
-                    delegate: Rectangle {
-                        id: row
-                        required property var modelData
-                        readonly property bool chosen: page.server === modelData.key
-                        readonly property var time: modelData.key === "auto" ? undefined : page.ms[modelData.key]
-                        readonly property bool dead: time !== undefined && time < 0
-                        width: parent.width
-                        height: 58
-                        radius: 14
-                        color: chosen ? "#211A36" : (rowArea.containsMouse ? "#1E1A2C" : "#1A1726")
-                        border.width: chosen ? 2 : 1
-                        border.color: chosen ? "#9660F8" : "#2E2843"
-                        Rectangle {
-                            x: 14; anchors.verticalCenter: parent.verticalCenter
-                            width: 32; height: 32; radius: 10
-                            color: "#262236"
-                            Glyph { anchors.centerIn: parent; width: 18; height: 18; kind: "globe"; tint: "#CDB8FF" }
-                        }
-                        Column {
-                            x: 58; anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 58 - 170
-                            spacing: 2
-                            Text { text: row.modelData.title; color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold }
-                            Text { width: parent.width; text: row.modelData.area; color: "#B4AFC8"; font.family: "Inter"; font.pixelSize: 11; elide: Text.ElideRight }
-                        }
-                        Text {
-                            anchors.right: mark.left; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.key === "auto" ? (page.measuring > 0 ? qsTr("Measuring…") : "")
-                                  : (row.time === undefined ? qsTr("Measuring…") : (row.dead ? qsTr("No answer") : qsTr("%1 ms").arg(row.time)))
-                            color: row.dead ? "#E58A8A" : (row.time !== undefined && row.time < 400 ? "#8FE3B6" : "#DCD8EA")
-                            font.family: "Inter"; font.pixelSize: 12; font.weight: Font.DemiBold
-                        }
-                        Rectangle {
-                            id: mark
-                            anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-                            width: 22; height: 22; radius: 11
-                            color: row.chosen ? "#7C46F3" : "transparent"
-                            border.width: row.chosen ? 0 : 2
-                            border.color: "#4A4363"
-                            Glyph { anchors.centerIn: parent; width: 15; height: 15; kind: "check"; visible: row.chosen }
-                        }
-                        MouseArea {
-                            id: rowArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: page.server = row.modelData.key
-                        }
-                    }
-                }
-                Text {
-                    width: parent.width
-                    text: qsTr("A server without an answer is used only when the others fail. You can test again: ") + "<a href=\"again\">" + qsTr("measure again") + "</a>"
-                    textFormat: Text.StyledText
-                    linkColor: "#CDB8FF"
-                    color: "#8F89A6"; font.family: "Inter"; font.pixelSize: 12; wrapMode: Text.WordWrap
-                    onLinkActivated: page.measure()
-                }
-            }
         }
     }
 }
