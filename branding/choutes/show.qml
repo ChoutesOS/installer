@@ -113,7 +113,7 @@ Presentation {
             { title: "Copying Choutes Project", text: "The system goes onto your disk." },
             { title: "Getting the newest updates", text: "Fixes and improvements from today." },
             { title: "The kernel for this computer", text: "Chosen for your processor." },
-            { title: "Your applications", text: "Installed from Flathub." }
+            { title: "Your applications", text: "The main ones from the medium, the others from Flathub." }
         ]
 
         Rectangle {

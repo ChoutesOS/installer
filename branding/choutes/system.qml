@@ -3,10 +3,14 @@
     Plasma (there is no desktop choice).
       - Startup: GRUB (every computer; snapshots in the boot menu) or systemd-boot (UEFI only; a
         simple, very fast start). The menu stays hidden unless another operating system is found.
+      - Applications (pack 230): the main applications (ProtonPlus, Faugus Launcher, Haruna,
+        Gwenview, Okular, and more) are on the installation medium and always come with the system;
+        the others from Flathub are installed now (during the installation) or after it (at the
+        first start with the internet).
     The packages come from the Choutes Project mirror (repo.choutes.com), with the Arch Linux
     Archive as the fallback; there is no choice of the download mirror (the maintainer, pack 225).
-    The choice is written to /run/choutes-installer.conf (bootloader=) and applied by choices.sh
-    and boot-choice.sh.
+    The choices are written to /run/choutes-installer.conf (bootloader=, apps=) and applied by
+    choices.sh, online-update.sh, and boot-choice.sh.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -17,6 +21,7 @@ Rectangle {
     color: "#15131F"
 
     property string bootloader: "grub"
+    property string apps: "now"
     readonly property bool uefi: String(cpuInfo.value("uefi", "no")) === "yes"
     readonly property string bootChoice: (page.bootloader === "systemd-boot" && page.uefi) ? "systemd-boot" : "grub"
 
@@ -31,9 +36,11 @@ Rectangle {
 
     function publish() {
         shared.setValue("bootloader", page.bootChoice);
+        shared.setValue("apps", page.apps);
         shared.sync();
     }
     onBootChoiceChanged: publish()
+    onAppsChanged: publish()
 
     Component.onCompleted: publish()
 
@@ -74,6 +81,13 @@ Rectangle {
                 c.arc(12, 12, 9, 0, Math.PI * 2); c.stroke();
                 c.beginPath(); c.ellipse(8, 3, 8, 18); c.stroke();
                 c.beginPath(); c.moveTo(3, 12); c.lineTo(21, 12); c.stroke();
+            } else if (glyph.kind === "download") {
+                c.moveTo(12, 3); c.lineTo(12, 15); c.stroke();
+                c.beginPath(); c.moveTo(7, 10.5); c.lineTo(12, 15.5); c.lineTo(17, 10.5); c.stroke();
+                c.beginPath(); c.moveTo(4, 17); c.lineTo(4, 20.5); c.lineTo(20, 20.5); c.lineTo(20, 17); c.stroke();
+            } else if (glyph.kind === "clock") {
+                c.arc(12, 12, 9, 0, Math.PI * 2); c.stroke();
+                c.beginPath(); c.moveTo(12, 7); c.lineTo(12, 12); c.lineTo(15.5, 14); c.stroke();
             } else if (glyph.kind === "check") {
                 c.lineWidth = 2.6;
                 c.moveTo(6, 12.5); c.lineTo(10.5, 17); c.lineTo(18.5, 8); c.stroke();
@@ -243,6 +257,36 @@ Rectangle {
                     badgeGood: false
                     points: [qsTr("Starts the system directly (unified kernel images)"), qsTr("GRUB stays as a fallback. Not used with disk encryption")]
                     onPicked: page.bootloader = "systemd-boot"
+                }
+            }
+
+            Heading { label: qsTr("Applications"); text: qsTr("ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, Flatseal, KCalc, and Mission Center are on the installation medium and always come with Choutes Project. The other applications (Sober, Spotify, ONLYOFFICE, Prism Launcher, and more) come from Flathub.") }
+            Row {
+                id: appsRow
+                width: parent.width
+                spacing: 14
+                readonly property real w: (width - spacing) / 2
+                readonly property real h: Math.max(nowCard.implicitHeight, laterCard.implicitHeight)
+                OptionCard {
+                    id: nowCard
+                    width: appsRow.w; height: appsRow.h
+                    title: qsTr("Install now")
+                    subtitle: qsTr("During the installation")
+                    glyph: "download"
+                    chosen: page.apps === "now"
+                    badge: qsTr("Recommended")
+                    points: [qsTr("Every application is ready at the first start"), qsTr("The installation takes longer, depending on the internet")]
+                    onPicked: page.apps = "now"
+                }
+                OptionCard {
+                    id: laterCard
+                    width: appsRow.w; height: appsRow.h
+                    title: qsTr("After the installation")
+                    subtitle: qsTr("At the first start with the internet")
+                    glyph: "clock"
+                    chosen: page.apps === "later"
+                    points: [qsTr("The installation is finished sooner"), qsTr("The other applications are installed in the background")]
+                    onPicked: page.apps = "later"
                 }
             }
 

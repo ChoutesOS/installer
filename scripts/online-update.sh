@@ -1,14 +1,15 @@
 #!/usr/bin/bash
 # Online installation: the new system gets the newest Choutes Project updates (Choutes Project and
 # Arch together, the same system update as Software), the Choutes Project kernel that suits the
-# processor, and the Flatpak applications of Choutes Project from Flathub, before its boot files
-# are made. The installation medium carries the system without the Flatpak applications, which
-# keeps it small (2 to 3 GB).
+# processor, and the other Flatpak applications of Choutes Project from Flathub, before its boot
+# files are made. The main applications (ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, and
+# more, pack 230) are on the installation medium and come with the system; the others are installed
+# now or after the installation, as chosen on the System page (apps=now|later).
 # The kernel is the Choutes Project kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
 # LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
 # Without the internet, Choutes Project is installed as it is on the medium (with the kernel of the
-# medium); the Flatpak applications are then installed by choutes-flatpak-apps.service at the first
-# start with the internet, and Software offers the updates. Never fails the installation.
+# medium); the other Flatpak applications are then installed by choutes-flatpak-apps.service at the
+# first start with the internet, and Software offers the updates. Never fails the installation.
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
@@ -32,21 +33,31 @@ elif ! curl -fsSI --max-time 15 https://github.com >/dev/null 2>&1; then
 fi
 
 # The applications that come later: a service of the new system installs them at the first start
-# with the internet (it tries again every 10 minutes and removes itself when it is done).
+# with the internet (it tries again every 10 minutes and removes itself when it is done). The
+# applications that are already there (from the medium) are left as they are.
 later() {
   install -d -m 755 "${root}/var/lib/choutes" "${root}/usr/lib/choutes" "${root}/etc/systemd/system/multi-user.target.wants"
   : > "${root}/var/lib/choutes/flatpak-pending"
   cat > "${root}/usr/lib/choutes/flatpak-apps" <<'APPS'
 #!/usr/bin/bash
 # Choutes Project: installs the Flatpak applications of Choutes Project from Flathub when the
-# installation was made without the internet. Run by choutes-flatpak-apps.service until it is done.
+# installation was made without the internet, or when they were chosen for after the installation.
+# Run by choutes-flatpak-apps.service until it is done; applications already there are left alone.
 set -u
 list=/usr/share/choutes/applications.json
 curl -fsSI --max-time 20 https://dl.flathub.org >/dev/null 2>&1 || { echo "not online yet"; exit 1; }
 flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || exit 1
 flatpak --system config --set languages "en;ms" >/dev/null 2>&1 || true
-mapfile -t ids < <(python3 -c 'import json,sys; print("\n".join(a["id"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
-flatpak --system install -y --noninteractive flathub "${ids[@]}" || exit 1
+mapfile -t all < <(python3 -c 'import json,sys; print("\n".join(a["id"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+laptop=0
+case "$(cat /sys/class/dmi/id/chassis_type 2>/dev/null)" in 8|9|10|11|14|30|31|32) laptop=1 ;; esac
+ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && laptop=1
+(( laptop )) && all+=(org.gnome.Snapshot com.github.wwmm.easyeffects)
+ids=()
+for id in "${all[@]}"; do flatpak --system info "${id}" >/dev/null 2>&1 || ids+=("${id}"); done
+if (( ${#ids[@]} )); then
+  flatpak --system install -y --noninteractive flathub "${ids[@]}" || exit 1
+fi
 for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freedesktop\.Platform/x86_64/\([^/]*\)$|\1|p' | sort -u); do
   flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
 done
@@ -56,7 +67,7 @@ APPS
   chmod 755 "${root}/usr/lib/choutes/flatpak-apps"
   cat > "${root}/etc/systemd/system/choutes-flatpak-apps.service" <<'UNIT'
 [Unit]
-Description=Choutes Project: install the Flatpak applications (installation without the internet)
+Description=Choutes Project: install the other Flatpak applications (after the installation)
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/var/lib/choutes/flatpak-pending
@@ -74,7 +85,7 @@ IOSchedulingClass=idle
 WantedBy=multi-user.target
 UNIT
   ln -sf ../choutes-flatpak-apps.service "${root}/etc/systemd/system/multi-user.target.wants/choutes-flatpak-apps.service"
-  echo "online-update: the Flatpak applications are installed at the first start with the internet"
+  echo "online-update: the other Flatpak applications are installed at the first start with the internet"
 }
 
 if (( online == 0 )); then
@@ -157,6 +168,15 @@ laptop=0
 case "$(cat /sys/class/dmi/id/chassis_type 2>/dev/null)" in 8|9|10|11|14|30|31|32) laptop=1 ;; esac
 ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && laptop=1
 
+# Chosen on the System page (pack 230): the main applications came with the system (from the
+# medium); the others are installed in the background at the first start with the internet.
+if grep -qx 'apps=later' "${root}/var/lib/choutes/installer-choices.conf" 2>/dev/null \
+   && ! grep -qx 'desktop=none' "${root}/var/lib/choutes/installer-choices.conf" 2>/dev/null; then
+  status "The other applications are installed after the installation"
+  later
+  list=""
+fi
+
 # The Flatpak applications from Flathub, into the Flatpak installation of the new system (flatpak of
 # the live system writes there; the same way the medium was prepared before).
 if grep -qx 'desktop=none' "${root}/var/lib/choutes/installer-choices.conf" 2>/dev/null; then
@@ -167,7 +187,12 @@ elif [[ -f "${list}" ]]; then
   ok=1
   flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
   flatpak --system config --set languages "en;ms" >/dev/null 2>&1 || true
-  mapfile -t apps < <(python3 -c 'import json,sys; print("\n".join(a["id"] + "\t" + a["name"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+  mapfile -t listed < <(python3 -c 'import json,sys; print("\n".join(a["id"] + "\t" + a["name"] for a in json.load(open(sys.argv[1]))["flatpak"] if a["kind"] == "app"))' "${list}")
+  # The main applications came from the medium with the system: only the others are downloaded.
+  apps=()
+  for entry in "${listed[@]}"; do
+    flatpak --system info "${entry%%$'\t'*}" >/dev/null 2>&1 || apps+=("${entry}")
+  done
   total=${#apps[@]}
   n=0
   if (( ok )); then

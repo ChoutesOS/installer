@@ -19,9 +19,10 @@ value() { sed -n "s/^$1=//p" "${conf}" 2>/dev/null | tail -n 1 | sed 's/^"\(.*\)
 desktop=plasma  # KDE Plasma only (pack 221)
 boot="$(value bootloader)"; [[ "${boot}" == systemd-boot && -d /sys/firmware/efi ]] || boot=grub
 server=choutes  # the Choutes Project mirror only (pack 225); the Arch Linux Archive is the fallback
+apps="$(value apps)"; [[ "${apps}" == later ]] || apps=now   # the other Flatpak applications (pack 230)
 install -d -m 755 "${root}/var/lib/choutes" "${root}/etc/choutes"
-printf 'desktop=%s\nbootloader=%s\nserver=%s\n' "${desktop}" "${boot}" "${server}" > "${root}/var/lib/choutes/installer-choices.conf"
-echo "choices: desktop ${desktop}, boot loader ${boot}, server ${server}"
+printf 'desktop=%s\nbootloader=%s\nserver=%s\napps=%s\n' "${desktop}" "${boot}" "${server}" "${apps}" > "${root}/var/lib/choutes/installer-choices.conf"
+echo "choices: desktop ${desktop}, boot loader ${boot}, server ${server}, applications ${apps}"
 
 # The download server: the Choutes Project mirror; snapshot-server adds the Arch Linux Archive last.
 {
