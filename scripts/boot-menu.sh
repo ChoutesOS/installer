@@ -9,7 +9,7 @@ set -u
 grub=/etc/default/grub
 [ -f "${grub}" ] || exit 0
 
-for k in linux-choutesproject linux-choutesproject-lts linux-lts; do
+for k in choutesos-modern choutesos-lts linux-lts; do
   if [ -f "/boot/vmlinuz-${k}" ]; then
     sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-${k}'|" "${grub}"
     echo "Default kernel: ${k}"

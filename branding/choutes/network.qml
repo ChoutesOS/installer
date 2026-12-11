@@ -27,7 +27,7 @@ Rectangle {
 
     // "offline" or "online": what the user chose on this page.
     property string mode: "online"
-    // The kernel is chosen on the Kernel page (kernel.qml).
+    // The kernel follows the processor (online-update.sh); there is no Kernel page.
     // The warning before an offline installation.
     property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity

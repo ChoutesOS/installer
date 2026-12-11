@@ -10,6 +10,7 @@ import io.calamares.ui 1.0
 
 import QtQuick
 import QtQuick.Controls as Controls
+import QtCore
 
 Rectangle {
     id: page
@@ -107,6 +108,68 @@ Rectangle {
                     font.family: "Inter"
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
+                }
+            }
+
+            // What ChoutesOS installs on this computer (pack 311): decided by the computer, not asked.
+            Settings {
+                id: machine
+                location: "file:///run/choutes-cpu.conf"
+            }
+            Rectangle {
+                width: content.width
+                height: machineText.implicitHeight + 36
+                radius: 16
+                color: "#1A1726"
+                border.width: 1
+                border.color: "#2E2843"
+                Rectangle {
+                    id: machineIcon
+                    x: 18
+                    y: 18
+                    width: 40
+                    height: 40
+                    radius: 12
+                    color: "#262236"
+                    LineIcon {
+                        anchors.centerIn: parent
+                        kind: "check"
+                    }
+                }
+                Column {
+                    id: machineText
+                    anchors.left: machineIcon.right
+                    anchors.leftMargin: 14
+                    anchors.right: parent.right
+                    anchors.rightMargin: 18
+                    y: 18
+                    spacing: 5
+                    readonly property string level: String(machine.value("level", "v1"))
+                    readonly property string nvidia: String(machine.value("nvidia", ""))
+                    Text {
+                        width: parent.width
+                        text: qsTr("ChoutesOS for this computer")
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        width: parent.width
+                        text: "• " + (machineText.level === "v3"
+                                      ? qsTr("Kernel: ChoutesOS Modern (this processor supports x86-64-v3), with ChoutesOS LTS as the fallback")
+                                      : qsTr("Kernel: ChoutesOS LTS (works on every 64-bit processor)"))
+                              + "\n• " + qsTr("Btrfs file system with restore points; GRUB boot menu")
+                              + "\n• " + qsTr("Helium browser and the everyday applications")
+                              + (machineText.nvidia === "620" ? "\n• " + qsTr("NVIDIA driver 620 (open kernel modules) for the NVIDIA graphics card")
+                                 : machineText.nvidia === "580" ? "\n• " + qsTr("NVIDIA driver 580 for the NVIDIA graphics card")
+                                 : machineText.nvidia === "old" ? "\n• " + qsTr("Open-source driver (Nouveau) for the older NVIDIA graphics card") : "")
+                        color: "#B4AFC8"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        lineHeight: 1.3
+                        wrapMode: Text.WordWrap
+                    }
                 }
             }
 

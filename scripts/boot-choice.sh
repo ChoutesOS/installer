@@ -73,7 +73,7 @@ for uki in "${esp}"/EFI/Linux/choutes-*.efi; do
   k="$(basename "${uki}" .efi)"; k="${k#choutes-}"
   [[ -f "/etc/mkinitcpio.d/${k}.preset" ]] || rm -f "${uki}"
 done
-for k in linux-choutesproject linux-choutesproject-lts linux-lts linux; do
+for k in choutesos-modern choutesos-lts linux-lts linux; do
   if [[ -f "${esp}/EFI/Linux/choutes-${k}.efi" ]]; then
     sed -i "s|^default .*|default choutes-${k}.efi|" "${esp}/loader/loader.conf" 2>/dev/null
     break

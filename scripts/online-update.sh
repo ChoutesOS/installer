@@ -139,19 +139,33 @@ if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
 fi
 [[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
 if [[ "${kernel}" == "modern" ]]; then
-  kmain=(linux-choutesproject linux-choutesproject-lts)
-  status "Installing the Modern Choutes Project kernel"
+  kmain=(choutesos-modern choutesos-lts)
+  status "Installing ChoutesOS Modern"
 else
-  kmain=(linux-choutesproject-lts)
-  status "Installing the LTS Choutes Project kernel"
+  kmain=(choutesos-lts)
+  status "Installing ChoutesOS LTS"
 fi
 first="${kmain[0]}"
+# The private ChoutesOS build (pack 310): the kernels come with the installation medium
+# (/opt/choutes-private/kernels, copied into the new system with everything else), never from the
+# public repository; installed from there, then the folder is removed from the new system.
+medium="${root}/opt/choutes-private/kernels"
+from_medium() {
+  local k files=()
+  for k in "$@"; do
+    files+=("$(ls "${medium}/${k}"-[0-9]*.pkg.tar.zst 2>/dev/null | head -n 1)")
+  done
+  [[ -n "${files[*]// /}" ]] || return 1
+  chroot "${root}" pacman -U --needed --noconfirm "${files[@]#${root}}"
+}
 # Pack 235: the kernel on its own first, its headers in their own step (a header package that could
 # not be downloaded kept the kernel away); a kernel package without its startup files is installed
 # again; linux-lts of the medium goes only when the new kernel is complete.
 kok=0
 for attempt in 1 2 3; do
-  if chroot "${root}" pacman -S --needed --noconfirm "${kmain[@]}"; then kok=1; break; fi
+  if [[ -d "${medium}" ]]; then
+    from_medium "${kmain[@]}" && { kok=1; break; }
+  elif chroot "${root}" pacman -S --needed --noconfirm "${kmain[@]}"; then kok=1; break; fi
   echo "online-update: try ${attempt}: the kernel could not be installed"
   sleep 10
 done
@@ -170,7 +184,7 @@ fi
 if (( complete )); then
   echo "online-update: kernel ${kernel} installed (${kmain[*]})"
   for attempt in 1 2 3; do
-    if chroot "${root}" pacman -S --needed --noconfirm "${first}-headers"; then
+    if { [[ -d "${medium}" ]] && from_medium "${first}-headers"; } || chroot "${root}" pacman -S --needed --noconfirm "${first}-headers"; then
       echo "online-update: ${first}-headers installed"; break
     fi
     (( attempt == 3 )) && echo "online-update: ${first}-headers could not be installed now; it comes with an update"
@@ -195,6 +209,54 @@ if (( complete )); then
 else
   echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
 fi
+
+# NVIDIA graphics (pack 311, directive v12 §43.14): the NVIDIA driver of ChoutesOS for the kernels just
+# installed, chosen by the card: 620 (open kernel modules) for Turing and newer, 580 for Maxwell, Pascal
+# and Volta; older cards keep Nouveau. From the medium when it has the packages, otherwise online.
+if (( complete )); then
+  series=""
+  while read -r id; do
+    [[ "${id}" =~ ^[0-9a-f]{4}$ ]] || continue
+    n=$((16#${id}))
+    if (( n >= 0x1E00 )); then series=620; break; elif (( n >= 0x1340 )); then series=580; fi
+  done < <(lspci -n 2>/dev/null | awk '$2 ~ /^03(00|02|80):$/ && $3 ~ /^10de:/ {split($3, a, ":"); print a[2]}')
+  if [[ -n "${series}" ]]; then
+    status "Installing the NVIDIA driver ${series}"
+    mods=()
+    for k in "${kmain[@]}"; do
+      if [[ "${series}" == 620 ]]; then mods+=("${k}-nvidia-620xx-open-tkg"); else mods+=("${k}-nvidia-580xx-tkg"); fi
+    done
+    nvok=0
+    if [[ -d "${medium}" ]]; then
+      files=()
+      for f in "${medium}"/*nvidia-"${series}"xx*.pkg.tar.zst; do
+        [[ -f "${f}" ]] || continue
+        b="$(basename "${f}")"
+        case "${b}" in
+          choutesos-*) for k in "${kmain[@]}"; do [[ "${b}" == "${k}-nvidia-"* ]] && files+=("${f#"${root}"}"); done ;;
+          *) files+=("${f#"${root}"}") ;;
+        esac
+      done
+      if (( ${#files[@]} )); then
+        chroot "${root}" pacman -U --needed --noconfirm "${files[@]}" && nvok=1
+        if (( ! nvok )); then   # without the 32-bit parts, when multilib is off
+          mapfile -t files64 < <(printf '%s\n' "${files[@]}" | grep -v '/lib32-')
+          chroot "${root}" pacman -U --needed --noconfirm "${files64[@]}" && nvok=1
+        fi
+      fi
+    else
+      chroot "${root}" pacman -S --needed --noconfirm "${mods[@]}" "nvidia-${series}xx-utils-tkg" "lib32-nvidia-${series}xx-utils-tkg" \
+        "nvidia-${series}xx-settings-tkg" && nvok=1
+    fi
+    if (( nvok )); then
+      chroot "${root}" mkinitcpio -P >/dev/null 2>&1 || true
+      echo "online-update: NVIDIA driver ${series} installed"
+    else
+      echo "online-update: the NVIDIA driver could not be installed now; Settings > Drivers offers it"
+    fi
+  fi
+fi
+rm -rf "${root}/opt/choutes-private"
 
 # Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.
 laptop=0
