@@ -1,7 +1,6 @@
 /*
     ChoutesOS Setup, Desktop (notesqml@desktop; pack 321, in the ChoutesOS 27 design). Two real
-    choices for the new user: the taskbar (Windows 11 style, centred; or Windows 10 style, on the left) and
-    the theme (dark or light). Kept in /run/choutes-installer.conf; online-update.sh writes them to
+    choice for the new user: the theme (dark or light; pack 326: the taskbar has one layout, the islands). Kept in /run/choutes-installer.conf; online-update.sh writes them to
     /etc/xdg/choutesrc on the new system, where the first desktop start reads them. Both can be changed later
     in Settings > Personalization.
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -13,7 +12,7 @@ SetupPage {
     id: page
     picture: "desktop"
     title: qsTr("Your desktop")
-    subtitle: qsTr("Choose how the taskbar and windows look. You can change both later in Settings > Personalization.")
+    subtitle: qsTr("Choose how ChoutesOS looks. You can change it later in Settings > Personalization.")
 
     Settings {
         id: shared
@@ -78,32 +77,17 @@ SetupPage {
     Column {
         width: parent.width
         spacing: 12
-        Text { text: qsTr("Taskbar"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold }
-        Row {
-            spacing: 14
-            Choice {
-                label: qsTr("Windows 11 style"); detail: qsTr("The Start button and apps in the middle of the taskbar.")
-                centred: true; light: page.theme === "light"; chosen: page.style === "win11"
-                onPicked: { page.style = "win11"; page.save(); }
-            }
-            Choice {
-                label: qsTr("Windows 10 style"); detail: qsTr("The Start button, search and apps on the left.")
-                centred: false; light: page.theme === "light"; chosen: page.style === "win10"
-                onPicked: { page.style = "win10"; page.save(); }
-            }
-        }
-        Item { width: 1; height: 4 }
         Text { text: qsTr("Theme"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold }
         Row {
             spacing: 14
             Choice {
                 label: qsTr("Dark"); detail: qsTr("ChoutesOS, easy on the eyes."); height: 170
-                centred: page.style === "win11"; light: false; chosen: page.theme === "dark"
+                centred: true; light: false; chosen: page.theme === "dark"
                 onPicked: { page.theme = "dark"; page.save(); }
             }
             Choice {
                 label: qsTr("Light"); detail: qsTr("ChoutesOS Light, bright and clear."); height: 170
-                centred: page.style === "win11"; light: true; chosen: page.theme === "light"
+                centred: true; light: true; chosen: page.theme === "light"
                 onPicked: { page.theme = "light"; page.save(); }
             }
         }
