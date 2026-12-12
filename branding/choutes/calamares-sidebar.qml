@@ -1,9 +1,7 @@
 /*
-    ChoutesOS Setup: the top bar (pack 321, in the ChoutesOS 27 design). The ChoutesOS logo and
-    "ChoutesOS Setup" on the left; the seven stages on the right, joined by thin lines:
-    Region — Network — Disk — Account — Privacy — Desktop — Install. Each Calamares step belongs to one
-    stage; the stage of the current step is white, the stages before it have a purple dot.
-    Shown at the top of the window (branding.desc: sidebar: qml,north).
+    ChoutesOS Setup: the bar at the top. The ChoutesOS logo and "ChoutesOS Setup" on the left; the stages on
+    the right as numbered steps (a tick for the stages that are done, the current one in purple):
+    Language — Network — Disk — Account — Privacy — Desktop — Install. Each Calamares step belongs to a stage.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -13,17 +11,14 @@ import QtQuick 2.15
 
 Rectangle {
     id: top
-    implicitHeight: 56
-    height: 56
-    color: "#08080C"
+    implicitHeight: 64
+    height: 64
+    color: "#0B0B10"
 
-    readonly property color accent: "#8B5CF6"
     readonly property int current: ViewManager.currentStepIndex
     readonly property var stages: [qsTr("Region"), qsTr("Network"), qsTr("Disk"), qsTr("Account"),
                                    qsTr("Privacy"), qsTr("Desktop"), qsTr("Install")]
 
-    // The stage (0..6) of a Calamares step, from its name (the names of the modules and of the
-    // notesqml pages: Network, Privacy, Desktop).
     function stageOf(name) {
         var n = String(name).toLowerCase().replace(/&/g, "");
         if (n.indexOf("network") >= 0 || n.indexOf("internet") >= 0) return 1;
@@ -31,12 +26,10 @@ Rectangle {
         if (n.indexOf("user") >= 0 || n.indexOf("account") >= 0) return 3;
         if (n.indexOf("privacy") >= 0) return 4;
         if (n.indexOf("desktop") >= 0) return 5;
-        if (n.indexOf("summary") >= 0 || n.indexOf("install") >= 0 || n.indexOf("finish") >= 0
-                || n.indexOf("ready") >= 0) return 6;
-        return 0;      // Welcome (language), Location, Keyboard
+        if (n.indexOf("summary") >= 0 || n.indexOf("install") >= 0 || n.indexOf("finish") >= 0 || n.indexOf("ready") >= 0) return 6;
+        return 0;
     }
-    readonly property int stage: current >= 0 && current < names.count && names.itemAt(current)
-                                 ? stageOf(names.itemAt(current).name) : 0
+    readonly property int stage: current >= 0 && current < names.count && names.itemAt(current) ? stageOf(names.itemAt(current).name) : 0
 
     Repeater {
         id: names
@@ -49,63 +42,87 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: "#17171F"
+        color: "#1A1A24"
     }
 
     Row {
         anchors.left: parent.left
-        anchors.leftMargin: 48
+        anchors.leftMargin: 40
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        spacing: 12
         Image {
             anchors.verticalCenter: parent.verticalCenter
-            width: 20
-            height: 20
-            source: "file:///usr/share/icons/hicolor/scalable/apps/choutesos.svg"
-            sourceSize.width: 40
-            sourceSize.height: 40
+            width: 28
+            height: 28
+            source: Qt.resolvedUrl("logo.svg")
+            sourceSize.width: 56
+            sourceSize.height: 56
             fillMode: Image.PreserveAspectFit
             smooth: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("ChoutesOS Setup")
-            color: "#FFFFFF"
-            font.family: "Inter"
-            font.pixelSize: 14
+            color: "#F3F3F7"
+            font.family: "Poppins"
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
     }
 
     Row {
+        id: steps
         anchors.right: parent.right
-        anchors.rightMargin: 48
+        anchors.rightMargin: 40
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
-        visible: top.width > 760
+        spacing: 6
+        readonly property bool compact: top.width < 1240
+        visible: top.width > 820
 
         Repeater {
             model: top.stages
             Row {
-                spacing: 8
+                spacing: 6
                 readonly property bool isCurrent: index === top.stage
                 readonly property bool isDone: index < top.stage
-                Rectangle {           // line before the stage
+                Rectangle {
                     visible: index > 0
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 1
-                    color: parent.isDone || parent.isCurrent ? "#6D4BC2" : "#33333F"
+                    width: steps.compact ? 12 : 22
+                    height: 2
+                    radius: 1
+                    color: parent.isDone || parent.isCurrent ? "#7C3AED" : "#2A2A36"
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 6
-                    height: 6
-                    radius: 3
-                    color: parent.isDone || parent.isCurrent ? top.accent : "#4A4758"
+                    width: 24
+                    height: 24
+                    radius: 12
+                    color: parent.isDone ? "#7C3AED" : (parent.isCurrent ? "#241A40" : "transparent")
+                    border.width: parent.isDone ? 0 : 2
+                    border.color: parent.isCurrent ? "#8B5CF6" : "#34343F"
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !parent.parent.isDone
+                        text: index + 1
+                        color: parent.parent.isCurrent ? "#FFFFFF" : "#8A8AA0"
+                        font.family: "Inter"
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        visible: parent.parent.isDone
+                        width: 14
+                        height: 14
+                        kind: "check"
+                        stroke: 2.6
+                        tint: "#FFFFFF"
+                    }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: !steps.compact || parent.isCurrent
                     text: modelData
                     color: parent.isCurrent ? "#FFFFFF" : (parent.isDone ? "#C9C9D6" : "#8A8AA0")
                     font.family: "Inter"

@@ -1,5 +1,5 @@
 /*
-    ChoutesOS Setup, Ready to install (module summaryq; pack 321, in the ChoutesOS 27 design).
+    ChoutesOS Setup, Ready to install (module summaryq; the page of pack 321, redesigned in pack 327).
     A red line about what happens to the disk, then one group for every stage: what was chosen (from
     the Calamares summary of each step) and, read-only, what the computer decided itself (§42: the kernel
     from the processor, Helium as the browser, the NVIDIA driver). "Show disk details" opens the full
@@ -41,21 +41,23 @@ SetupPage {
         property string heading
         default property alias rows: rowsColumn.data
         width: parent ? parent.width : 0
-        implicitHeight: inner.implicitHeight + 24
+        implicitHeight: inner.implicitHeight + 40
         height: implicitHeight
-        radius: 6
-        color: "#17171F"
+        radius: 16
+        color: "#121219"
+        border.width: 1
+        border.color: "#1F1F2A"
         Column {
             id: inner
-            x: 14
-            y: 12
-            width: parent.width - 28
-            spacing: 6
+            x: 22
+            y: 20
+            width: parent.width - 44
+            spacing: 8
             Text {
                 text: group.heading
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 13
+                color: "#F3F3F7"
+                font.family: "Poppins"
+                font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
             Column {
@@ -71,18 +73,18 @@ SetupPage {
         width: parent ? parent.width : 0
         spacing: 12
         Text {
-            width: 150
+            width: 160
             text: parent.label
             color: "#8A8AA0"
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: 13
         }
         Text {
-            width: parent.width - 162
+            width: parent.width - 172
             text: parent.value
             color: "#F3F3F7"
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: 13
             wrapMode: Text.WordWrap
         }
     }
@@ -96,25 +98,26 @@ SetupPage {
 
         Column {
             id: column
-            width: parent.width - 12
-            spacing: 10
+            width: parent.width - 14
+            spacing: 14
 
             Rectangle {
                 width: parent.width
-                height: warn.implicitHeight + 18
-                radius: 4
-                color: "#4A1A22"
+                height: warn.implicitHeight + 32
+                radius: 14
+                color: "#2A1218"
                 border.width: 1
-                border.color: "#8E2E3C"
+                border.color: "#6A2632"
+                Glyph { x: 18; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; kind: "warning"; tint: "#F87171" }
                 Text {
                     id: warn
-                    x: 12
-                    y: 9
-                    width: parent.width - 24
+                    x: 52
+                    y: 16
+                    width: parent.width - 70
                     text: qsTr("The disk is changed as shown under Disk. What is erased there cannot be brought back: make sure your files are backed up.")
                     color: "#FFD9DE"
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
                     wrapMode: Text.WordWrap
                 }
@@ -132,10 +135,10 @@ SetupPage {
                     Text {
                         width: parent.width
                         text: page.plain(stepGroup.message)
-                        color: "#F3F3F7"
+                        color: "#D6D6E0"
                         font.family: "Inter"
-                        font.pixelSize: 12
-                        lineHeight: 1.25
+                        font.pixelSize: 13
+                        lineHeight: 1.3
                         wrapMode: Text.WordWrap
                     }
                 }
@@ -183,8 +186,8 @@ SetupPage {
                 Line {
                     label: qsTr("Kernel")
                     value: page.level === "v3"
-                           ? qsTr("ChoutesOS Modern, selected automatically: this processor meets every Modern requirement (x86-64-v3)")
-                           : qsTr("ChoutesOS LTS, selected automatically: this processor does not meet every Modern requirement (x86-64-v3)")
+                           ? qsTr("ChoutesOS Modern, chosen for this processor (x86-64-v3); installed from this medium")
+                           : qsTr("ChoutesOS LTS, chosen for this processor; installed from this medium")
                 }
                 Line { label: qsTr("Browser"); value: qsTr("Helium, the default browser, preinstalled") }
                 Line {

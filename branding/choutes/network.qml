@@ -1,13 +1,13 @@
 /*
-    ChoutesOS Setup, network page (pack 321, in the ChoutesOS 27 design): the card of ChoutesOS Setup
-    with the page itself (network-body.qml) on the right.
+    ChoutesOS Setup, Network: the frame of the page with the page itself (network-body.qml) under the title.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
 
 SetupPage {
     picture: "wifi"
-    leftShare: 0.30
+    title: qsTr("Connect to the internet")
+    subtitle: qsTr("Online, ChoutesOS is installed with the newest updates. Offline works too.")
     Loader {
         anchors.fill: parent
         source: "network-body.qml"

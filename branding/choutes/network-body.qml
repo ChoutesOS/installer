@@ -1,18 +1,9 @@
 /*
-    Pack 321: shown inside the ChoutesOS Setup card (network.qml, SetupPage.qml); the look in the ChoutesOS 27 design.
-    ChoutesOS installer page: install offline, or connect to the internet first. On the
-    left the state of the connection (a pulsing emblem: purple while not connected, green when
-    online, amber offline) and the way to install; on the right the Wi-Fi networks.
-
-    Connecting to the internet is strongly recommended: the newest fixes are installed with the
-    system. Installing offline stays possible after a warning (offline, the versions of the
-    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; networks are
-    joined by choutes-wifi-join (root, nmcli), which stores the password for the whole system.
-
-    Wi-Fi: the networks around the computer with their signal and security; a password field
-    with Show and Hide; a clear message when the password is wrong (the wrong password is not
-    kept, so the next try asks for it again); Forget for saved networks; Disconnect for the
-    connected one.
+    ChoutesOS Setup, Network (notesqml@network). At the top the state of the connection and the choice
+    Online / Offline; under it the Wi-Fi networks (Plasma network management QML module; networks are joined by
+    choutes-wifi-join, a root service of the installation medium). Online installs the newest updates with
+    ChoutesOS; offline installs the versions of the installation medium (the ChoutesOS kernels are on the
+    medium too), after a warning.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -68,7 +59,7 @@ Rectangle {
         id: cpuInfo
         location: "file:///run/choutes-cpu.conf"
     }
-    readonly property bool modernCpu: String(cpuInfo.value("level", "v1")) === "v3"
+    readonly property bool modernCpu: false     // the kernels of ChoutesOS are on the medium: offline works for every processor
 
     // Wi-Fi networks are joined by choutes-wifi-join (a root service of the installation medium,
     // with nmcli): the page writes a request, the service answers in result.conf. Texts are sent
@@ -284,294 +275,164 @@ Rectangle {
         }
     }
 
-    // One of the two ways to install: a row with an icon, a title, one line, and a round mark.
-    component ModeRow: Rectangle {
-        id: row
-        property string key
-        property string current
-        property string title
-        property string text
-        property string icon
-        signal picked(string key)
-        readonly property bool chosen: current === key
-
-        height: 70
-        radius: 6
-        color: chosen ? Qt.rgba(1, 1, 1, 0.10) : (rowArea.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+    // (pack 327: the hero card with the two ways to install is replaced by the status card at the top)
+    // The state of the connection, and Online or Offline.
+    Rectangle {
+        id: statusCard
+        x: 0
+        y: 0
+        width: page.width
+        height: 96
+        radius: 16
+        color: "#121219"
         border.width: 1
-        border.color: chosen ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.10)
-        Behavior on color { ColorAnimation { duration: 120 } }
-
+        border.color: page.online && page.mode === "online" ? "#1F5A3F" : "#1F1F2A"
+        readonly property color tone: page.mode === "offline" ? "#FBBF24" : (page.online ? "#34D399" : "#A78BFA")
         Rectangle {
-            id: rowIcon
-            x: 14
+            id: statusIcon
+            x: 22
             anchors.verticalCenter: parent.verticalCenter
-            width: 40
-            height: 40
-            radius: 6
-            color: row.chosen ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
-            LineIcon {
+            width: 52
+            height: 52
+            radius: 26
+            color: page.mode === "offline" ? "#2A2110" : (page.online ? "#0E2A20" : "#241A40")
+            Glyph {
                 anchors.centerIn: parent
-                kind: row.icon
-                tint: "#FFFFFF"
+                width: 26
+                height: 26
+                kind: page.mode === "offline" ? "medium" : (page.online ? "check" : "wifi")
+                tint: statusCard.tone
             }
         }
         Column {
-            anchors.left: rowIcon.right
-            anchors.leftMargin: 12
-            anchors.right: rowMark.left
-            anchors.rightMargin: 10
+            anchors.left: statusIcon.right
+            anchors.leftMargin: 18
+            anchors.right: modeSwitch.left
+            anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
+            spacing: 4
             Text {
                 width: parent.width
-                text: row.title
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 14
+                text: page.mode === "offline" ? qsTr("Installing offline")
+                    : page.online ? qsTr("You're online")
+                    : (networkStatus.activeConnections !== "" && networkStatus.activeConnections.indexOf(":") > 0
+                       ? qsTr("Connected, but no internet") : qsTr("Let's get you online"))
+                color: "#F3F3F7"
+                font.family: "Poppins"
+                font.pixelSize: 19
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Text {
                 width: parent.width
-                text: row.text
-                color: Qt.rgba(1, 1, 1, 0.66)
+                text: page.mode === "offline"
+                      ? qsTr("Only the versions on this installation medium are installed. Updates come later.")
+                      : page.online ? qsTr("The newest fixes and improvements are installed together with ChoutesOS.")
+                      : qsTr("Choose a Wi-Fi network below, or plug in a network cable.")
+                color: "#A2A2B3"
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: 13
                 elide: Text.ElideRight
             }
         }
         Rectangle {
-            id: rowMark
+            id: modeSwitch
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 22
             anchors.verticalCenter: parent.verticalCenter
-            width: 22
-            height: 22
-            radius: 6
-            color: row.chosen ? "#FFFFFF" : "transparent"
-            border.width: row.chosen ? 0 : 2
-            border.color: Qt.rgba(1, 1, 1, 0.35)
-            LineIcon {
-                anchors.centerIn: parent
-                width: 16
-                height: 16
-                visible: row.chosen
-                kind: "check"
-                tint: "#7C3AED"
-            }
-        }
-        MouseArea {
-            id: rowArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: row.picked(row.key)
-        }
-    }
-
-    // The frame of the page: the connection on the left, the networks on the right.
-    readonly property real frameWidth: Math.min(width - 64, 1100)
-    readonly property real frameX: (width - frameWidth) / 2
-    readonly property color heroTone: page.online ? "#1F8A55" : (page.mode === "offline" ? "#8A5A1F" : "#7C3AED")
-
-    // Left: the state of the connection, big and clear, and the way to install.
-    Rectangle {
-        id: hero
-        x: page.frameX
-        y: 28
-        width: Math.max(320, page.frameWidth * 0.40)
-        height: page.height - 52
-        radius: 6
-        clip: true
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.darker(page.heroTone, 1.35) }
-            GradientStop { position: 0.55; color: Qt.darker(page.heroTone, 2.6) }
-            GradientStop { position: 1.0; color: "#16131F" }
-        }
-
-        // Soft circles behind the emblem.
-        Rectangle {
-            x: hero.width - 180
-            y: -120
-            width: 320
-            height: 320
-            radius: 160
-            color: Qt.rgba(1, 1, 1, 0.05)
-        }
-
-        // The emblem: rings that pulse out from the icon.
-        Item {
-            id: emblem
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 36
-            width: 168
-            height: 168
-            Repeater {
-                model: 3
-                Rectangle {
-                    id: ring
-                    required property int index
-                    anchors.centerIn: parent
-                    width: 168
-                    height: 168
-                    radius: 84
-                    color: "transparent"
-                    border.width: 2
-                    border.color: "#FFFFFF"
-                    opacity: 0
-                    scale: 0.45
-                    SequentialAnimation {
-                        running: hero.visible
-                        loops: Animation.Infinite
-                        PauseAnimation { duration: ring.index * 900 }
-                        ParallelAnimation {
-                            NumberAnimation { target: ring; property: "scale"; from: 0.45; to: 1.0; duration: 2700; easing.type: Easing.OutCubic }
-                            NumberAnimation { target: ring; property: "opacity"; from: 0.45; to: 0; duration: 2700; easing.type: Easing.OutCubic }
+            width: 228
+            height: 42
+            radius: 12
+            color: "#17171F"
+            border.width: 1
+            border.color: "#24242F"
+            Row {
+                anchors.fill: parent
+                anchors.margins: 4
+                spacing: 4
+                Repeater {
+                    model: [{ "key": "online", "label": qsTr("Online") }, { "key": "offline", "label": qsTr("Offline") }]
+                    Rectangle {
+                        width: (modeSwitch.width - 12) / 2
+                        height: 34
+                        radius: 9
+                        readonly property bool chosen: page.mode === modelData.key
+                        color: chosen ? "#8B5CF6" : (optArea.containsMouse ? "#20202B" : "transparent")
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: parent.chosen ? "#FFFFFF" : "#A2A2B3"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
                         }
-                        PauseAnimation { duration: (2 - ring.index) * 900 }
+                        MouseArea {
+                            id: optArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (modelData.key === "offline" && page.mode !== "offline")
+                                    page.askOffline = true;
+                                else
+                                    page.mode = modelData.key;
+                            }
+                        }
                     }
                 }
             }
-            Rectangle {
-                anchors.centerIn: parent
-                width: 84
-                height: 84
-                radius: 42
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.lighter(page.heroTone, 1.25) }
-                    GradientStop { position: 1.0; color: page.heroTone }
-                }
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.35)
-                LineIcon {
-                    anchors.centerIn: parent
-                    width: 40
-                    height: 40
-                    kind: page.mode === "offline" ? "medium" : (page.online ? "check" : "wifi")
-                    tint: "#FFFFFF"
-                }
-            }
-        }
-
-        Column {
-            id: heroText
-            anchors.top: emblem.bottom
-            anchors.topMargin: 14
-            x: 28
-            width: hero.width - 56
-            spacing: 8
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: page.mode === "offline" ? qsTr("Installing offline")
-                    : page.online ? qsTr("You're online")
-                    : (networkStatus.activeConnections !== "" && networkStatus.activeConnections.indexOf(":") > 0
-                       ? qsTr("Connected, but no internet") : qsTr("Let's get you online"))
-                color: "#FFFFFF"
-                font.family: "Poppins"
-                font.pixelSize: 24
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap
-            }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: page.mode === "offline"
-                      ? qsTr("Only the versions on this installation medium are installed. Updates come later, from Software.")
-                      : page.online ? qsTr("The newest fixes and improvements are installed together with ChoutesOS.")
-                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable.")
-                color: Qt.rgba(1, 1, 1, 0.74)
-                font.family: "Inter"
-                font.pixelSize: 13
-                lineHeight: 1.25
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        Column {
-            anchors.left: parent.left
-            anchors.leftMargin: 20
-            anchors.right: parent.right
-            anchors.rightMargin: 20
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 20
-            spacing: 10
-            Text {
-                text: qsTr("ChoutesOS is installed from the internet")
-                color: Qt.rgba(1, 1, 1, 0.6)
-                font.family: "Inter"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                font.letterSpacing: 1.2
-                font.capitalization: Font.AllUppercase
-            }
-            ModeRow {
-                width: parent.width
-                key: "online"
-                current: page.mode
-                onPicked: (key) => page.mode = key
-                icon: "wifi"
-                title: qsTr("Online")
-                text: page.online ? qsTr("Connected and ready") : qsTr("Connect with Wi-Fi or a network cable to continue")
-            }
         }
     }
 
-    // Right, when installing offline: what that means.
+    // Offline: what that means.
     Rectangle {
-        x: hero.x + hero.width + 20
-        y: hero.y
-        width: page.frameX + page.frameWidth - x
-        height: hero.height
-        radius: 6
-        color: "#17171F"
+        x: 0
+        y: statusCard.height + 16
+        width: page.width
+        height: page.height - y
+        radius: 16
+        color: "#121219"
         border.width: 1
-        border.color: "#2A2A35"
+        border.color: "#1F1F2A"
         visible: page.mode === "offline"
         Column {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 420)
+            width: Math.min(parent.width - 80, 460)
             spacing: 12
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 56
-                height: 56
-                radius: 6
-                color: "#2A2236"
-                LineIcon {
-                    anchors.centerIn: parent
-                    width: 28
-                    height: 28
-                    kind: "medium"
-                    tint: "#FFC46B"
-                }
+                width: 64
+                height: 64
+                radius: 32
+                color: "#2A2110"
+                Glyph { anchors.centerIn: parent; width: 30; height: 30; kind: "medium"; tint: "#FBBF24" }
             }
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Everything comes from this installation medium")
                 color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 17
+                font.family: "Poppins"
+                font.pixelSize: 18
                 font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
             }
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Problems that are already fixed online may show up until the first update. Connect any time later and Software brings ChoutesOS up to date.")
+                text: qsTr("The ChoutesOS kernel for this processor is installed from the medium too. Connect any time later and Settings > ChoutesOS Update brings everything up to date.")
                 color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
-                lineHeight: 1.25
+                lineHeight: 1.3
                 wrapMode: Text.WordWrap
             }
             Item { width: 1; height: 4 }
             PageButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 primary: true
-                label: qsTr("Go Online Instead")
+                label: qsTr("Go online instead")
                 onActivated: page.mode = "online"
             }
         }
@@ -580,14 +441,14 @@ Rectangle {
     // Wi-Fi networks, shown when "Connect to the internet" is chosen.
     Rectangle {
         id: wifiPanel
-        x: hero.x + hero.width + 20
-        y: hero.y
-        width: page.frameX + page.frameWidth - x
-        height: hero.height
-        radius: 6
-        color: "#17171F"
+        x: 0
+        y: statusCard.height + 16
+        width: page.width
+        height: page.height - y
+        radius: 16
+        color: "#121219"
         border.width: 1
-        border.color: "#2A2A35"
+        border.color: "#1F1F2A"
         visible: page.mode === "online"
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -602,7 +463,7 @@ Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: 52
+            height: 56
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: 18
@@ -610,7 +471,7 @@ Rectangle {
                 text: qsTr("Wi-Fi")
                 color: "#FFFFFF"
                 font.family: "Inter"
-                font.pixelSize: 15
+                font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
             Text {
@@ -694,7 +555,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
-                      : qsTr("Plug in a network cable to go online. ChoutesOS is installed from the internet.")
+                      : qsTr("Plug in a network cable to go online, or choose Offline above.")
                 color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -979,8 +840,8 @@ Rectangle {
             anchors.centerIn: parent
             width: Math.min(parent.width - 64, 500)
             height: warnColumn.implicitHeight + 48
-            radius: 6
-            color: "#17122A"
+            radius: 18
+            color: "#17171F"
             border.width: 1
             border.color: "#33333F"
 
@@ -993,8 +854,8 @@ Rectangle {
                 Rectangle {
                     width: 44
                     height: 44
-                    radius: 6
-                    color: "#3A2A1A"
+                    radius: 12
+                    color: "#2A2110"
                     LineIcon {
                         anchors.centerIn: parent
                         kind: "warning"
@@ -1012,9 +873,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: page.modernCpu
-                          ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
-                          : qsTr("Offline, ChoutesOS is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                    text: qsTr("Offline, ChoutesOS is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.")
                     color: "#A2A2B3"
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -1026,7 +885,7 @@ Rectangle {
                     anchors.right: parent.right
                     spacing: 10
                     PageButton {
-                        label: qsTr("Stay Offline Anyway")
+                        label: qsTr("Install offline")
                         danger: true
                         visible: !page.modernCpu
                         onActivated: {

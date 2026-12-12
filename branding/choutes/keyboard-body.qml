@@ -150,22 +150,23 @@ Rectangle {
     Flickable {
         id: flick
         anchors.fill: parent
-        contentHeight: content.height + 64
+        contentHeight: content.height + 8
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: Controls.ScrollBar { }
 
         Column {
             id: content
-            y: 32
-            x: (flick.width - width) / 2
-            width: Math.min(flick.width - 64, 720)
+            y: 0
+            x: 0
+            width: flick.width - 14
             spacing: 16
 
             Column {
                 width: parent.width
                 spacing: 6
                 Text {
+                        visible: false     // the title is in the frame of the page (pack 327)
                     width: parent.width
                     text: qsTr("Keyboard")
                     color: "#FFFFFF"
@@ -174,6 +175,7 @@ Rectangle {
                     font.weight: Font.DemiBold
                 }
                 Text {
+                        visible: false     // the title is in the frame of the page (pack 327)
                     width: parent.width
                     text: qsTr("Choose how your keyboard types. Try it in the field below before you go on.")
                     color: "#A2A2B3"
@@ -187,10 +189,10 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: 340
-                radius: 6
-                color: "#17171F"
+                radius: 12
+                color: "#121219"
                 border.width: 1
-                border.color: "#2A2A35"
+                border.color: "#1F1F2A"
 
                 Item {
                     id: layoutColumn
@@ -211,7 +213,7 @@ Rectangle {
                         anchors.topMargin: 6
                         width: parent.width - 8
                         height: 38
-                        radius: 6
+                        radius: 12
                         color: "#17171F"
                         border.width: 1
                         border.color: layoutInput.activeFocus ? "#8B5CF6" : "#2A2A35"
@@ -316,7 +318,7 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: 64
-                radius: 6
+                radius: 12
                 color: "#17171F"
                 border.width: tryInput.activeFocus ? 2 : 1
                 border.color: tryInput.activeFocus ? "#8B5CF6" : "#2A2A35"
@@ -352,7 +354,7 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: modelHeader.height + (page.modelsOpen ? modelList.height + 1 : 0)
-                radius: 6
+                radius: 12
                 color: "#17171F"
                 border.width: page.modelsOpen ? 2 : 1
                 border.color: page.modelsOpen ? "#8B5CF6" : "#2A2A35"
@@ -368,7 +370,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 40
                         height: 40
-                        radius: 6
+                        radius: 12
                         color: "#22222C"
                         LineIcon {
                             anchors.centerIn: parent

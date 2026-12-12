@@ -138,7 +138,7 @@ Rectangle {
         property alias text: input.text
         property string placeholder
         height: 38
-        radius: 6
+        radius: 12
         color: "#17171F"
         border.width: 1
         border.color: input.activeFocus ? "#8B5CF6" : "#2A2A35"
@@ -220,7 +220,7 @@ Rectangle {
         property string status
         signal clicked()
         height: 72
-        radius: 6
+        radius: 12
         color: choiceArea.containsMouse ? "#17122A" : "#17171F"
         border.width: 1
         border.color: choiceArea.containsMouse ? "#3A2D63" : "#2A2A35"
@@ -231,7 +231,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 40
             height: 40
-            radius: 6
+            radius: 12
             color: "#22222C"
             LineIcon {
                 anchors.centerIn: parent
@@ -269,7 +269,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: changeText.implicitWidth + 28
             height: 32
-            radius: 6
+            radius: 12
             color: "transparent"
             border.width: 1
             border.color: "#33333F"
@@ -294,16 +294,16 @@ Rectangle {
     Flickable {
         id: flick
         anchors.fill: parent
-        contentHeight: content.height + 64
+        contentHeight: content.height + 8
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: Controls.ScrollBar { }
 
         Column {
             id: content
-            y: 32
-            x: (flick.width - width) / 2
-            width: Math.min(flick.width - 64, 720)
+            y: 0
+            x: 0
+            width: flick.width - 14
             spacing: 16
 
             // Title and the chosen time zone.
@@ -317,6 +317,7 @@ Rectangle {
                     anchors.rightMargin: 16
                     spacing: 6
                     Text {
+                        visible: false     // the title is in the frame of the page (pack 327)
                         width: parent.width
                         text: qsTr("Location")
                         color: "#FFFFFF"
@@ -325,6 +326,7 @@ Rectangle {
                         font.weight: Font.DemiBold
                     }
                     Text {
+                        visible: false     // the title is in the frame of the page (pack 327)
                         width: parent.width
                         text: qsTr("Where are you? This sets the clock, the language of the system, and how dates and numbers are written.")
                         color: "#A2A2B3"
@@ -340,7 +342,7 @@ Rectangle {
                     anchors.topMargin: 2
                     width: zoneRow.implicitWidth + 28
                     height: 32
-                    radius: 6
+                    radius: 12
                     color: "#221839"
                     border.width: 1
                     border.color: "#3A2D63"
@@ -370,10 +372,10 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: 360
-                radius: 6
-                color: "#17171F"
+                radius: 12
+                color: "#121219"
                 border.width: 1
-                border.color: "#2A2A35"
+                border.color: "#1F1F2A"
 
                 Item {
                     id: regionsColumn
@@ -512,7 +514,7 @@ Rectangle {
             anchors.centerIn: parent
             width: Math.min(parent.width - 80, 560)
             height: Math.min(parent.height - 80, 560)
-            radius: 6
+            radius: 12
             color: "#17171F"
             border.width: 1
             border.color: "#3A2D63"
@@ -539,7 +541,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: doneText.implicitWidth + 28
                         height: 30
-                        radius: 6
+                        radius: 12
                         color: doneArea.containsMouse ? "#1C1C26" : "transparent"
                         border.width: 1
                         border.color: "#33333F"

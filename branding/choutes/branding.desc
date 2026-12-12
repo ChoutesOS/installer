@@ -22,7 +22,7 @@ strings:
     shortVersion:        "${VERSION_ID}"
     versionedName:       "ChoutesOS ${VERSION_ID}"
     shortVersionedName:  "ChoutesOS"
-    bootloaderEntryName: Choutes
+    bootloaderEntryName: ChoutesOS
     productUrl:          https://choutes.com
     supportUrl:          https://help.choutes.com
     knownIssuesUrl:      https://choutes.com

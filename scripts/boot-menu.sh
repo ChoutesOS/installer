@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # Runs inside the new system after /etc/default/grub is written.
-# The GRUB menu stays hidden on computers with only Choutes Project. When os-prober finds
+# The GRUB menu stays hidden on computers with only ChoutesOS. When os-prober finds
 # another operating system, for example Windows, the menu is shown so it can be chosen.
-# The modern Choutes Project kernel (x86-64-v3 processors, installed online) becomes the default
-# entry when it is installed; otherwise the Choutes Project LTS kernel stays the default.
+# The modern ChoutesOS kernel (x86-64-v3 processors, installed online) becomes the default
+# entry when it is installed; otherwise the ChoutesOS LTS kernel stays the default.
 set -u
 
 grub=/etc/default/grub
@@ -17,7 +17,7 @@ for k in choutesos-modern choutesos-lts linux-lts; do
   fi
 done
 
-# The name in the boot menu, the Choutes Project theme, and the memory test (pack 227).
+# The name in the boot menu, the ChoutesOS theme, and the memory test (pack 227).
 [ -x /usr/lib/choutes/grub-quiet ] && /usr/lib/choutes/grub-quiet || true
 
 command -v os-prober >/dev/null 2>&1 || exit 0

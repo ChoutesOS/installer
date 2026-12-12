@@ -1,31 +1,30 @@
 /*
-    ChoutesOS Setup: the bottom bar (pack 321, in the ChoutesOS 27 design). Left: a round button
-    with the tools of the installation medium (web browser while online, GParted before the installation,
-    terminal; they are opened by the live session, choutes-installer-session). Right: Cancel, Back and the
-    purple Next / Install button. The last page has its own Restart now button, so the bar is empty there.
+    ChoutesOS Setup: the bar at the bottom. Left: "Tools" (web browser while online, GParted before the
+    installation, terminal; opened by the live session through /run/choutes-installer.conf). Right: Cancel,
+    Back and the purple Next / Install button. While ChoutesOS installs and on the last page the bar is empty
+    (the last page has its own Restart now button).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
 
 import QtQuick 2.15
 import QtCore
-import org.kde.kirigami as Kirigami
 import org.kde.plasma.networkmanagement as PlasmaNM
 
 Rectangle {
     id: bar
-    implicitHeight: 72
-    height: 72
-    color: "#08080C"
+    implicitHeight: 76
+    height: 76
+    color: "#0B0B10"
 
     readonly property int current: ViewManager.currentStepIndex
     readonly property bool atEnd: stepCounter.count > 0 && current === stepCounter.count - 1
     readonly property string currentName: current >= 0 && current < stepCounter.count && stepCounter.itemAt(current)
                                           ? stepCounter.itemAt(current).name : ""
+    readonly property bool installing: !ViewManager.backAndNextVisible && !atEnd
 
-    // The Network page asks for a connection when "Connect to the internet" is chosen; until there is
-    // one, Next stays disabled there. The page runs in another QML engine: the state is shared through a
-    // settings file.
+    // The Network page keeps Next disabled while "Online" is chosen and there is no connection yet. The page
+    // runs in another QML engine: the state is shared through a settings file.
     property bool networkPending: false
     Settings {
         id: shared
@@ -35,7 +34,7 @@ Rectangle {
         interval: 300
         repeat: true
         running: bar.currentName === "Network"
-        onTriggered: bar.networkPending = String(shared.value("networkPending", false)) === "true"
+        onTriggered: { shared.sync(); bar.networkPending = String(shared.value("networkPending", false)) === "true"; }
     }
 
     PlasmaNM.NetworkStatus { id: networkStatus }
@@ -58,28 +57,41 @@ Rectangle {
         delegate: Item { property string name: display }
     }
 
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 1
+        color: "#1A1A24"
+        visible: !bar.installing && !bar.atEnd
+    }
+
     component SetupButton: Rectangle {
         id: button
         property string label
         property bool primary: false
+        property bool ghost: false
         signal activated()
-        implicitWidth: Math.max(88, text.implicitWidth + 36)
-        implicitHeight: 34
+        implicitWidth: Math.max(100, text.implicitWidth + 40)
+        implicitHeight: 40
         width: implicitWidth
         height: implicitHeight
-        radius: 4
-        opacity: enabled ? 1.0 : 0.45
-        color: primary ? (area.pressed ? "#6D28D9" : (area.containsMouse ? "#8B5CF6" : "#7C3AED"))
-                       : (area.pressed ? "#33333F" : (area.containsMouse ? "#2A2A35" : "#1C1C26"))
-        Behavior on color { ColorAnimation { duration: 90 } }
+        radius: 10
+        opacity: enabled ? 1.0 : 0.4
+        color: primary ? (area.pressed ? "#6D28D9" : (area.containsMouse ? "#9D74F8" : "#8B5CF6"))
+                       : ghost ? (area.containsMouse ? "#17171F" : "transparent")
+                       : (area.pressed ? "#2A2A35" : (area.containsMouse ? "#20202B" : "#17171F"))
+        border.width: primary || ghost ? 0 : 1
+        border.color: "#2A2A36"
+        Behavior on color { ColorAnimation { duration: 100 } }
         Text {
             id: text
             anchors.centerIn: parent
             text: bar.plain(button.label)
-            color: "#FFFFFF"
+            color: button.ghost ? "#A2A2B3" : "#FFFFFF"
             font.family: "Inter"
-            font.pixelSize: 13
-            font.weight: button.primary ? Font.DemiBold : Font.Normal
+            font.pixelSize: 14
+            font.weight: button.primary ? Font.DemiBold : Font.Medium
         }
         MouseArea {
             id: area
@@ -91,26 +103,25 @@ Rectangle {
         }
     }
 
-    // Tools of the installation medium: a round button and a small menu above it.
+    // Tools of the installation medium: a labelled button and a small menu above it.
     Rectangle {
         id: toolsButton
         anchors.left: parent.left
-        anchors.leftMargin: 48
+        anchors.leftMargin: 40
         anchors.verticalCenter: parent.verticalCenter
-        width: 30
-        height: 30
-        radius: 15
-        visible: !bar.atEnd
-        color: toolsArea.containsMouse || tools.open ? "#1C1C26" : "transparent"
-        border.width: 1.5
-        border.color: "#8A8AA0"
-        Kirigami.Icon {
+        visible: !bar.installing && !bar.atEnd
+        width: toolsRow.implicitWidth + 28
+        height: 40
+        radius: 10
+        color: toolsArea.containsMouse || tools.open ? "#17171F" : "transparent"
+        border.width: 1
+        border.color: tools.open ? "#8B5CF6" : "#22222D"
+        Row {
+            id: toolsRow
             anchors.centerIn: parent
-            width: 16
-            height: 16
-            source: "applications-utilities"
-            color: "#D8D5E2"
-            isMask: true
+            spacing: 8
+            Glyph { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; kind: "tools"; tint: "#A2A2B3" }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Tools"); color: "#C9C9D6"; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Medium }
         }
         MouseArea {
             id: toolsArea
@@ -120,21 +131,19 @@ Rectangle {
             onClicked: tools.open = !tools.open
         }
     }
-
     Rectangle {
         id: tools
         property bool open: false
-        visible: open && !bar.atEnd
+        visible: open && toolsButton.visible
         anchors.left: toolsButton.left
         anchors.bottom: toolsButton.top
-        anchors.bottomMargin: 10
-        width: 220
+        anchors.bottomMargin: 8
+        width: 250
         height: toolList.implicitHeight + 12
-        radius: 8
-        color: "#1E1C26"
+        radius: 12
+        color: "#1C1C26"
         border.width: 1
-        border.color: "#2A2A35"
-        z: 10
+        border.color: "#2A2A36"
         Column {
             id: toolList
             anchors.left: parent.left
@@ -143,22 +152,22 @@ Rectangle {
             anchors.margins: 6
             Repeater {
                 model: [
-                    { "tool": "browser", "label": qsTr("Web browser"), "icon": "internet-web-browser", "ok": bar.online },
-                    { "tool": "gparted", "label": qsTr("GParted"), "icon": "gparted", "ok": bar.beforeInstall },
-                    { "tool": "terminal", "label": qsTr("Terminal"), "icon": "utilities-terminal", "ok": true }
+                    { "tool": "browser", "label": qsTr("Web browser"), "glyph": "globe", "ok": bar.online },
+                    { "tool": "gparted", "label": qsTr("Partition editor (GParted)"), "glyph": "disk", "ok": bar.beforeInstall },
+                    { "tool": "terminal", "label": qsTr("Terminal"), "glyph": "checklist", "ok": true }
                 ]
                 Rectangle {
                     width: toolList.width
-                    height: 34
-                    radius: 4
+                    height: 38
+                    radius: 8
                     opacity: modelData.ok ? 1 : 0.4
-                    color: rowArea.containsMouse && modelData.ok ? "#2D2B38" : "transparent"
+                    color: rowArea.containsMouse && modelData.ok ? "#2A2A36" : "transparent"
                     Row {
                         anchors.left: parent.left
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
-                        Kirigami.Icon { width: 16; height: 16; source: modelData.icon; anchors.verticalCenter: parent.verticalCenter }
+                        Glyph { width: 16; height: 16; kind: modelData.glyph; tint: "#B79CFF"; anchors.verticalCenter: parent.verticalCenter }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label + (modelData.tool === "browser" && !bar.online ? qsTr(" (needs the internet)") : "")
@@ -172,6 +181,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         enabled: modelData.ok
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: bar.launch(modelData.tool)
                     }
                 }
@@ -181,14 +191,15 @@ Rectangle {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 48
+        anchors.rightMargin: 40
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
         SetupButton {
             label: ViewManager.quitLabel
+            ghost: true
             enabled: ViewManager.quitEnabled
-            visible: ViewManager.quitVisible && !bar.atEnd
+            visible: ViewManager.quitVisible && !bar.atEnd && !bar.installing
             onActivated: ViewManager.quit()
         }
         SetupButton {

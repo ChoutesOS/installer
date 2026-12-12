@@ -1,13 +1,13 @@
 #!/usr/bin/bash
-# Online installation: the new system gets the newest Choutes Project updates (Choutes Project and
-# Arch together, the same system update as Software), the Choutes Project kernel that suits the
-# processor, and the other Flatpak applications of Choutes Project from Flathub, before its boot
+# Online installation: the new system gets the newest ChoutesOS updates (ChoutesOS and
+# Arch together, the same system update as Software), the ChoutesOS kernel that suits the
+# processor, and the other Flatpak applications of ChoutesOS from Flathub, before its boot
 # files are made. The main applications (ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, and
 # more, pack 230) are on the installation medium and come with the system; the others are installed
 # now or after the installation, as chosen on the System page (apps=now|later).
-# The kernel is the Choutes Project kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
+# The kernel is the ChoutesOS kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
 # LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
-# Without the internet, Choutes Project is installed as it is on the medium (with the kernel of the
+# Without the internet, ChoutesOS is installed as it is on the medium (with the kernel of the
 # medium); the other Flatpak applications are then installed by choutes-flatpak-apps.service at the
 # first start with the internet, and Software offers the updates. Never fails the installation.
 set -u
@@ -40,7 +40,7 @@ later() {
   : > "${root}/var/lib/choutes/flatpak-pending"
   cat > "${root}/usr/lib/choutes/flatpak-apps" <<'APPS'
 #!/usr/bin/bash
-# Choutes Project: installs the Flatpak applications of Choutes Project from Flathub when the
+# ChoutesOS: installs the Flatpak applications of ChoutesOS from Flathub when the
 # installation was made without the internet, or when they were chosen for after the installation.
 # Run by choutes-flatpak-apps.service until it is done; applications already there are left alone.
 set -u
@@ -62,12 +62,12 @@ for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freed
   flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
 done
 rm -f /var/lib/choutes/flatpak-pending
-echo "The Flatpak applications of Choutes Project are installed."
+echo "The Flatpak applications of ChoutesOS are installed."
 APPS
   chmod 755 "${root}/usr/lib/choutes/flatpak-apps"
   cat > "${root}/etc/systemd/system/choutes-flatpak-apps.service" <<'UNIT'
 [Unit]
-Description=Choutes Project: install the other Flatpak applications (after the installation)
+Description=ChoutesOS: install the other Flatpak applications (after the installation)
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/var/lib/choutes/flatpak-pending
@@ -91,6 +91,7 @@ UNIT
 if (( online == 0 )); then
   later
   echo "online-update: the updates come later in Software"
+  status "Finishing the installation"
   exit 0
 fi
 
@@ -120,7 +121,7 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
 fi
 
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
-  status "Getting the newest updates of Choutes Project"
+  status "Getting the newest updates"
   if chroot "${root}" /usr/lib/choutes/system-update all; then
     echo "online-update: the new system is up to date"
   else
@@ -128,139 +129,8 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   fi
 fi
 
-# The kernel chosen on the Kernel page (kernel=modern|lts; Modern only on x86-64-v3 processors, the
-# recommended one when nothing was chosen). Modern also gets the Choutes Project LTS kernel as the
-# fallback in the boot menu. The Arch Linux LTS kernel of the medium is removed when the Choutes
-# Project kernel is installed; it stays when the download failed, so the system always starts.
-kernel="$(sed -n 's/^kernel=//p' /run/choutes-installer.conf 2>/dev/null | tail -n 1)"
-v3=0; grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null && v3=1
-if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
-  kernel=lts; (( v3 )) && kernel=modern
-fi
-[[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
-# Pack 320 (directive §42.2.3): exactly one kernel track is installed, the one chosen from the processor.
-if [[ "${kernel}" == "modern" ]]; then
-  kmain=(choutesos-modern)
-  status "Installing ChoutesOS Modern"
-else
-  kmain=(choutesos-lts)
-  status "Installing ChoutesOS LTS"
-fi
-first="${kmain[0]}"
-# The decision and its evidence (§42.2.1 point 6, §43.6 point 8), kept on the new system.
-{ cat /run/choutes-cpu.log 2>/dev/null; echo "installed kernel track: ${first}"; } \
-  > "${root}/var/log/choutes-kernel-choice.log" 2>/dev/null || true
-# The private ChoutesOS build (pack 310): the kernels come with the installation medium
-# (/opt/choutes-private/kernels, copied into the new system with everything else), never from the
-# public repository; installed from there, then the folder is removed from the new system.
-medium="${root}/opt/choutes-private/kernels"
-from_medium() {
-  local k files=()
-  for k in "$@"; do
-    files+=("$(ls "${medium}/${k}"-[0-9]*.pkg.tar.zst 2>/dev/null | head -n 1)")
-  done
-  [[ -n "${files[*]// /}" ]] || return 1
-  chroot "${root}" pacman -U --needed --noconfirm "${files[@]#${root}}"
-}
-# Pack 235: the kernel on its own first, its headers in their own step (a header package that could
-# not be downloaded kept the kernel away); a kernel package without its startup files is installed
-# again; linux-lts of the medium goes only when the new kernel is complete.
-kok=0
-for attempt in 1 2 3; do
-  if [[ -d "${medium}" ]]; then
-    from_medium "${kmain[@]}" && { kok=1; break; }
-  elif chroot "${root}" pacman -S --needed --noconfirm "${kmain[@]}"; then kok=1; break; fi
-  echo "online-update: try ${attempt}: the kernel could not be installed"
-  sleep 10
-done
-if (( kok )); then
-  for k in "${kmain[@]}"; do
-    if [[ ! -s "${root}/boot/vmlinuz-${k}" ]]; then
-      echo "online-update: ${k} has no startup files; installing it again"
-      chroot "${root}" pacman -S --noconfirm "${k}" || kok=0
-    fi
-  done
-fi
-complete=0
-if (( kok )) && [[ -s "${root}/boot/vmlinuz-${first}" ]] && grep -qsx "${first}" "${root}"/usr/lib/modules/*/pkgbase; then
-  complete=1
-fi
-if (( complete )); then
-  echo "online-update: kernel ${kernel} installed (${kmain[*]})"
-  for attempt in 1 2 3; do
-    if { [[ -d "${medium}" ]] && from_medium "${first}-headers"; } || chroot "${root}" pacman -S --needed --noconfirm "${first}-headers"; then
-      echo "online-update: ${first}-headers installed"; break
-    fi
-    (( attempt == 3 )) && echo "online-update: ${first}-headers could not be installed now; it comes with an update"
-    sleep 10
-  done
-  old=()
-  for p in linux-lts linux-lts-headers; do
-    chroot "${root}" pacman -Q "${p}" >/dev/null 2>&1 && old+=("${p}")
-  done
-  if (( ${#old[@]} > 0 )); then
-    if chroot "${root}" pacman -Rdd --noconfirm "${old[@]}"; then
-      echo "online-update: ${old[*]} of the medium removed"
-    else
-      echo "online-update: ${old[*]} could not be removed; it stays after the Choutes Project kernel"
-    fi
-  fi
-  if ! chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
-    rm -f "${root}/boot/vmlinuz-linux-lts" "${root}/boot/initramfs-linux-lts.img" "${root}/boot/initramfs-linux-lts-fallback.img"
-  fi
-  install -d -m 755 "${root}/var/lib/choutes"
-  if [[ "${kernel}" == "modern" ]]; then echo choutes; else echo lts; fi > "${root}/var/lib/choutes/kernel"
-else
-  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
-fi
-
-# NVIDIA graphics (pack 311, directive v12 §43.14): the NVIDIA driver of ChoutesOS for the kernels just
-# installed, chosen by the card: 620 (open kernel modules) for Turing and newer, 580 for Maxwell, Pascal
-# and Volta; older cards keep Nouveau. From the medium when it has the packages, otherwise online.
-if (( complete )); then
-  series=""
-  while read -r id; do
-    [[ "${id}" =~ ^[0-9a-f]{4}$ ]] || continue
-    n=$((16#${id}))
-    if (( n >= 0x1E00 )); then series=620; break; elif (( n >= 0x1340 )); then series=580; fi
-  done < <(lspci -n 2>/dev/null | awk '$2 ~ /^03(00|02|80):$/ && $3 ~ /^10de:/ {split($3, a, ":"); print a[2]}')
-  if [[ -n "${series}" ]]; then
-    status "Installing the NVIDIA driver ${series}"
-    mods=()
-    for k in "${kmain[@]}"; do
-      if [[ "${series}" == 620 ]]; then mods+=("${k}-nvidia-620xx-open-tkg"); else mods+=("${k}-nvidia-580xx-tkg"); fi
-    done
-    nvok=0
-    if [[ -d "${medium}" ]]; then
-      files=()
-      for f in "${medium}"/*nvidia-"${series}"xx*.pkg.tar.zst; do
-        [[ -f "${f}" ]] || continue
-        b="$(basename "${f}")"
-        case "${b}" in
-          choutesos-*) for k in "${kmain[@]}"; do [[ "${b}" == "${k}-nvidia-"* ]] && files+=("${f#"${root}"}"); done ;;
-          *) files+=("${f#"${root}"}") ;;
-        esac
-      done
-      if (( ${#files[@]} )); then
-        chroot "${root}" pacman -U --needed --noconfirm "${files[@]}" && nvok=1
-        if (( ! nvok )); then   # without the 32-bit parts, when multilib is off
-          mapfile -t files64 < <(printf '%s\n' "${files[@]}" | grep -v '/lib32-')
-          chroot "${root}" pacman -U --needed --noconfirm "${files64[@]}" && nvok=1
-        fi
-      fi
-    else
-      chroot "${root}" pacman -S --needed --noconfirm "${mods[@]}" "nvidia-${series}xx-utils-tkg" "lib32-nvidia-${series}xx-utils-tkg" \
-        "nvidia-${series}xx-settings-tkg" && nvok=1
-    fi
-    if (( nvok )); then
-      chroot "${root}" mkinitcpio -P >/dev/null 2>&1 || true
-      echo "online-update: NVIDIA driver ${series} installed"
-    else
-      echo "online-update: the NVIDIA driver could not be installed now; Settings > Drivers offers it"
-    fi
-  fi
-fi
-rm -rf "${root}/opt/choutes-private"
+# Pack 327: the ChoutesOS kernel for the processor and the NVIDIA driver are installed before this script, from
+# the installation medium (install-kernel.sh, shellprocess@kernelinstall), online or offline.
 
 # Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.
 laptop=0
@@ -325,4 +195,5 @@ elif [[ -f "${list}" ]]; then
   fi
   unset FLATPAK_SYSTEM_DIR
 fi
+status "Finishing the installation"
 exit 0

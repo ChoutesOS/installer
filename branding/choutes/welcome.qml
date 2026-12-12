@@ -1,7 +1,6 @@
 /*
-    ChoutesOS Setup, Region (module welcomeq; pack 321, in the ChoutesOS 27 design): the language
-    of ChoutesOS, as a searchable list, and what this computer still needs when something is missing.
-    Time zone and keyboard follow on the next pages of the Region stage.
+    ChoutesOS Setup, Language (module welcomeq). The language of ChoutesOS as a searchable list (the name of
+    each language in itself and in English), and what this computer still needs when something is missing.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.core 1.0
@@ -14,7 +13,7 @@ SetupPage {
     id: page
     picture: "globe"
     title: qsTr("Welcome to ChoutesOS")
-    subtitle: qsTr("Choose your language. ChoutesOS and this setup use it from now on; the time zone and the keyboard come next.")
+    subtitle: qsTr("Choose your language. Setup and ChoutesOS use it from now on.")
 
     property string filter: ""
     readonly property var languageList: {
@@ -29,7 +28,6 @@ SetupPage {
         }
         return out;
     }
-
     Item {
         visible: false
         Repeater {
@@ -46,29 +44,32 @@ SetupPage {
         anchors.fill: parent
         spacing: 14
 
-        // What the computer still needs (only when something is missing).
         Rectangle {
             width: parent.width
             visible: !config.requirementsModel.satisfiedRequirements
-            height: visible ? needs.implicitHeight + 24 : 0
-            radius: 6
-            color: config.requirementsModel.satisfiedMandatory ? "#3A2E12" : "#3B1720"
+            height: visible ? needs.implicitHeight + 28 : 0
+            radius: 12
+            color: config.requirementsModel.satisfiedMandatory ? "#241C0C" : "#2A1218"
             border.width: 1
-            border.color: config.requirementsModel.satisfiedMandatory ? "#7A5F22" : "#7D2E3C"
+            border.color: config.requirementsModel.satisfiedMandatory ? "#5C4718" : "#6A2632"
             Column {
                 id: needs
-                x: 14
-                y: 12
-                width: parent.width - 28
+                x: 18
+                y: 14
+                width: parent.width - 36
                 spacing: 6
-                Text {
-                    text: config.requirementsModel.satisfiedMandatory
-                          ? qsTr("ChoutesOS can be installed, but some things are not ideal")
-                          : qsTr("This computer cannot run ChoutesOS yet")
-                    color: "#FFFFFF"
-                    font.family: "Inter"
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
+                Row {
+                    spacing: 10
+                    Glyph { width: 18; height: 18; kind: "warning"; tint: config.requirementsModel.satisfiedMandatory ? "#FBBF24" : "#F87171" }
+                    Text {
+                        text: config.requirementsModel.satisfiedMandatory
+                              ? qsTr("ChoutesOS can be installed, but some things are not ideal")
+                              : qsTr("This computer cannot run ChoutesOS yet")
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                    }
                 }
                 Repeater {
                     model: config.unsatisfiedRequirements
@@ -77,73 +78,85 @@ SetupPage {
                         required property string details
                         required property bool mandatory
                         width: needs.width
-                        text: "•  " + negatedText + (details !== "" ? "  " + details : "")
+                        leftPadding: 28
+                        text: "• " + negatedText + (details !== "" ? "  " + details : "")
                         color: mandatory ? "#FFC2CB" : "#F2DFB5"
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         wrapMode: Text.WordWrap
                     }
                 }
             }
         }
 
-        Text {
-            text: qsTr("Language")
-            color: "#FFFFFF"
-            font.family: "Inter"
-            font.pixelSize: 14
-            font.weight: Font.DemiBold
-        }
-
         Rectangle {
-            width: parent.width
-            height: 36
-            radius: 4
-            color: "#1C1C26"
-            border.width: 1
-            border.color: search.activeFocus ? "#8B5CF6" : "#2A2A35"
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                visible: search.text === ""
-                text: qsTr("Search for a language")
-                color: "#7F7B8E"
-                font.family: "Inter"
-                font.pixelSize: 13
-            }
-            TextInput {
-                id: search
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                verticalAlignment: TextInput.AlignVCenter
-                color: "#FFFFFF"
-                font.family: "Inter"
-                font.pixelSize: 13
-                selectByMouse: true
-                onTextChanged: page.filter = text.trim().toLowerCase()
-            }
-        }
-
-        Rectangle {
+            id: box
             width: parent.width
             height: parent.height - y
-            radius: 6
-            color: "#17171F"
+            radius: 16
+            color: "#121219"
             border.width: 1
-            border.color: "#22222C"
+            border.color: "#1F1F2A"
             clip: true
+
+            Rectangle {
+                id: searchBox
+                x: 16
+                y: 16
+                width: parent.width - 32
+                height: 44
+                radius: 12
+                color: "#17171F"
+                border.width: 1
+                border.color: search.activeFocus ? "#8B5CF6" : "#2A2A36"
+                Glyph {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    kind: "globe"
+                    tint: "#8A8AA0"
+                }
+                Text {
+                    x: 44
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: search.text === ""
+                    text: qsTr("Search for a language")
+                    color: "#7D7D92"
+                    font.family: "Inter"
+                    font.pixelSize: 14
+                }
+                TextInput {
+                    id: search
+                    anchors.fill: parent
+                    anchors.leftMargin: 44
+                    anchors.rightMargin: 14
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: "#FFFFFF"
+                    font.family: "Inter"
+                    font.pixelSize: 14
+                    selectByMouse: true
+                    clip: true
+                    onTextChanged: page.filter = text.trim().toLowerCase()
+                }
+            }
+
             ListView {
                 id: languages
-                anchors.fill: parent
-                anchors.margins: 4
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: searchBox.bottom
+                anchors.bottom: parent.bottom
+                anchors.margins: 10
+                anchors.topMargin: 10
+                clip: true
+                spacing: 2
                 model: page.languageList
                 boundsBehavior: Flickable.StopAtBounds
-                Controls.ScrollBar.vertical: Controls.ScrollBar { }
-                // Show the chosen language: its place in this (sorted, filtered) list, not its number in Calamares.
+                Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
+
                 function showChosen() {
-                    var list = page.languageList || [];
+                    var list = page.languageList;
                     for (var i = 0; i < list.length; i++) {
                         if (list[i].index === config.localeIndex) {
                             languages.positionViewAtIndex(i, ListView.Center);
@@ -152,34 +165,43 @@ SetupPage {
                     }
                 }
                 Component.onCompleted: Qt.callLater(showChosen)
-                onCountChanged: if (page.filter === "") Qt.callLater(showChosen)
+
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool chosen: modelData.index === config.localeIndex
-                    width: languages.width
-                    height: 38
-                    radius: 4
-                    color: chosen ? "#2B2150" : (rowArea.containsMouse ? "#1C1C26" : "transparent")
+                    width: languages.width - 18
+                    height: 44
+                    radius: 10
+                    color: chosen ? "#241A40" : (area.containsMouse ? "#1A1A24" : "transparent")
+                    border.width: chosen ? 1 : 0
+                    border.color: "#5B3DF5"
                     Rectangle {
-                        visible: parent.chosen
-                        anchors.left: parent.left
+                        id: mark
+                        x: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 3
-                        height: 16
-                        radius: 2
-                        color: "#A78BFA"
+                        width: 20
+                        height: 20
+                        radius: 10
+                        color: parent.chosen ? "#8B5CF6" : "transparent"
+                        border.width: parent.chosen ? 0 : 2
+                        border.color: "#3A3A48"
+                        Glyph { anchors.centerIn: parent; width: 12; height: 12; visible: parent.parent.chosen; kind: "check"; stroke: 3; tint: "#FFFFFF" }
                     }
                     Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 16
+                        anchors.left: mark.right
+                        anchors.leftMargin: 14
+                        anchors.right: english.left
+                        anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: parent.modelData.label
-                        color: "#FFFFFF"
+                        color: "#F3F3F7"
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: 14
                         font.weight: parent.chosen ? Font.DemiBold : Font.Normal
+                        elide: Text.ElideRight
                     }
                     Text {
+                        id: english
                         anchors.right: parent.right
                         anchors.rightMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
@@ -187,10 +209,10 @@ SetupPage {
                         text: parent.modelData.englishLabel
                         color: "#8A8AA0"
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                     }
                     MouseArea {
-                        id: rowArea
+                        id: area
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor

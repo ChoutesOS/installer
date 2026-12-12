@@ -1,14 +1,14 @@
 /*
-    ChoutesOS Setup style (pack 321, in the ChoutesOS 27 design). The top bar and the bottom bar are
-    calamares-sidebar.qml and calamares-navigation.qml; most pages are QML (SetupPage.qml). The rules below
-    give the widget pages (Disk, Account, and the installation itself) the same ChoutesOS 27 look: charcoal
-    surfaces, square-ish corners (4-6 px), white text and purple buttons, selection and progress.
+    ChoutesOS Setup style (the design of choutes.com). The top bar and the bottom bar are calamares-sidebar.qml
+    and calamares-navigation.qml; most pages are QML (SetupPage.qml). The rules below give the widget pages
+    (Disk, and the installation itself) the same look: charcoal surfaces, round corners (10-12 px), white
+    text and violet buttons, selection and progress.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /* The window and the widget pages. */
 QWidget {
-    background-color: #08080C;
+    background-color: #0B0B10;
     color: #F3F3F7;
     font-family: "Inter";
     font-size: 13px;
@@ -23,25 +23,25 @@ QLabel {
 }
 
 #exec-progress {
-    min-height: 10px;
-    max-height: 10px;
-    margin: 0 48px 0 48px;
+    min-height: 8px;
+    max-height: 8px;
+    margin: 0 0 0 40px;
     border: 0;
-    border-radius: 5px;
-    background-color: #1C1C26;
-    color: #FFFFFF;
-    font-size: 11px;
+    border-radius: 4px;
+    background-color: #1A1A24;
+    color: transparent;
+    font-size: 1px;
     font-weight: 600;
     text-align: center;
 }
 
 #exec-progress::chunk {
-    border-radius: 5px;
+    border-radius: 4px;
     background-color: #8B5CF6;
 }
 
 #exec-message {
-    padding: 4px 48px 14px 48px;
+    padding: 6px 40px 18px 40px;
     color: #A2A2B3;
 }
 
@@ -56,7 +56,7 @@ QLabel {
     min-height: 32px;
     min-width: 96px;
     padding: 0 18px;
-    border-radius: 4px;
+    border-radius: 10px;
     border: 1px solid #2A2A35;
     background-color: #17171F;
     color: #F3F3F7;
@@ -88,10 +88,10 @@ QLabel {
 
 /* Pages made of widgets (Partitions): the look of the QML pages. */
 QComboBox {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0 12px;
     border: 1px solid #2A2A35;
-    border-radius: 4px;
+    border-radius: 10px;
     background-color: #17171F;
     color: #F3F3F7;
 }
@@ -116,10 +116,10 @@ QComboBox QAbstractItemView {
 }
 
 QPushButton {
-    min-height: 32px;
-    padding: 0 16px;
+    min-height: 40px;
+    padding: 0 18px;
     border: 1px solid #33333F;
-    border-radius: 4px;
+    border-radius: 10px;
     background-color: transparent;
     color: #F3F3F7;
 }
@@ -145,10 +145,10 @@ QCheckBox {
 
 QLineEdit,
 QSpinBox {
-    min-height: 32px;
-    padding: 0 10px;
+    min-height: 40px;
+    padding: 0 12px;
     border: 1px solid #2A2A35;
-    border-radius: 4px;
+    border-radius: 10px;
     background-color: #1C1C26;
     color: #F3F3F7;
     selection-background-color: #7C3AED;
@@ -163,7 +163,7 @@ QTreeView,
 QListView,
 QTableView {
     border: 1px solid #2A2A35;
-    border-radius: 6px;
+    border-radius: 12px;
     background-color: #17171F;
     alternate-background-color: #17171F;
     color: #F3F3F7;
@@ -189,7 +189,7 @@ QScrollBar:vertical {
 
 QScrollBar::handle:vertical {
     min-height: 32px;
-    border-radius: 4px;
+    border-radius: 10px;
     background-color: #33333F;
 }
 
@@ -207,7 +207,7 @@ QScrollBar::sub-page:vertical {
 
 QGroupBox {
     border: 1px solid #22222C;
-    border-radius: 6px;
+    border-radius: 12px;
     margin-top: 18px;
     padding: 10px;
     background-color: #121219;
@@ -218,4 +218,49 @@ QGroupBox::title {
     left: 10px;
     color: #FFFFFF;
     font-weight: 600;
+}
+
+/* Installation page: the one log button of Calamares, at the end of the progress bar, and the log itself. */
+#slideshow QToolBar {
+    border: 0;
+    margin: 0 32px 0 12px;
+    spacing: 0;
+    background: transparent;
+}
+
+#slideshow QToolButton {
+    min-width: 40px;
+    min-height: 40px;
+    border: 1px solid #2A2A36;
+    border-radius: 10px;
+    background-color: #17171F;
+    qproperty-icon: url(/usr/share/calamares/branding/choutes/log.svg);
+    qproperty-iconSize: 20px;
+    qproperty-toolTip: "Show or hide the installation log";
+}
+
+#slideshow QToolButton:hover {
+    border-color: #8B5CF6;
+    background-color: #20202B;
+}
+
+#slideshow QPlainTextEdit,
+#slideshow QTextEdit,
+#slideshow QListView {
+    margin: 24px 40px 8px 40px;
+    padding: 12px;
+    border: 1px solid #1F1F2A;
+    border-radius: 14px;
+    background-color: #121219;
+    color: #C9C9D6;
+    font-family: "monospace";
+    font-size: 12px;
+}
+
+QToolTip {
+    border: 1px solid #2A2A36;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background-color: #1C1C26;
+    color: #F3F3F7;
 }
