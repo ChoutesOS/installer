@@ -157,10 +157,11 @@ Rectangle {
                     Text {
                         width: parent.width
                         text: "• " + (machineText.level === "v3"
-                                      ? qsTr("Kernel: ChoutesOS Modern (this processor supports x86-64-v3), with ChoutesOS LTS as the fallback")
-                                      : qsTr("Kernel: ChoutesOS LTS (works on every 64-bit processor)"))
-                              + "\n• " + qsTr("Btrfs file system with restore points; GRUB boot menu")
-                              + "\n• " + qsTr("Helium browser and the everyday applications")
+                                      ? qsTr("Kernel, selected automatically: ChoutesOS Modern, because this processor meets every Modern requirement (x86-64-v3)")
+                                      : qsTr("Kernel, selected automatically: ChoutesOS LTS, because this processor does not meet every Modern requirement (x86-64-v3)"))
+                              + "\n• " + qsTr("File system: Btrfs, with restore points. Boot loader: GRUB")
+                              + "\n• " + qsTr("Browser: Helium, the default browser, preinstalled")
+                              + "\n• " + qsTr("Everyday apps: Files, Software, Settings, Terminal, Text Editor, Calculator, Photos, Media Player, Music, Task Manager")
                               + (machineText.nvidia === "620" ? "\n• " + qsTr("NVIDIA driver 620 (open kernel modules) for the NVIDIA graphics card")
                                  : machineText.nvidia === "580" ? "\n• " + qsTr("NVIDIA driver 580 for the NVIDIA graphics card")
                                  : machineText.nvidia === "old" ? "\n• " + qsTr("Open-source driver (Nouveau) for the older NVIDIA graphics card") : "")

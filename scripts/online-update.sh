@@ -138,14 +138,18 @@ if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
   kernel=lts; (( v3 )) && kernel=modern
 fi
 [[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
+# Pack 320 (directive §42.2.3): exactly one kernel track is installed, the one chosen from the processor.
 if [[ "${kernel}" == "modern" ]]; then
-  kmain=(choutesos-modern choutesos-lts)
+  kmain=(choutesos-modern)
   status "Installing ChoutesOS Modern"
 else
   kmain=(choutesos-lts)
   status "Installing ChoutesOS LTS"
 fi
 first="${kmain[0]}"
+# The decision and its evidence (§42.2.1 point 6, §43.6 point 8), kept on the new system.
+{ cat /run/choutes-cpu.log 2>/dev/null; echo "installed kernel track: ${first}"; } \
+  > "${root}/var/log/choutes-kernel-choice.log" 2>/dev/null || true
 # The private ChoutesOS build (pack 310): the kernels come with the installation medium
 # (/opt/choutes-private/kernels, copied into the new system with everything else), never from the
 # public repository; installed from there, then the folder is removed from the new system.
