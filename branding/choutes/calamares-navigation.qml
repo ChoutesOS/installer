@@ -16,7 +16,7 @@ Rectangle {
     id: bar
     implicitHeight: 72
     height: 72
-    color: "#0F0E14"
+    color: "#08080C"
 
     readonly property int current: ViewManager.currentStepIndex
     readonly property bool atEnd: stepCounter.count > 0 && current === stepCounter.count - 1
@@ -70,7 +70,7 @@ Rectangle {
         radius: 4
         opacity: enabled ? 1.0 : 0.45
         color: primary ? (area.pressed ? "#6D28D9" : (area.containsMouse ? "#8B5CF6" : "#7C3AED"))
-                       : (area.pressed ? "#3A3846" : (area.containsMouse ? "#34323F" : "#2A2833"))
+                       : (area.pressed ? "#33333F" : (area.containsMouse ? "#2A2A35" : "#1C1C26"))
         Behavior on color { ColorAnimation { duration: 90 } }
         Text {
             id: text
@@ -101,9 +101,9 @@ Rectangle {
         height: 30
         radius: 15
         visible: !bar.atEnd
-        color: toolsArea.containsMouse || tools.open ? "#2A2833" : "transparent"
+        color: toolsArea.containsMouse || tools.open ? "#1C1C26" : "transparent"
         border.width: 1.5
-        border.color: "#9A96A8"
+        border.color: "#8A8AA0"
         Kirigami.Icon {
             anchors.centerIn: parent
             width: 16
@@ -133,7 +133,7 @@ Rectangle {
         radius: 8
         color: "#1E1C26"
         border.width: 1
-        border.color: "#34323F"
+        border.color: "#2A2A35"
         z: 10
         Column {
             id: toolList
@@ -162,7 +162,7 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label + (modelData.tool === "browser" && !bar.online ? qsTr(" (needs the internet)") : "")
-                            color: "#ECEAF3"
+                            color: "#F3F3F7"
                             font.family: "Inter"
                             font.pixelSize: 13
                         }

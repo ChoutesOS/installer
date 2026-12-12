@@ -63,7 +63,7 @@ Rectangle {
     component LineIcon: Canvas {
         id: icon
         property string kind
-        property color tint: "#C4B5FD"
+        property color tint: "#B79CFF"
         width: 24
         height: 24
         onKindChanged: requestPaint()
@@ -107,13 +107,13 @@ Rectangle {
         signal picked()
         height: 38
         radius: 9
-        color: chosen ? "#2A1F4A" : (rowArea.containsMouse ? "#1E1A2C" : "transparent")
+        color: chosen ? "#1B1530" : (rowArea.containsMouse ? "#17122A" : "transparent")
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 48
             text: row.caption
-            color: row.chosen ? "#FFFFFF" : "#DCD8EA"
+            color: row.chosen ? "#FFFFFF" : "#DCDCE6"
             font.family: "Inter"
             font.pixelSize: 13
             font.weight: row.chosen ? Font.DemiBold : Font.Normal
@@ -139,7 +139,7 @@ Rectangle {
     }
 
     component ColumnTitle: Text {
-        color: "#9A96A8"
+        color: "#8A8AA0"
         font.family: "Inter"
         font.pixelSize: 12
         font.weight: Font.DemiBold
@@ -169,14 +169,14 @@ Rectangle {
                     width: parent.width
                     text: qsTr("Keyboard")
                     color: "#FFFFFF"
-                    font.family: "Inter"
+                    font.family: "Poppins"
                     font.pixelSize: 24
                     font.weight: Font.DemiBold
                 }
                 Text {
                     width: parent.width
                     text: qsTr("Choose how your keyboard types. Try it in the field below before you go on.")
-                    color: "#B6B2C4"
+                    color: "#A2A2B3"
                     font.family: "Inter"
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
@@ -188,9 +188,9 @@ Rectangle {
                 width: parent.width
                 height: 340
                 radius: 6
-                color: "#24222D"
+                color: "#17171F"
                 border.width: 1
-                border.color: "#34323F"
+                border.color: "#2A2A35"
 
                 Item {
                     id: layoutColumn
@@ -212,9 +212,9 @@ Rectangle {
                         width: parent.width - 8
                         height: 38
                         radius: 6
-                        color: "#1F1D27"
+                        color: "#17171F"
                         border.width: 1
-                        border.color: layoutInput.activeFocus ? "#8B5CF6" : "#34323F"
+                        border.color: layoutInput.activeFocus ? "#8B5CF6" : "#2A2A35"
                         LineIcon {
                             id: layoutSearchIcon
                             x: 10
@@ -222,7 +222,7 @@ Rectangle {
                             width: 18
                             height: 18
                             kind: "search"
-                            tint: "#9A96A8"
+                            tint: "#8A8AA0"
                         }
                         TextInput {
                             id: layoutInput
@@ -241,7 +241,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: layoutInput.text === ""
                                 text: qsTr("Search for a layout")
-                                color: "#6E6A80"
+                                color: "#6A6A7C"
                                 font: layoutInput.font
                             }
                         }
@@ -275,7 +275,7 @@ Rectangle {
                     y: 12
                     width: 1
                     height: parent.height - 24
-                    color: "#34323F"
+                    color: "#2A2A35"
                 }
                 Item {
                     x: layoutColumn.x + layoutColumn.width + 18
@@ -317,9 +317,9 @@ Rectangle {
                 width: parent.width
                 height: 64
                 radius: 6
-                color: "#24222D"
+                color: "#17171F"
                 border.width: tryInput.activeFocus ? 2 : 1
-                border.color: tryInput.activeFocus ? "#8B5CF6" : "#34323F"
+                border.color: tryInput.activeFocus ? "#8B5CF6" : "#2A2A35"
                 LineIcon {
                     id: tryIcon
                     x: 20
@@ -342,7 +342,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: tryInput.text === ""
                         text: qsTr("Type here to try your keyboard")
-                        color: "#6E6A80"
+                        color: "#6A6A7C"
                         font: tryInput.font
                     }
                 }
@@ -353,9 +353,9 @@ Rectangle {
                 width: parent.width
                 height: modelHeader.height + (page.modelsOpen ? modelList.height + 1 : 0)
                 radius: 6
-                color: "#24222D"
+                color: "#17171F"
                 border.width: page.modelsOpen ? 2 : 1
-                border.color: page.modelsOpen ? "#8B5CF6" : "#34323F"
+                border.color: page.modelsOpen ? "#8B5CF6" : "#2A2A35"
                 clip: true
                 Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 Item {
@@ -369,7 +369,7 @@ Rectangle {
                         width: 40
                         height: 40
                         radius: 6
-                        color: "#2C2A36"
+                        color: "#22222C"
                         LineIcon {
                             anchors.centerIn: parent
                             kind: "keyboard"
@@ -392,7 +392,7 @@ Rectangle {
                         Text {
                             width: parent.width
                             text: page.currentModel
-                            color: "#B6B2C4"
+                            color: "#A2A2B3"
                             font.family: "Inter"
                             font.pixelSize: 12
                             elide: Text.ElideRight
@@ -404,7 +404,7 @@ Rectangle {
                         anchors.rightMargin: 20
                         anchors.verticalCenter: parent.verticalCenter
                         kind: "chevron"
-                        tint: "#B6B2C4"
+                        tint: "#A2A2B3"
                         rotation: page.modelsOpen ? 180 : 0
                         Behavior on rotation { NumberAnimation { duration: 180 } }
                     }
@@ -422,7 +422,7 @@ Rectangle {
                     id: modelList
                     anchors.top: modelHeader.bottom
                     width: parent.width
-                    Rectangle { width: parent.width; height: 1; color: "#34323F" }
+                    Rectangle { width: parent.width; height: 1; color: "#2A2A35" }
                     Item { width: 1; height: 8 }
                     ListView {
                         id: modelView
@@ -455,7 +455,7 @@ Rectangle {
                 width: parent.width
                 visible: text !== ""
                 text: config.prettyStatus
-                color: "#9A96A8"
+                color: "#8A8AA0"
                 font.family: "Inter"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap

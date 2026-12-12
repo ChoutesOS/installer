@@ -70,7 +70,7 @@ Presentation {
 
         Rectangle {
             anchors.fill: parent
-            color: "#16141C"
+            color: "#08080C"
         }
 
         // Left: the picture, its sentence and the dots.
@@ -131,7 +131,7 @@ Presentation {
                         width: index === slide.shown ? 16 : 6
                         height: 6
                         radius: 3
-                        color: index === slide.shown ? "#8B5CF6" : "#5E5A6E"
+                        color: index === slide.shown ? "#8B5CF6" : "#4A4A5A"
                         Behavior on width { NumberAnimation { duration: 200 } }
                     }
                 }
@@ -147,14 +147,14 @@ Presentation {
             Text {
                 text: qsTr("Installing ChoutesOS")
                 color: "#FFFFFF"
-                font.family: "Inter"
+                font.family: "Poppins"
                 font.pixelSize: 26
                 font.weight: Font.DemiBold
             }
             Text {
                 width: parent.width
                 text: qsTr("This takes a few minutes. You can leave your PC alone.")
-                color: "#B6B2C4"
+                color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
@@ -173,7 +173,7 @@ Presentation {
                             var c = getContext("2d");
                             c.reset();
                             c.lineWidth = 2.4;
-                            c.strokeStyle = "#3A3746";
+                            c.strokeStyle = "#33333F";
                             c.beginPath(); c.arc(11, 11, 9, 0, Math.PI * 2); c.stroke();
                             c.strokeStyle = "#8B5CF6";
                             c.lineCap = "round";
@@ -197,7 +197,7 @@ Presentation {
                     }
                     Text {
                         text: qsTr("Step %1 of %2").arg(slide.stage + 1).arg(slide.steps.length)
-                        color: "#9A96A8"
+                        color: "#8A8AA0"
                         font.family: "Inter"
                         font.pixelSize: 12
                     }
@@ -220,9 +220,9 @@ Presentation {
                 width: parent.width
                 height: Math.min(260, logText.implicitHeight + 20)
                 radius: 4
-                color: "#0E0D13"
+                color: "#08080C"
                 border.width: 1
-                border.color: "#2C2A36"
+                border.color: "#22222C"
                 clip: true
                 Text {
                     id: logText
@@ -230,7 +230,7 @@ Presentation {
                     y: 10
                     width: parent.width - 20
                     text: slide.history.length ? slide.history.join("\n") : qsTr("Copying the system to the disk...")
-                    color: "#C9C5D6"
+                    color: "#C9C9D6"
                     font.family: "monospace"
                     font.pixelSize: 11
                     wrapMode: Text.WrapAnywhere

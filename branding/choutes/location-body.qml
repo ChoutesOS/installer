@@ -90,7 +90,7 @@ Rectangle {
     component LineIcon: Canvas {
         id: icon
         property string kind
-        property color tint: "#C4B5FD"
+        property color tint: "#B79CFF"
         width: 24
         height: 24
         onKindChanged: requestPaint()
@@ -139,9 +139,9 @@ Rectangle {
         property string placeholder
         height: 38
         radius: 6
-        color: "#1F1D27"
+        color: "#17171F"
         border.width: 1
-        border.color: input.activeFocus ? "#8B5CF6" : "#34323F"
+        border.color: input.activeFocus ? "#8B5CF6" : "#2A2A35"
         LineIcon {
             id: fieldIcon
             x: 10
@@ -149,7 +149,7 @@ Rectangle {
             width: 18
             height: 18
             kind: "search"
-            tint: "#9A96A8"
+            tint: "#8A8AA0"
         }
         TextInput {
             id: input
@@ -167,7 +167,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: input.text === ""
                 text: field.placeholder
-                color: "#6E6A80"
+                color: "#6A6A7C"
                 font: input.font
             }
         }
@@ -181,13 +181,13 @@ Rectangle {
         signal picked()
         height: 38
         radius: 9
-        color: chosen ? "#2A1F4A" : (rowArea.containsMouse ? "#1E1A2C" : "transparent")
+        color: chosen ? "#1B1530" : (rowArea.containsMouse ? "#17122A" : "transparent")
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 48
             text: row.caption
-            color: row.chosen ? "#FFFFFF" : "#DCD8EA"
+            color: row.chosen ? "#FFFFFF" : "#DCDCE6"
             font.family: "Inter"
             font.pixelSize: 13
             font.weight: row.chosen ? Font.DemiBold : Font.Normal
@@ -221,9 +221,9 @@ Rectangle {
         signal clicked()
         height: 72
         radius: 6
-        color: choiceArea.containsMouse ? "#1E1A2C" : "#24222D"
+        color: choiceArea.containsMouse ? "#17122A" : "#17171F"
         border.width: 1
-        border.color: choiceArea.containsMouse ? "#4C3A86" : "#34323F"
+        border.color: choiceArea.containsMouse ? "#3A2D63" : "#2A2A35"
         Behavior on color { ColorAnimation { duration: 120 } }
         Rectangle {
             id: choiceIcon
@@ -232,7 +232,7 @@ Rectangle {
             width: 40
             height: 40
             radius: 6
-            color: "#2C2A36"
+            color: "#22222C"
             LineIcon {
                 anchors.centerIn: parent
                 kind: choice.kind
@@ -255,7 +255,7 @@ Rectangle {
             Text {
                 width: parent.width
                 text: choice.status
-                color: "#B6B2C4"
+                color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 12
                 textFormat: Text.StyledText
@@ -272,12 +272,12 @@ Rectangle {
             radius: 6
             color: "transparent"
             border.width: 1
-            border.color: "#3A3846"
+            border.color: "#33333F"
             Text {
                 id: changeText
                 anchors.centerIn: parent
                 text: qsTr("Change")
-                color: "#ECEAF3"
+                color: "#F3F3F7"
                 font.family: "Inter"
                 font.pixelSize: 13
             }
@@ -320,14 +320,14 @@ Rectangle {
                         width: parent.width
                         text: qsTr("Location")
                         color: "#FFFFFF"
-                        font.family: "Inter"
+                        font.family: "Poppins"
                         font.pixelSize: 24
                         font.weight: Font.DemiBold
                     }
                     Text {
                         width: parent.width
                         text: qsTr("Where are you? This sets the clock, the language of the system, and how dates and numbers are written.")
-                        color: "#B6B2C4"
+                        color: "#A2A2B3"
                         font.family: "Inter"
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
@@ -343,7 +343,7 @@ Rectangle {
                     radius: 6
                     color: "#221839"
                     border.width: 1
-                    border.color: "#4C3A86"
+                    border.color: "#3A2D63"
                     Row {
                         id: zoneRow
                         anchors.centerIn: parent
@@ -371,9 +371,9 @@ Rectangle {
                 width: parent.width
                 height: 360
                 radius: 6
-                color: "#24222D"
+                color: "#17171F"
                 border.width: 1
-                border.color: "#34323F"
+                border.color: "#2A2A35"
 
                 Item {
                     id: regionsColumn
@@ -395,7 +395,7 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Region")
-                            color: "#9A96A8"
+                            color: "#8A8AA0"
                             font.family: "Inter"
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -435,7 +435,7 @@ Rectangle {
                     y: 12
                     width: 1
                     height: parent.height - 24
-                    color: "#34323F"
+                    color: "#2A2A35"
                 }
                 Item {
                     x: regionsColumn.x + regionsColumn.width + 18
@@ -452,7 +452,7 @@ Rectangle {
                         anchors.centerIn: cities
                         visible: page.cityList.length === 0 && page.cityFilter !== ""
                         text: qsTr("No city found")
-                        color: "#9A96A8"
+                        color: "#8A8AA0"
                         font.family: "Inter"
                         font.pixelSize: 13
                     }
@@ -513,9 +513,9 @@ Rectangle {
             width: Math.min(parent.width - 80, 560)
             height: Math.min(parent.height - 80, 560)
             radius: 6
-            color: "#24222D"
+            color: "#17171F"
             border.width: 1
-            border.color: "#4C3A86"
+            border.color: "#3A2D63"
             MouseArea { anchors.fill: parent }
             Column {
                 id: pickerHead
@@ -540,14 +540,14 @@ Rectangle {
                         width: doneText.implicitWidth + 28
                         height: 30
                         radius: 6
-                        color: doneArea.containsMouse ? "#2A2833" : "transparent"
+                        color: doneArea.containsMouse ? "#1C1C26" : "transparent"
                         border.width: 1
-                        border.color: "#3A3846"
+                        border.color: "#33333F"
                         Text {
                             id: doneText
                             anchors.centerIn: parent
                             text: qsTr("Close")
-                            color: "#ECEAF3"
+                            color: "#F3F3F7"
                             font.family: "Inter"
                             font.pixelSize: 13
                         }
@@ -571,7 +571,7 @@ Rectangle {
                 anchors.centerIn: pickerList
                 visible: page.localeList.length === 0 && page.openList !== ""
                 text: qsTr("Nothing found")
-                color: "#9A96A8"
+                color: "#8A8AA0"
                 font.family: "Inter"
                 font.pixelSize: 13
             }

@@ -10,7 +10,7 @@ import QtQuick
 
 Rectangle {
     id: page
-    color: "#16141C"
+    color: "#08080C"
 
     property string picture: "globe"
     property string title: ""
@@ -21,20 +21,46 @@ Rectangle {
 
     readonly property color accent: "#8B5CF6"
     readonly property color textMain: "#FFFFFF"
-    readonly property color textSoft: "#B6B2C4"
-    readonly property color textDim: "#8E8A9C"
-    readonly property color surface: "#1F1D27"
-    readonly property color line: "#2C2A36"
+    readonly property color textSoft: "#A2A2B3"
+    readonly property color textDim: "#8A8AA0"
+    readonly property color surface: "#17171F"
+    readonly property color line: "#22222C"
+
+    // The light of choutes.com: violet above, blue on the right, a faint grid.
+    Canvas {
+        id: glow
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            var c = getContext("2d");
+            c.reset();
+            var g = c.createRadialGradient(width * 0.42, -height * 0.05, 0, width * 0.42, -height * 0.05, width * 0.55);
+            g.addColorStop(0, "rgba(124, 58, 237, 0.30)");
+            g.addColorStop(1, "rgba(124, 58, 237, 0)");
+            c.fillStyle = g;
+            c.fillRect(0, 0, width, height);
+            var b = c.createRadialGradient(width * 0.92, height * 0.35, 0, width * 0.92, height * 0.35, width * 0.4);
+            b.addColorStop(0, "rgba(59, 76, 230, 0.18)");
+            b.addColorStop(1, "rgba(59, 76, 230, 0)");
+            c.fillStyle = b;
+            c.fillRect(0, 0, width, height);
+            c.strokeStyle = "rgba(255, 255, 255, 0.035)";
+            c.lineWidth = 1;
+            for (var x = 0; x < width; x += 64) { c.beginPath(); c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, height); c.stroke(); }
+            for (var y = 0; y < height; y += 64) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(width, y + 0.5); c.stroke(); }
+        }
+    }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: Math.min(parent.width - 96, 1180)
-        height: Math.min(parent.height - 40, 760)
-        radius: 10
-        color: "#1C1A23"
+        width: Math.min(parent.width - 64, 1240)
+        height: Math.min(parent.height - 32, 800)
+        radius: 20
+        color: "#121219"
         border.width: 1
-        border.color: "#26242F"
+        border.color: "#22222C"
         clip: true
 
         Rectangle {
@@ -43,13 +69,13 @@ Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: Math.round(parent.width * page.leftShare)
-            radius: 10
-            color: "#18161E"
+            radius: 20
+            color: "#0D0D13"
             Rectangle {            // square right edge
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: 12
+                width: 20
                 color: parent.color
             }
             Loader {
@@ -74,8 +100,8 @@ Rectangle {
                 text: page.title
                 visible: text !== ""
                 color: page.textMain
-                font.family: "Inter"
-                font.pixelSize: 26
+                font.family: "Poppins"
+                font.pixelSize: 30
                 font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
             }
@@ -125,12 +151,12 @@ Rectangle {
                     c.lineJoin = "round";
                     var k = art.kind;
                     if (k === "check") {
-                        c.strokeStyle = "#8E8A9C"; c.lineWidth = 2;
+                        c.strokeStyle = "#8A8AA0"; c.lineWidth = 2;
                         c.beginPath(); c.arc(50, 50, 46, 0, Math.PI * 2); c.stroke();
                         c.strokeStyle = "#8B5CF6"; c.lineWidth = 4;
                         c.beginPath(); c.moveTo(32, 51); c.lineTo(45, 64); c.lineTo(70, 37); c.stroke();
                     } else if (k === "checklist") {
-                        c.strokeStyle = "#B6B2C4"; c.lineWidth = 2.2;
+                        c.strokeStyle = "#A2A2B3"; c.lineWidth = 2.2;
                         c.beginPath(); c.roundedRect(22, 12, 56, 78, 6, 6); c.stroke();
                         c.beginPath(); c.roundedRect(38, 7, 24, 9, 3, 3); c.stroke();
                         for (var i = 0; i < 4; i++) {
@@ -142,7 +168,7 @@ Rectangle {
                                 c.strokeStyle = "#FFFFFF"; c.lineWidth = 1.6;
                                 c.beginPath(); c.moveTo(31.8, y); c.lineTo(33.5, y + 1.8); c.lineTo(36.5, y - 1.8); c.stroke();
                             }
-                            c.strokeStyle = "#B6B2C4"; c.lineWidth = 2.2;
+                            c.strokeStyle = "#A2A2B3"; c.lineWidth = 2.2;
                             c.beginPath(); c.moveTo(44, y); c.lineTo(68, y); c.stroke();
                         }
                     } else if (k === "globe") {

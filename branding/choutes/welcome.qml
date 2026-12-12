@@ -99,9 +99,9 @@ SetupPage {
             width: parent.width
             height: 36
             radius: 4
-            color: "#25232E"
+            color: "#1C1C26"
             border.width: 1
-            border.color: search.activeFocus ? "#8B5CF6" : "#34323F"
+            border.color: search.activeFocus ? "#8B5CF6" : "#2A2A35"
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: 12
@@ -130,9 +130,9 @@ SetupPage {
             width: parent.width
             height: parent.height - y
             radius: 6
-            color: "#1F1D27"
+            color: "#17171F"
             border.width: 1
-            border.color: "#2C2A36"
+            border.color: "#22222C"
             clip: true
             ListView {
                 id: languages
@@ -141,14 +141,25 @@ SetupPage {
                 model: page.languageList
                 boundsBehavior: Flickable.StopAtBounds
                 Controls.ScrollBar.vertical: Controls.ScrollBar { }
-                Component.onCompleted: Qt.callLater(function() { languages.positionViewAtIndex(config.localeIndex, ListView.Center); })
+                // Show the chosen language: its place in this (sorted, filtered) list, not its number in Calamares.
+                function showChosen() {
+                    var list = page.languageList || [];
+                    for (var i = 0; i < list.length; i++) {
+                        if (list[i].index === config.localeIndex) {
+                            languages.positionViewAtIndex(i, ListView.Center);
+                            return;
+                        }
+                    }
+                }
+                Component.onCompleted: Qt.callLater(showChosen)
+                onCountChanged: if (page.filter === "") Qt.callLater(showChosen)
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool chosen: modelData.index === config.localeIndex
                     width: languages.width
                     height: 38
                     radius: 4
-                    color: chosen ? "#3B2A6B" : (rowArea.containsMouse ? "#2A2833" : "transparent")
+                    color: chosen ? "#2B2150" : (rowArea.containsMouse ? "#1C1C26" : "transparent")
                     Rectangle {
                         visible: parent.chosen
                         anchors.left: parent.left
@@ -174,7 +185,7 @@ SetupPage {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: parent.modelData.englishLabel !== parent.modelData.label
                         text: parent.modelData.englishLabel
-                        color: "#8E8A9C"
+                        color: "#8A8AA0"
                         font.family: "Inter"
                         font.pixelSize: 12
                     }

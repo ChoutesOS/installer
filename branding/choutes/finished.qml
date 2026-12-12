@@ -64,7 +64,7 @@ SetupPage {
                     var c = getContext("2d");
                     c.reset();
                     c.lineWidth = 2.6;
-                    c.strokeStyle = "#3A3746";
+                    c.strokeStyle = "#33333F";
                     c.beginPath(); c.arc(13, 13, 10.5, 0, Math.PI * 2); c.stroke();
                     c.strokeStyle = "#8B5CF6";
                     c.lineCap = "round";
@@ -103,9 +103,9 @@ SetupPage {
                 width: parent.width
                 height: Math.min(240, details.implicitHeight + 20)
                 radius: 4
-                color: "#0E0D13"
+                color: "#08080C"
                 border.width: 1
-                border.color: "#2C2A36"
+                border.color: "#22222C"
                 clip: true
                 Text {
                     id: details
@@ -113,7 +113,7 @@ SetupPage {
                     y: 10
                     width: parent.width - 20
                     text: config.failureDetails
-                    color: "#C9C5D6"
+                    color: "#C9C9D6"
                     font.family: "monospace"
                     font.pixelSize: 11
                     wrapMode: Text.WrapAnywhere
@@ -127,7 +127,7 @@ SetupPage {
             anchors.bottomMargin: 48
             width: parent.width - 160
             text: qsTr("ChoutesOS Setup uses Calamares, free software under the GNU GPL 3.0 or later. ChoutesOS is developed by Choutes Project.")
-            color: "#8E8A9C"
+            color: "#8A8AA0"
             font.family: "Inter"
             font.pixelSize: 11
             wrapMode: Text.WordWrap

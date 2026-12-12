@@ -15,7 +15,7 @@ Rectangle {
     id: top
     implicitHeight: 56
     height: 56
-    color: "#0F0E14"
+    color: "#08080C"
 
     readonly property color accent: "#8B5CF6"
     readonly property int current: ViewManager.currentStepIndex
@@ -49,7 +49,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: "#1F1D29"
+        color: "#17171F"
     }
 
     Row {
@@ -95,7 +95,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: 1
-                    color: parent.isDone || parent.isCurrent ? "#6D4BC2" : "#3A3746"
+                    color: parent.isDone || parent.isCurrent ? "#6D4BC2" : "#33333F"
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -107,7 +107,7 @@ Rectangle {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData
-                    color: parent.isCurrent ? "#FFFFFF" : (parent.isDone ? "#C9C5D6" : "#8E8A9C")
+                    color: parent.isCurrent ? "#FFFFFF" : (parent.isDone ? "#C9C9D6" : "#8A8AA0")
                     font.family: "Inter"
                     font.pixelSize: 13
                     font.weight: parent.isCurrent ? Font.DemiBold : Font.Normal

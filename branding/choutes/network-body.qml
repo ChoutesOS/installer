@@ -166,7 +166,7 @@ Rectangle {
     component LineIcon: Canvas {
         id: lineIcon
         property string kind
-        property color tint: "#C4B5FD"
+        property color tint: "#B79CFF"
         width: 24
         height: 24
         onKindChanged: requestPaint()
@@ -244,7 +244,7 @@ Rectangle {
                 height: 5 + index * 4
                 y: bars.height - height
                 radius: 1.5
-                color: bars.strength > index * 25 ? (bars.active ? "#43C57A" : "#C4B5FD") : "#3A3846"
+                color: bars.strength > index * 25 ? (bars.active ? "#43C57A" : "#B79CFF") : "#33333F"
             }
         }
     }
@@ -262,9 +262,9 @@ Rectangle {
         radius: 6
         opacity: enabledState ? 1 : 0.45
         color: primary ? (buttonArea.containsMouse && enabledState ? "#6A2AF0" : "#7C3AED")
-                       : (buttonArea.containsMouse && enabledState ? "#2A2833" : "transparent")
+                       : (buttonArea.containsMouse && enabledState ? "#1C1C26" : "transparent")
         border.width: primary ? 0 : 1
-        border.color: danger ? "#6B3340" : "#3A3846"
+        border.color: danger ? "#6B3340" : "#33333F"
         Behavior on color { ColorAnimation { duration: 120 } }
         Text {
             id: buttonText
@@ -469,7 +469,7 @@ Rectangle {
                     : (networkStatus.activeConnections !== "" && networkStatus.activeConnections.indexOf(":") > 0
                        ? qsTr("Connected, but no internet") : qsTr("Let's get you online"))
                 color: "#FFFFFF"
-                font.family: "Inter"
+                font.family: "Poppins"
                 font.pixelSize: 24
                 font.weight: Font.Bold
                 wrapMode: Text.WordWrap
@@ -525,9 +525,9 @@ Rectangle {
         width: page.frameX + page.frameWidth - x
         height: hero.height
         radius: 6
-        color: "#24222D"
+        color: "#17171F"
         border.width: 1
-        border.color: "#34323F"
+        border.color: "#2A2A35"
         visible: page.mode === "offline"
         Column {
             anchors.centerIn: parent
@@ -561,7 +561,7 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Problems that are already fixed online may show up until the first update. Connect any time later and Software brings ChoutesOS up to date.")
-                color: "#B6B2C4"
+                color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
                 lineHeight: 1.25
@@ -585,9 +585,9 @@ Rectangle {
         width: page.frameX + page.frameWidth - x
         height: hero.height
         radius: 6
-        color: "#24222D"
+        color: "#17171F"
         border.width: 1
-        border.color: "#34323F"
+        border.color: "#2A2A35"
         visible: page.mode === "online"
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -619,7 +619,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: wifiPanel.hasAdapter && wifiPanel.wifiOn
                 text: wifiList.count > 0 ? qsTr("%n network(s)", "", wifiList.count) : qsTr("Searching…")
-                color: "#8E88A6"
+                color: "#8A8AA0"
                 font.family: "Inter"
                 font.pixelSize: 12
             }
@@ -633,7 +633,7 @@ Rectangle {
                 width: 40
                 height: 22
                 radius: 6
-                color: wifiPanel.wifiOn ? "#8B5CF6" : "#3A3846"
+                color: wifiPanel.wifiOn ? "#8B5CF6" : "#33333F"
                 Behavior on color { ColorAnimation { duration: 150 } }
                 Rectangle {
                     width: 16
@@ -655,7 +655,7 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 1
-                color: "#34323F"
+                color: "#2A2A35"
             }
         }
 
@@ -672,11 +672,11 @@ Rectangle {
                 width: 48
                 height: 48
                 radius: 6
-                color: "#2C2A36"
+                color: "#22222C"
                 LineIcon {
                     anchors.centerIn: parent
                     kind: "wifi"
-                    tint: "#8E88A6"
+                    tint: "#8A8AA0"
                 }
             }
             Text {
@@ -695,7 +695,7 @@ Rectangle {
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
                       : qsTr("Plug in a network cable to go online. ChoutesOS is installed from the internet.")
-                color: "#B6B2C4"
+                color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
                 lineHeight: 1.2
@@ -744,7 +744,7 @@ Rectangle {
                 clip: true
                 color: open ? "#211C33" : (rowArea.containsMouse ? "#1F1B2E" : "transparent")
                 border.width: open ? 1 : 0
-                border.color: failed ? "#6B3340" : "#3A3846"
+                border.color: failed ? "#6B3340" : "#33333F"
 
                 // A try that ends without a connection is reported by choutes-wifi-join (it also
                 // removes the wrong password, so the next try asks for it again).
@@ -819,7 +819,7 @@ Rectangle {
                         Text {
                             text: ItemUniqueName
                             width: Math.min(implicitWidth, parent.width - 22)
-                            color: "#ECEAF3"
+                            color: "#F3F3F7"
                             font.family: "Inter"
                             font.pixelSize: 14
                             font.weight: row.connected ? Font.DemiBold : Font.Medium
@@ -828,7 +828,7 @@ Rectangle {
                         LineIcon {
                             visible: row.secured
                             kind: "lock"
-                            tint: "#8E88A6"
+                            tint: "#8A8AA0"
                             width: 16
                             height: 16
                         }
@@ -840,7 +840,7 @@ Rectangle {
                             : row.failed ? qsTr("Not connected")
                             : row.saved ? qsTr("Saved")
                             : row.secured ? qsTr("Secured") : qsTr("Open network")
-                        color: row.connected ? "#43C57A" : (row.failed ? "#FF9AA8" : "#8E88A6")
+                        color: row.connected ? "#43C57A" : (row.failed ? "#FF9AA8" : "#8A8AA0")
                         font.family: "Inter"
                         font.pixelSize: 12
                         elide: Text.ElideRight
@@ -911,7 +911,7 @@ Rectangle {
                                 LineIcon {
                                     anchors.centerIn: parent
                                     kind: reveal.shown ? "eye-off" : "eye"
-                                    tint: revealArea.containsMouse ? "#FFFFFF" : "#B6B2C4"
+                                    tint: revealArea.containsMouse ? "#FFFFFF" : "#A2A2B3"
                                     width: 20
                                     height: 20
                                 }
@@ -958,7 +958,7 @@ Rectangle {
                         visible: !row.failed
                         text: password.text.length > 0 && password.text.length < row.minimum
                               ? qsTr("At least %n characters.", "", row.minimum) : ""
-                        color: "#8E88A6"
+                        color: "#8A8AA0"
                         font.family: "Inter"
                         font.pixelSize: 12
                     }
@@ -980,9 +980,9 @@ Rectangle {
             width: Math.min(parent.width - 64, 500)
             height: warnColumn.implicitHeight + 48
             radius: 6
-            color: "#1E1A2C"
+            color: "#17122A"
             border.width: 1
-            border.color: "#3A3846"
+            border.color: "#33333F"
 
             Column {
                 id: warnColumn
@@ -1015,7 +1015,7 @@ Rectangle {
                     text: page.modernCpu
                           ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
                           : qsTr("Offline, ChoutesOS is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
-                    color: "#B6B2C4"
+                    color: "#A2A2B3"
                     font.family: "Inter"
                     font.pixelSize: 13
                     lineHeight: 1.25

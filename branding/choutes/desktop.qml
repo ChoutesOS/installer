@@ -39,9 +39,9 @@ SetupPage {
         width: 230
         height: 196
         radius: 8
-        color: chosen ? "#2D2148" : "#24222D"
+        color: chosen ? "#2D2148" : "#17171F"
         border.width: chosen ? 2 : 1
-        border.color: chosen ? "#8B5CF6" : "#34323F"
+        border.color: chosen ? "#8B5CF6" : "#2A2A35"
         Rectangle {           // a small drawing of the desktop
             x: 12; y: 12
             width: parent.width - 24
@@ -52,26 +52,26 @@ SetupPage {
                 x: parent.width * 0.22; y: 14
                 width: parent.width * 0.56; height: 56
                 radius: 3
-                color: choice.light ? "#FFFFFF" : "#26242F"
+                color: choice.light ? "#FFFFFF" : "#22222C"
                 border.width: 1
-                border.color: choice.light ? "#C9C5D6" : "#3A3746"
+                border.color: choice.light ? "#C9C9D6" : "#33333F"
             }
             Rectangle {       // the taskbar
                 anchors.bottom: parent.bottom
                 width: parent.width; height: 14
-                color: choice.light ? "#F7F6FA" : "#1C1A23"
+                color: choice.light ? "#F7F6FA" : "#121219"
                 Row {
                     x: choice.centred ? (parent.width - width) / 2 : 6
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 4
                     Rectangle { width: 8; height: 8; radius: 2; color: "#8B5CF6" }
-                    Rectangle { width: 28; height: 8; radius: 2; color: choice.light ? "#D9D6E2" : "#34323F" }
-                    Repeater { model: 4; Rectangle { width: 8; height: 8; radius: 2; color: choice.light ? "#B9B4C8" : "#5E5A6E" } }
+                    Rectangle { width: 28; height: 8; radius: 2; color: choice.light ? "#D9D6E2" : "#2A2A35" }
+                    Repeater { model: 4; Rectangle { width: 8; height: 8; radius: 2; color: choice.light ? "#B9B4C8" : "#4A4A5A" } }
                 }
             }
         }
         Text { x: 14; y: 126; text: choice.label; color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.DemiBold }
-        Text { x: 14; y: 146; width: parent.width - 28; text: choice.detail; color: "#B6B2C4"; font.family: "Inter"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+        Text { x: 14; y: 146; width: parent.width - 28; text: choice.detail; color: "#A2A2B3"; font.family: "Inter"; font.pixelSize: 11; wrapMode: Text.WordWrap }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: choice.picked() }
     }
 

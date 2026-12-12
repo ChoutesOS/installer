@@ -19,7 +19,7 @@ SetupPage {
         implicitHeight: col.implicitHeight + 24
         height: implicitHeight
         radius: 6
-        color: "#24222D"
+        color: "#17171F"
         Column {
             id: col
             x: 14
@@ -27,7 +27,7 @@ SetupPage {
             width: parent.width - 28
             spacing: 4
             Text { text: parent.parent.heading; color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.DemiBold }
-            Text { width: parent.width; text: parent.parent.text; color: "#B6B2C4"; font.family: "Inter"; font.pixelSize: 12; wrapMode: Text.WordWrap; lineHeight: 1.25 }
+            Text { width: parent.width; text: parent.parent.text; color: "#A2A2B3"; font.family: "Inter"; font.pixelSize: 12; wrapMode: Text.WordWrap; lineHeight: 1.25 }
         }
     }
 

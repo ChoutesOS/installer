@@ -44,7 +44,7 @@ SetupPage {
         implicitHeight: inner.implicitHeight + 24
         height: implicitHeight
         radius: 6
-        color: "#24222D"
+        color: "#17171F"
         Column {
             id: inner
             x: 14
@@ -73,14 +73,14 @@ SetupPage {
         Text {
             width: 150
             text: parent.label
-            color: "#9A96A8"
+            color: "#8A8AA0"
             font.family: "Inter"
             font.pixelSize: 12
         }
         Text {
             width: parent.width - 162
             text: parent.value
-            color: "#ECEAF3"
+            color: "#F3F3F7"
             font.family: "Inter"
             font.pixelSize: 12
             wrapMode: Text.WordWrap
@@ -132,7 +132,7 @@ SetupPage {
                     Text {
                         width: parent.width
                         text: page.plain(stepGroup.message)
-                        color: "#ECEAF3"
+                        color: "#F3F3F7"
                         font.family: "Inter"
                         font.pixelSize: 12
                         lineHeight: 1.25
@@ -157,8 +157,8 @@ SetupPage {
                         visible: page.diskDetails
                         text: diskGroup.message
                         textFormat: Text.RichText
-                        color: "#ECEAF3"
-                        linkColor: "#C4B5FD"
+                        color: "#F3F3F7"
+                        linkColor: "#B79CFF"
                         font.family: "Inter"
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
