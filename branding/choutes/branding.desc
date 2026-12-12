@@ -8,25 +8,26 @@ welcomeExpandingLogo: false
 windowExpanding: fullscreen
 windowSize: 1100px,700px
 windowPlacement: center
-# Own sidebar and navigation bar: calamares-sidebar.qml and calamares-navigation.qml.
-sidebar: qml
-navigation: qml
+# Pack 321 (in the ChoutesOS 27 design): the stage bar at the top (calamares-sidebar.qml) and
+# the button bar at the bottom (calamares-navigation.qml).
+sidebar: qml,top
+navigation: qml,bottom
 
 strings:
-    productName:         Choutes Project
-    shortProductName:    Choutes Project
+    productName:         ChoutesOS
+    shortProductName:    ChoutesOS
     # The version of the installation medium (YYYY.MM.DD); the image build adds it to
     # os-release as VERSION_ID.
     version:             "${VERSION_ID}"
     shortVersion:        "${VERSION_ID}"
-    versionedName:       "Choutes Project"
-    shortVersionedName:  "Choutes Project"
+    versionedName:       "ChoutesOS ${VERSION_ID}"
+    shortVersionedName:  "ChoutesOS"
     bootloaderEntryName: Choutes
     productUrl:          https://choutes.com
     supportUrl:          https://help.choutes.com
     knownIssuesUrl:      https://choutes.com
     releaseNotesUrl:     https://choutes.com
-    donateUrl:           https://sociabuzz.com/choutesproject/tribe
+    donateUrl:           https://sociabuzz.com/choutesos/donate
 
 images:
     productLogo:    "logo.png"
@@ -38,7 +39,7 @@ slideshow: "show.qml"
 slideshowAPI: 2
 
 style:
-    SidebarBackground:        "#0B0912"
+    SidebarBackground:        "#0F0E14"
     SidebarText:              "#C9C5D9"
     SidebarTextCurrent:       "#FFFFFF"
-    SidebarBackgroundCurrent: "#5B18E5"
+    SidebarBackgroundCurrent: "#7C3AED"

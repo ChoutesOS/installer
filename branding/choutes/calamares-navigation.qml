@@ -1,11 +1,8 @@
 /*
-    Choutes Project installer navigation bar: step progress, the tools of the installation
-    medium (a web browser while online, GParted before the installation starts, and a
-    terminal), Cancel,
-    Back, and Next. The last page has its own Restart Now button (or Close Installer when the
-    installation failed), so the bar shows no buttons there.
-    The tools are opened by the live session (choutes-installer-session, as the live user):
-    the installer runs as root and only leaves a request in the shared settings file.
+    ChoutesOS Setup: the bottom bar (pack 321, in the ChoutesOS 27 design). Left: a round button
+    with the tools of the installation medium (web browser while online, GParted before the installation,
+    terminal; they are opened by the live session, choutes-installer-session). Right: Cancel, Back and the
+    purple Next / Install button. The last page has its own Restart now button, so the bar is empty there.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -17,19 +14,18 @@ import org.kde.plasma.networkmanagement as PlasmaNM
 
 Rectangle {
     id: bar
-    height: 64
-    color: "#15131F"
+    implicitHeight: 72
+    height: 72
+    color: "#0F0E14"
 
-    readonly property int stepCount: Math.max(1, stepCounter.count)
     readonly property int current: ViewManager.currentStepIndex
     readonly property bool atEnd: stepCounter.count > 0 && current === stepCounter.count - 1
     readonly property string currentName: current >= 0 && current < stepCounter.count && stepCounter.itemAt(current)
                                           ? stepCounter.itemAt(current).name : ""
 
-    // The Network page asks for a connection when "Connect to the internet" is chosen;
-    // until there is one, Next stays disabled on that page. The page runs in another QML
-    // engine, so it shares its state through a settings file (QSettings objects of one
-    // process see each other's changes at once).
+    // The Network page asks for a connection when "Connect to the internet" is chosen; until there is
+    // one, Next stays disabled there. The page runs in another QML engine: the state is shared through a
+    // settings file.
     property bool networkPending: false
     Settings {
         id: shared
@@ -44,109 +40,47 @@ Rectangle {
 
     PlasmaNM.NetworkStatus { id: networkStatus }
     readonly property bool online: networkStatus.connectivity == 4
-    // Before anything is written to the disk (the Back and Next buttons are shown).
     readonly property bool beforeInstall: ViewManager.backAndNextVisible && !bar.atEnd
     property int launches: 0
     function launch(tool) {
         bar.launches++;
         shared.setValue("launch", tool + "-" + Date.now() + "-" + bar.launches);
         shared.sync();
+        tools.open = false;
+    }
+    function plain(text) {
+        return String(text).replace(/&&/g, "\u0001").replace(/&/g, "").replace(/\u0001/g, "&")
     }
 
-    // Counts the steps and keeps their names; the steps are added after the window is created.
     Repeater {
         id: stepCounter
         model: ViewManager
         delegate: Item { property string name: display }
     }
 
-    Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 1
-        color: "#241F35"
-    }
-
-    // Overall progress through the installer steps.
-    Item {
-        anchors.left: parent.left
-        anchors.leftMargin: 24
-        anchors.verticalCenter: parent.verticalCenter
-        width: 180
-        height: 30
-
-        Text {
-            anchors.top: parent.top
-            text: qsTr("Step %1 of %2").arg(Math.min(bar.current + 1, bar.stepCount)).arg(bar.stepCount)
-            color: "#8C86A3"
-            font.family: "Inter"
-            font.pixelSize: 12
-        }
-
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 4
-            radius: 2
-            color: "#2A2440"
-
-            Rectangle {
-                height: parent.height
-                radius: 2
-                width: parent.width * Math.min(1, (bar.current + 1) / bar.stepCount)
-                color: "#9660F8"
-                Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-            }
-        }
-    }
-
-    // Buttons in the style of the Plasma buttons: dark, thin border, icon and text. The
-    // main action has the Choutes Project purple border.
-    component NavButton: Rectangle {
+    component SetupButton: Rectangle {
         id: button
         property string label
-        property string iconName
         property bool primary: false
         signal activated()
-
-        // Inline components cannot use the ids of this file, so the helper is repeated.
-        function plain(text) {
-            return String(text).replace(/&&/g, "\u0001").replace(/&/g, "").replace(/\u0001/g, "&")
-        }
-
-        implicitWidth: Math.max(96, content.implicitWidth + 28)
+        implicitWidth: Math.max(88, text.implicitWidth + 36)
         implicitHeight: 34
         width: implicitWidth
         height: implicitHeight
-        radius: 6
-        opacity: enabled ? 1.0 : 0.4
-        color: area.pressed ? "#3A2A66" : (area.containsMouse ? "#2E2A3D" : (primary ? "#2B2342" : "#232030"))
-        border.width: 1
-        border.color: primary || area.containsMouse ? "#9660F8" : "#3E3954"
-        Behavior on color { ColorAnimation { duration: 100 } }
-
-        Row {
-            id: content
+        radius: 4
+        opacity: enabled ? 1.0 : 0.45
+        color: primary ? (area.pressed ? "#6D28D9" : (area.containsMouse ? "#8B5CF6" : "#7C3AED"))
+                       : (area.pressed ? "#3A3846" : (area.containsMouse ? "#34323F" : "#2A2833"))
+        Behavior on color { ColorAnimation { duration: 90 } }
+        Text {
+            id: text
             anchors.centerIn: parent
-            spacing: 8
-            Kirigami.Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                source: button.iconName
-                visible: button.iconName !== ""
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: button.plain(button.label)
-                color: "#EEECF6"
-                font.family: "Inter"
-                font.pixelSize: 13
-                font.weight: button.primary ? Font.DemiBold : Font.Normal
-            }
+            text: bar.plain(button.label)
+            color: "#FFFFFF"
+            font.family: "Inter"
+            font.pixelSize: 13
+            font.weight: button.primary ? Font.DemiBold : Font.Normal
         }
-
         MouseArea {
             id: area
             anchors.fill: parent
@@ -157,71 +91,118 @@ Rectangle {
         }
     }
 
-    // Tools of the installation medium.
-    Row {
+    // Tools of the installation medium: a round button and a small menu above it.
+    Rectangle {
+        id: toolsButton
         anchors.left: parent.left
-        anchors.leftMargin: 24 + 180 + 28
+        anchors.leftMargin: 48
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        width: 30
+        height: 30
+        radius: 15
         visible: !bar.atEnd
+        color: toolsArea.containsMouse || tools.open ? "#2A2833" : "transparent"
+        border.width: 1.5
+        border.color: "#9A96A8"
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: 16
+            height: 16
+            source: "applications-utilities"
+            color: "#D8D5E2"
+            isMask: true
+        }
+        MouseArea {
+            id: toolsArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tools.open = !tools.open
+        }
+    }
 
-        NavButton {
-            label: qsTr("Web Browser")
-            iconName: "internet-web-browser"
-            enabled: bar.online
-            onActivated: bar.launch("browser")
-        }
-        NavButton {
-            label: qsTr("GParted")
-            iconName: "gparted"
-            visible: bar.beforeInstall
-            onActivated: bar.launch("gparted")
-        }
-        NavButton {
-            label: qsTr("Terminal")
-            iconName: "utilities-terminal"
-            onActivated: bar.launch("terminal")
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: !bar.online && bar.width > 1240
-            text: qsTr("The browser needs the internet")
-            color: "#8C86A3"
-            font.family: "Inter"
-            font.pixelSize: 12
+    Rectangle {
+        id: tools
+        property bool open: false
+        visible: open && !bar.atEnd
+        anchors.left: toolsButton.left
+        anchors.bottom: toolsButton.top
+        anchors.bottomMargin: 10
+        width: 220
+        height: toolList.implicitHeight + 12
+        radius: 8
+        color: "#1E1C26"
+        border.width: 1
+        border.color: "#34323F"
+        z: 10
+        Column {
+            id: toolList
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 6
+            Repeater {
+                model: [
+                    { "tool": "browser", "label": qsTr("Web browser"), "icon": "internet-web-browser", "ok": bar.online },
+                    { "tool": "gparted", "label": qsTr("GParted"), "icon": "gparted", "ok": bar.beforeInstall },
+                    { "tool": "terminal", "label": qsTr("Terminal"), "icon": "utilities-terminal", "ok": true }
+                ]
+                Rectangle {
+                    width: toolList.width
+                    height: 34
+                    radius: 4
+                    opacity: modelData.ok ? 1 : 0.4
+                    color: rowArea.containsMouse && modelData.ok ? "#2D2B38" : "transparent"
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 10
+                        Kirigami.Icon { width: 16; height: 16; source: modelData.icon; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label + (modelData.tool === "browser" && !bar.online ? qsTr(" (needs the internet)") : "")
+                            color: "#ECEAF3"
+                            font.family: "Inter"
+                            font.pixelSize: 13
+                        }
+                    }
+                    MouseArea {
+                        id: rowArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: modelData.ok
+                        onClicked: bar.launch(modelData.tool)
+                    }
+                }
+            }
         }
     }
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 24
+        anchors.rightMargin: 48
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
-        NavButton {
+        SetupButton {
             label: ViewManager.quitLabel
-            iconName: "dialog-cancel"
             enabled: ViewManager.quitEnabled
             visible: ViewManager.quitVisible && !bar.atEnd
             onActivated: ViewManager.quit()
         }
-
-        NavButton {
+        SetupButton {
             label: ViewManager.backLabel
-            iconName: "go-previous"
             enabled: ViewManager.backEnabled
             visible: ViewManager.backAndNextVisible && !bar.atEnd
             onActivated: ViewManager.back()
         }
-
-        NavButton {
+        SetupButton {
             label: ViewManager.nextLabel
-            iconName: "go-next"
             primary: true
             enabled: ViewManager.nextEnabled && !(bar.networkPending && bar.currentName === "Network")
             visible: ViewManager.backAndNextVisible && !bar.atEnd
             onActivated: ViewManager.next()
         }
-
     }
 }

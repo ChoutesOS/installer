@@ -1,8 +1,9 @@
 /*
-    Choutes Project installer: what is shown while the system is installed. No games and no
-    pictures: slow purple waves (as on the login screen, drawn here), the steps of the installation
-    with the one that runs now, what the installer is doing at this moment, and short tips in text.
-    Light for older computers: the waves are drawn once and only slide; one timer for the tips.
+    ChoutesOS Setup, Installing (slideshow; pack 321, in the ChoutesOS 27 design). Left: pictures of
+    ChoutesOS (made from the real windows when the image is built: /usr/share/choutes/setup-slides) with one
+    sentence and dots; right: "Installing ChoutesOS", the step that runs now (from what online-update.sh
+    writes to /run/choutes-install-status.conf) and, on request, the details. The progress bar and the
+    status line under it are Calamares' own, styled in stylesheet.qss.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick 2.15
@@ -12,292 +13,228 @@ import calamares.slideshow 1.0
 Presentation {
     id: presentation
 
-    // Waves: each layer is drawn once, twice as wide as the screen, and slides to the left;
-    // after one screen width it is the same picture again (no jump).
-    component WaveLayer: Canvas {
-        id: layer
-        property real baseY: 0.6
-        property real amplitude: 30
-        property int cycles: 2
-        property int lines: 6
-        property color tint: "#9660F8"
-        property int duration: 40000
-        // Inline components do not see the ids of this file: the size and state are passed in.
-        property real viewWidth: 0
-        property real viewHeight: 0
-        property bool active: false
-        function rgba(a) {
-            return "rgba(" + Math.round(tint.r * 255) + "," + Math.round(tint.g * 255) + "," + Math.round(tint.b * 255) + "," + a + ")";
-        }
-        // Only the lower part of the screen (less to draw on older computers).
-        width: viewWidth * 2
-        y: viewHeight * 0.45
-        height: viewHeight * 0.55
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d");
-            ctx.reset();
-            var w = width / 2;
-            var base = layer.viewHeight * layer.baseY - layer.y;
-            for (var i = 0; i < layer.lines; i++) {
-                ctx.beginPath();
-                var phase = i * 0.35;
-                var amp = layer.amplitude * (1 - i * 0.06);
-                var off = i * 7;
-                for (var x = 0; x <= width; x += 8) {
-                    var t = x / w * Math.PI * 2 * layer.cycles;
-                    var yy = base + off + Math.sin(t + phase) * amp + Math.sin(t * 2 + phase * 2) * amp * 0.25;
-                    if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-                }
-                ctx.strokeStyle = layer.rgba(0.10 + 0.05 * (layer.lines - i) / layer.lines);
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-            }
-            // A soft band under the first line.
-            ctx.beginPath();
-            for (var x2 = 0; x2 <= width; x2 += 8) {
-                var t2 = x2 / w * Math.PI * 2 * layer.cycles;
-                var y2 = base + Math.sin(t2) * layer.amplitude + Math.sin(t2 * 2) * layer.amplitude * 0.25;
-                if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
-            }
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
-            ctx.closePath();
-            ctx.fillStyle = layer.rgba(0.06);
-            ctx.fill();
-        }
-        NumberAnimation on x {
-            running: layer.active && layer.viewWidth > 0
-            from: 0
-            to: -layer.viewWidth
-            duration: layer.duration
-            loops: Animation.Infinite
-        }
-    }
-    Rectangle {
-        anchors.fill: parent
-        color: "#08060F"
-    }
-
     Slide {
         id: slide
         x: 0
         y: 0
         width: parent.width
         height: parent.height
-        clip: true
 
-        // What the installer is doing now (written by online-update.sh during the long step).
         Settings {
             id: progress
             location: "file:///run/choutes-install-status.conf"
         }
         property string status: ""
+        property var history: []
+        property bool details: false
+        property int shown: 0
+
         Timer {
             interval: 2000
             repeat: true
             running: presentation.activatedInCalamares
             triggeredOnStart: true
-            onTriggered: { progress.sync(); slide.status = String(progress.value("status", "")); }
+            onTriggered: {
+                progress.sync();
+                var s = String(progress.value("status", ""));
+                if (s !== "" && s !== slide.status) {
+                    var h = slide.history.slice(-11);
+                    h.push(Qt.formatTime(new Date(), "hh:mm:ss") + "  " + s);
+                    slide.history = h;
+                }
+                slide.status = s;
+            }
         }
-        // The step of the installation that runs now (from the status text).
+        Timer {
+            interval: 7000
+            repeat: true
+            running: presentation.activatedInCalamares
+            onTriggered: slide.shown = (slide.shown + 1) % slide.slides.length
+        }
+
         readonly property int stage: {
             var s = slide.status.toLowerCase();
             if (s === "") return 0;
             if (s.indexOf("application") >= 0 || s.indexOf("flathub") >= 0) return 3;
-            if (s.indexOf("kernel") >= 0) return 2;
+            if (s.indexOf("kernel") >= 0 || s.indexOf("nvidia") >= 0) return 2;
             return 1;
         }
-        readonly property var steps: [
-            { title: "Copying Choutes Project", text: "The system goes onto your disk." },
-            { title: "Getting the newest updates", text: "Fixes and improvements from today." },
-            { title: "The kernel for this computer", text: "Chosen for your processor." },
-            { title: "Your applications", text: "The main ones from the medium, the others from Flathub." }
+        readonly property var steps: [qsTr("Copying ChoutesOS"), qsTr("Getting the newest updates"),
+                                      qsTr("Installing the kernel for this computer"), qsTr("Installing your apps")]
+        readonly property var slides: [
+            { "file": "software.png", "text": qsTr("Get apps and games in one click from Software.") },
+            { "file": "updates.png", "text": qsTr("Updates install while you work. Only the few that need a restart wait for one.") },
+            { "file": "start.png", "text": qsTr("Select the ChoutesOS button to open Start: your apps, files and settings in one place.") },
+            { "file": "settings.png", "text": qsTr("Settings has everything in one window: drivers, the kernel, restore points and more.") }
         ]
 
         Rectangle {
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#120B2A" }
-                GradientStop { position: 1.0; color: "#08060F" }
-            }
+            color: "#16141C"
         }
 
-        // Soft light that breathes slowly behind everything.
-        Rectangle {
-            id: glow
-            width: slide.width * 0.9
-            height: width
-            radius: width / 2
-            x: slide.width * 0.45
-            y: -height * 0.45
-            opacity: 0.18
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#7C46F3" }
-                GradientStop { position: 1.0; color: "transparent" }
+        // Left: the picture, its sentence and the dots.
+        Item {
+            id: left
+            x: Math.round(parent.width * 0.04)
+            width: Math.round(parent.width * 0.52)
+            height: parent.height
+            Rectangle {
+                id: frame
+                y: Math.round(parent.height * 0.12)
+                width: parent.width
+                height: Math.round(width * 9 / 16)
+                radius: 6
+                clip: true
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#2A1458" }
+                    GradientStop { position: 1.0; color: "#7A2BB8" }
+                }
+                Image {
+                    id: shot
+                    anchors.centerIn: parent
+                    width: parent.width * 0.80
+                    height: parent.height * 0.80
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    smooth: true
+                    source: "file:///usr/share/choutes/setup-slides/" + slide.slides[slide.shown].file
+                    opacity: status === Image.Ready ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 400 } }
+                }
+                Image {         // when a picture is missing: the default wallpaper
+                    anchors.fill: parent
+                    visible: shot.status === Image.Error
+                    fillMode: Image.PreserveAspectCrop
+                    source: "file:///usr/share/wallpapers/Choutes-Day/contents/images/1920x1080.png"
+                }
             }
-            SequentialAnimation on opacity {
-                running: presentation.activatedInCalamares
-                loops: Animation.Infinite
-                NumberAnimation { to: 0.30; duration: 6000; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.14; duration: 6000; easing.type: Easing.InOutSine }
-            }
-        }
-
-        WaveLayer { baseY: 0.70; amplitude: 34; cycles: 1; lines: 7; tint: "#7C46F3"; duration: 52000; viewWidth: slide.width; viewHeight: slide.height; active: presentation.activatedInCalamares }
-        WaveLayer { baseY: 0.78; amplitude: 26; cycles: 2; lines: 6; tint: "#9660F8"; duration: 38000; viewWidth: slide.width; viewHeight: slide.height; active: presentation.activatedInCalamares }
-        WaveLayer { baseY: 0.86; amplitude: 18; cycles: 3; lines: 5; tint: "#CDB0FF"; duration: 30000; viewWidth: slide.width; viewHeight: slide.height; active: presentation.activatedInCalamares }
-
-        // Heading and what happens now.
-        Column {
-            x: 40
-            y: 32
-            width: slide.width - 80
-            spacing: 8
             Text {
-                text: "Choutes Project is being installed"
+                id: caption
+                anchors.top: frame.bottom
+                anchors.topMargin: 18
+                width: parent.width
+                text: slide.slides[slide.shown].text
                 color: "#FFFFFF"
                 font.family: "Inter"
-                font.pixelSize: 26
-                font.weight: Font.Bold
+                font.pixelSize: 16
+                wrapMode: Text.WordWrap
             }
-            Text {
-                width: parent.width
-                text: slide.status !== "" ? slide.status : "Sit back: everything is set up for you."
-                color: "#CDB0FF"
-                font.family: "Inter"
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
-            }
-        }
-
-        // The steps of the installation.
-        Column {
-            id: stepList
-            x: 40
-            y: 120
-            spacing: 14
-            Repeater {
-                model: slide.steps.length
-                Row {
-                    id: stepRow
-                    required property int index
-                    readonly property bool finished: index < slide.stage
-                    readonly property bool current: index === slide.stage
-                    spacing: 14
-                    Item {
-                        width: 30
-                        height: 30
-                        // Ring of the step that runs now, breathing.
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 30
-                            height: 30
-                            radius: 15
-                            color: "transparent"
-                            border.width: 2
-                            border.color: "#9660F8"
-                            visible: stepRow.current
-                            SequentialAnimation on scale {
-                                running: stepRow.current && presentation.activatedInCalamares
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 1.18; duration: 900; easing.type: Easing.InOutSine }
-                                NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
-                            }
-                        }
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: stepRow.current ? 14 : 22
-                            height: width
-                            radius: width / 2
-                            color: stepRow.finished ? "#7C46F3" : (stepRow.current ? "#9660F8" : "transparent")
-                            border.width: stepRow.finished || stepRow.current ? 0 : 2
-                            border.color: Qt.rgba(1, 1, 1, 0.22)
-                            // A check mark on a finished step.
-                            Canvas {
-                                anchors.fill: parent
-                                visible: stepRow.finished
-                                onPaint: {
-                                    var c = getContext("2d");
-                                    c.reset();
-                                    c.strokeStyle = "#FFFFFF";
-                                    c.lineWidth = 2;
-                                    c.lineCap = "round";
-                                    c.beginPath();
-                                    c.moveTo(width * 0.28, height * 0.52);
-                                    c.lineTo(width * 0.44, height * 0.68);
-                                    c.lineTo(width * 0.74, height * 0.34);
-                                    c.stroke();
-                                }
-                            }
-                        }
-                    }
-                    Column {
-                        spacing: 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        Text {
-                            text: slide.steps[stepRow.index].title
-                            color: stepRow.current ? "#FFFFFF" : (stepRow.finished ? "#B8AEDB" : Qt.rgba(1, 1, 1, 0.45))
-                            font.family: "Inter"
-                            font.pixelSize: 15
-                            font.weight: stepRow.current ? Font.Bold : Font.DemiBold
-                        }
-                        Text {
-                            text: slide.steps[stepRow.index].text
-                            color: Qt.rgba(1, 1, 1, stepRow.current ? 0.70 : 0.40)
-                            font.family: "Inter"
-                            font.pixelSize: 12
-                        }
+            Row {
+                anchors.top: caption.bottom
+                anchors.topMargin: 12
+                spacing: 6
+                Repeater {
+                    model: slide.slides.length
+                    Rectangle {
+                        width: index === slide.shown ? 16 : 6
+                        height: 6
+                        radius: 3
+                        color: index === slide.shown ? "#8B5CF6" : "#5E5A6E"
+                        Behavior on width { NumberAnimation { duration: 200 } }
                     }
                 }
             }
         }
 
-        // Short tips in text, one at a time.
-        property int tip: 0
-        readonly property var tips: [
-            "Software keeps Choutes Project and your applications up to date, in one place.",
-            "Restore Points: if an update goes wrong, go back to how your system was before.",
-            "Game Center keeps your games and game launchers together.",
-            "Windows App Support runs many Windows programs on Choutes Project.",
-            "System Health checks your computer and explains in plain words what helps.",
-            "Kernel Manager shows which kernel you use and lets you switch.",
-            "Need a quiet week? Updates can be paused for up to a month."
-        ]
-        Timer {
-            interval: 9000
-            repeat: true
-            running: presentation.activatedInCalamares
-            onTriggered: tipFade.restart()
-        }
-        SequentialAnimation {
-            id: tipFade
-            NumberAnimation { target: tipBox; property: "opacity"; to: 0; duration: 400 }
-            ScriptAction { script: slide.tip = (slide.tip + 1) % slide.tips.length }
-            NumberAnimation { target: tipBox; property: "opacity"; to: 1; duration: 400 }
-        }
-        Rectangle {
-            id: tipBox
-            x: 40
-            y: Math.max(stepList.y + stepList.height + 28, slide.height * 0.55 - height)
-            width: Math.min(slide.width - 80, tipText.contentWidth + 40)
-            height: tipText.implicitHeight + 26
-            radius: 14
-            color: Qt.rgba(0.08, 0.07, 0.12, 0.72)
-            border.width: 1
-            border.color: "#2E2843"
+        // Right: what happens now.
+        Column {
+            x: left.x + left.width + Math.round(parent.width * 0.04)
+            y: Math.round(parent.height * 0.12)
+            width: parent.width - x - Math.round(parent.width * 0.04)
+            spacing: 10
             Text {
-                id: tipText
-                x: 20
-                anchors.verticalCenter: parent.verticalCenter
-                width: slide.width - 120
-                text: slide.tips[slide.tip]
-                color: "#EEECF6"
+                text: qsTr("Installing ChoutesOS")
+                color: "#FFFFFF"
                 font.family: "Inter"
-                font.pixelSize: 14
+                font.pixelSize: 26
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                text: qsTr("This takes a few minutes. You can leave your PC alone.")
+                color: "#B6B2C4"
+                font.family: "Inter"
+                font.pixelSize: 13
                 wrapMode: Text.WordWrap
+            }
+            Item { width: 1; height: 8 }
+            Row {
+                spacing: 12
+                Item {
+                    width: 22
+                    height: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    Canvas {
+                        id: spinner
+                        anchors.fill: parent
+                        onPaint: {
+                            var c = getContext("2d");
+                            c.reset();
+                            c.lineWidth = 2.4;
+                            c.strokeStyle = "#3A3746";
+                            c.beginPath(); c.arc(11, 11, 9, 0, Math.PI * 2); c.stroke();
+                            c.strokeStyle = "#8B5CF6";
+                            c.lineCap = "round";
+                            c.beginPath(); c.arc(11, 11, 9, 0, Math.PI * 0.6); c.stroke();
+                        }
+                        RotationAnimation on rotation {
+                            running: presentation.activatedInCalamares
+                            loops: Animation.Infinite
+                            from: 0; to: 360; duration: 1000
+                        }
+                    }
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        text: slide.steps[slide.stage]
+                        color: "#FFFFFF"
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        text: qsTr("Step %1 of %2").arg(slide.stage + 1).arg(slide.steps.length)
+                        color: "#9A96A8"
+                        font.family: "Inter"
+                        font.pixelSize: 12
+                    }
+                }
+            }
+            Item { width: 1; height: 6 }
+            Text {
+                text: slide.details ? qsTr("Hide details") : qsTr("Show details")
+                color: "#A78BFA"
+                font.family: "Inter"
+                font.pixelSize: 13
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: slide.details = !slide.details
+                }
+            }
+            Rectangle {
+                visible: slide.details
+                width: parent.width
+                height: Math.min(260, logText.implicitHeight + 20)
+                radius: 4
+                color: "#0E0D13"
+                border.width: 1
+                border.color: "#2C2A36"
+                clip: true
+                Text {
+                    id: logText
+                    x: 10
+                    y: 10
+                    width: parent.width - 20
+                    text: slide.history.length ? slide.history.join("\n") : qsTr("Copying the system to the disk...")
+                    color: "#C9C5D6"
+                    font.family: "monospace"
+                    font.pixelSize: 11
+                    wrapMode: Text.WrapAnywhere
+                }
             }
         }
     }

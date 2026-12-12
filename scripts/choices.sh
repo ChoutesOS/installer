@@ -24,6 +24,14 @@ install -d -m 755 "${root}/var/lib/choutes" "${root}/etc/choutes"
 printf 'desktop=%s\nbootloader=%s\nserver=%s\napps=%s\n' "${desktop}" "${boot}" "${server}" "${apps}" > "${root}/var/lib/choutes/installer-choices.conf"
 echo "choices: desktop ${desktop}, boot loader ${boot}, server ${server}, applications ${apps}"
 
+# Pack 321: the Desktop step (taskbar style and light or dark) for every account of the new system;
+# the taskbar of the desktop layout and /usr/lib/choutes/setup-theme read it.
+style="$(value desktopStyle)"; [[ "${style}" == win10 ]] || style=win11
+theme="$(value theme)"; [[ "${theme}" == light ]] || theme=dark
+install -d -m 755 "${root}/etc/xdg"
+printf '[Setup]\nTaskbarStyle=%s\nTheme=%s\n' "${style}" "${theme}" > "${root}/etc/xdg/choutesrc"
+echo "choices: taskbar ${style}, theme ${theme}"
+
 # The download server: the Choutes Project mirror; snapshot-server adds the Arch Linux Archive last.
 {
   echo "# Choutes Project: the download servers, the first is used first (written by the installer)."

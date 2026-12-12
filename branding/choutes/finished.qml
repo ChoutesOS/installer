@@ -1,19 +1,20 @@
 /*
-    Choutes Project installer, last page. After a successful installation the computer restarts by
-    itself after 15 seconds: the Choutes Project mascot celebrates inside a ring that empties
-    while the seconds count down. Restart Now restarts at once. When the installation failed,
-    nothing restarts: the page says what went wrong, and Close Installer closes it.
-    Used by the finishedq module (finishedq.conf: qmlFilename finished).
+    ChoutesOS Setup, last page (finishedq; pack 321, in the ChoutesOS 27 design). After a successful
+    installation: a large check on the left, "ChoutesOS is installed" and a countdown of 15 seconds, then the
+    computer restarts by itself; Restart now restarts at once. When the installation failed nothing
+    restarts: the page says what went wrong, and Close Setup closes it.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.core 1.0
 import io.calamares.ui 1.0
 import QtQuick
-import QtQuick.Controls as Controls
 
-Rectangle {
+SetupPage {
     id: page
-    color: "#15131F"
+    picture: page.failed ? "shield" : "check"
+    title: page.failed ? qsTr("ChoutesOS could not be installed") : qsTr("ChoutesOS is installed")
+    subtitle: page.failed ? qsTr("Nothing restarts. The reason is shown below; ask for help with it on the ChoutesOS Discord server.")
+                          : qsTr("Your PC restarts to finish. Take out the USB stick when the screen goes dark.")
 
     readonly property int total: 15
     property int secondsLeft: total
@@ -24,12 +25,10 @@ Rectangle {
         page.counting = false;
         config.doRestart(true);
     }
-
     function onActivate() {
         if (!page.failed) {
             page.secondsLeft = page.total;
             page.counting = true;
-            ring.requestPaint();
         }
     }
     function onLeave() {
@@ -50,137 +49,112 @@ Rectangle {
         }
     }
 
-    Column {
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 96, 640)
-        spacing: 18
-
-        // The countdown: the mascot inside a ring that empties.
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 196
-            height: 196
-            visible: !page.failed
-
-            Canvas {
-                id: ring
-                anchors.fill: parent
-                property real shown: page.counting || page.secondsLeft < page.total ? page.secondsLeft / page.total : 1
-                Behavior on shown { NumberAnimation { duration: 950; easing.type: Easing.Linear } }
-                onShownChanged: requestPaint()
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.reset();
-                    var r = width / 2 - 6;
-                    ctx.lineWidth = 6;
-                    ctx.lineCap = "round";
-                    ctx.strokeStyle = "#2E2843";
-                    ctx.beginPath();
-                    ctx.arc(width / 2, height / 2, r, 0, 2 * Math.PI);
-                    ctx.stroke();
-                    ctx.strokeStyle = "#9660F8";
-                    ctx.beginPath();
-                    ctx.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * shown);
-                    ctx.stroke();
-                }
-            }
-
-            // The stick figure of Choutes Project celebrates (a still picture).
-            Rectangle {
-                id: mascot
-                anchors.centerIn: parent
-                width: 112
-                height: 112
-                radius: 56
-                color: "#F6F2FC"
-                Image {
-                    anchors.fill: parent
-                    anchors.margins: 4
-                    source: "mascot-party.png"
-                    sourceSize.width: 320
-                    sourceSize.height: 320
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    mipmap: true
-                }
-            }
-        }
-
-        // A failed installation: a warning instead of the countdown.
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: page.failed
-            width: 96
-            height: 96
-            radius: 48
-            color: "#2A2415"
-            border.width: 1
-            border.color: "#5C4B22"
-            Text {
-                anchors.centerIn: parent
-                text: "!"
-                color: "#F2B84B"
-                font.family: "Inter"
-                font.pixelSize: 48
-                font.weight: Font.Bold
-            }
-        }
-
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: page.failed ? qsTr("Something went wrong")
-                              : qsTr("All set! Choutes Project is ready")
-            color: "#FFFFFF"
-            font.family: "Inter"
-            font.pixelSize: 30
-            font.weight: Font.Bold
-            wrapMode: Text.WordWrap
-        }
-
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: page.failed
-                  ? (config.failureMessage !== "" ? config.failureMessage
-                     : qsTr("Visit help.choutes.com for help, and include the installation log (installation.log in the home folder of the live system)."))
-                  : qsTr("Restarting in %n second(s). Take out the USB drive or disc once the screen turns dark.", "", page.secondsLeft)
-            color: "#B4AFC8"
-            font.family: "Inter"
-            font.pixelSize: 15
-            wrapMode: Text.WordWrap
-        }
-
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            visible: page.failed && config.failureDetails !== ""
-            text: config.failureDetails
-            color: "#8E88A6"
-            font.family: "JetBrains Mono"
-            font.pixelSize: 11
-            wrapMode: Text.WrapAnywhere
-            maximumLineCount: 8
-            elide: Text.ElideRight
-        }
+    Item {
+        anchors.fill: parent
 
         Row {
-            anchors.horizontalCenter: parent.horizontalCenter
+            visible: !page.failed
             spacing: 12
-            topPadding: 8
-
-            Controls.Button {
-                visible: !page.failed
-                text: qsTr("Restart Now")
-                icon.name: "system-reboot"
-                highlighted: true
-                onClicked: page.restartNow()
+            Canvas {
+                id: spinner
+                width: 26
+                height: 26
+                anchors.verticalCenter: parent.verticalCenter
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    c.lineWidth = 2.6;
+                    c.strokeStyle = "#3A3746";
+                    c.beginPath(); c.arc(13, 13, 10.5, 0, Math.PI * 2); c.stroke();
+                    c.strokeStyle = "#8B5CF6";
+                    c.lineCap = "round";
+                    c.beginPath(); c.arc(13, 13, 10.5, 0, Math.PI * 0.7); c.stroke();
+                }
+                RotationAnimation on rotation {
+                    running: page.counting
+                    loops: Animation.Infinite
+                    from: 0; to: 360; duration: 1000
+                }
             }
-            Controls.Button {
-                visible: page.failed
-                text: qsTr("Close Installer")
-                icon.name: "application-exit"
-                onClicked: ViewManager.quit()
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Restarting in %1 s").arg(page.secondsLeft)
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 16
+            }
+        }
+
+        Column {
+            visible: page.failed
+            width: parent.width
+            spacing: 10
+            Text {
+                width: parent.width
+                text: config.failureMessage !== "" ? config.failureMessage : qsTr("The installation stopped.")
+                color: "#FFD9DE"
+                font.family: "Inter"
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Rectangle {
+                visible: config.failureDetails !== ""
+                width: parent.width
+                height: Math.min(240, details.implicitHeight + 20)
+                radius: 4
+                color: "#0E0D13"
+                border.width: 1
+                border.color: "#2C2A36"
+                clip: true
+                Text {
+                    id: details
+                    x: 10
+                    y: 10
+                    width: parent.width - 20
+                    text: config.failureDetails
+                    color: "#C9C5D6"
+                    font.family: "monospace"
+                    font.pixelSize: 11
+                    wrapMode: Text.WrapAnywhere
+                }
+            }
+        }
+
+        Text {
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 48
+            width: parent.width - 160
+            text: qsTr("ChoutesOS Setup uses Calamares, free software under the GNU GPL 3.0 or later. ChoutesOS is developed by Choutes Project.")
+            color: "#8E8A9C"
+            font.family: "Inter"
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            width: label.implicitWidth + 36
+            height: 34
+            radius: 4
+            color: area.pressed ? "#6D28D9" : (area.containsMouse ? "#8B5CF6" : "#7C3AED")
+            Text {
+                id: label
+                anchors.centerIn: parent
+                text: page.failed ? qsTr("Close Setup") : qsTr("Restart now")
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+            }
+            MouseArea {
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: page.failed ? ViewManager.quit() : page.restartNow()
             }
         }
     }

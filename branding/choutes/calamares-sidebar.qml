@@ -1,5 +1,9 @@
 /*
-    Choutes Project installer sidebar: the Choutes Project logo and a vertical step indicator.
+    ChoutesOS Setup: the top bar (pack 321, in the ChoutesOS 27 design). The ChoutesOS logo and
+    "ChoutesOS Setup" on the left; the seven stages on the right, joined by thin lines:
+    Region — Network — Disk — Account — Privacy — Desktop — Install. Each Calamares step belongs to one
+    stage; the stage of the current step is white, the stages before it have a purple dot.
+    Shown at the top of the window (branding.desc: sidebar: qml,north).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -8,221 +12,107 @@ import io.calamares.core 1.0
 import QtQuick 2.15
 
 Rectangle {
-    id: sidebar
+    id: top
+    implicitHeight: 56
+    height: 56
+    color: "#0F0E14"
 
-    readonly property color accent: "#5B18E5"
-    readonly property color accentLight: "#9660F8"
-    readonly property color textNormal: "#EEECF6"
-    readonly property color textMuted: "#8C86A3"
-    readonly property color textDim: "#5F5A75"
-    readonly property color line: "#2A2440"
+    readonly property color accent: "#8B5CF6"
     readonly property int current: ViewManager.currentStepIndex
-    // Narrow sidebar (Calamares gives 100 pixels when the screen was narrow at the start, pack 211).
-    readonly property bool compact: width < 150
+    readonly property var stages: [qsTr("Region"), qsTr("Network"), qsTr("Disk"), qsTr("Account"),
+                                   qsTr("Privacy"), qsTr("Desktop"), qsTr("Install")]
 
-    // The "&" of keyboard mnemonics is not shown in Qt Quick text.
-    function plain(label) {
-        return String(label).replace(/&&/g, "\u0001").replace(/&/g, "").replace(/\u0001/g, "&")
+    // The stage (0..6) of a Calamares step, from its name (the names of the modules and of the
+    // notesqml pages: Network, Privacy, Desktop).
+    function stageOf(name) {
+        var n = String(name).toLowerCase().replace(/&/g, "");
+        if (n.indexOf("network") >= 0 || n.indexOf("internet") >= 0) return 1;
+        if (n.indexOf("partition") >= 0 || n.indexOf("disk") >= 0) return 2;
+        if (n.indexOf("user") >= 0 || n.indexOf("account") >= 0) return 3;
+        if (n.indexOf("privacy") >= 0) return 4;
+        if (n.indexOf("desktop") >= 0) return 5;
+        if (n.indexOf("summary") >= 0 || n.indexOf("install") >= 0 || n.indexOf("finish") >= 0
+                || n.indexOf("ready") >= 0) return 6;
+        return 0;      // Welcome (language), Location, Keyboard
+    }
+    readonly property int stage: current >= 0 && current < names.count && names.itemAt(current)
+                                 ? stageOf(names.itemAt(current).name) : 0
+
+    Repeater {
+        id: names
+        model: ViewManager
+        delegate: Item { property string name: display }
     }
 
-    gradient: Gradient {
-        GradientStop { position: 0.0; color: "#120D20" }
-        GradientStop { position: 1.0; color: "#0B0912" }
-    }
-
-    // Soft purple light behind the logo.
     Rectangle {
-        width: parent.width * 1.4
-        height: width
-        radius: width / 2
-        x: (parent.width - width) / 2
-        y: -width * 0.72
-        color: "#5B18E5"
-        opacity: 0.18
-    }
-
-    Rectangle {
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
-        width: 1
-        color: "#221D33"
-    }
-
-    Image {
-        id: logo
-        anchors.top: parent.top
-        anchors.topMargin: 26
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: sidebar.compact ? 40 : Math.min(parent.width - 36, 156)
-        height: sidebar.compact ? 40 : width / 4
-        source: sidebar.compact ? "file:///usr/share/choutes/logo/choutes-icon-512.png" : "wordmark.png"
-        sourceSize.width: width * 2
-        sourceSize.height: height * 2
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        mipmap: true
-    }
-
-    Text {
-        id: caption
-        anchors.top: logo.bottom
-        anchors.topMargin: 10
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: "INSTALLER"
-        color: sidebar.accentLight
-        font.family: "Inter"
-        font.pixelSize: 10
-        font.weight: Font.DemiBold
-        font.letterSpacing: 3
-    }
-
-    Column {
-        id: steps
-        anchors.top: caption.bottom
-        anchors.topMargin: 30
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        spacing: 4
+        anchors.bottom: parent.bottom
+        height: 1
+        color: "#1F1D29"
+    }
+
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: 48
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 10
+        Image {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 20
+            height: 20
+            source: "file:///usr/share/icons/hicolor/scalable/apps/choutesos.svg"
+            sourceSize.width: 40
+            sourceSize.height: 40
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("ChoutesOS Setup")
+            color: "#FFFFFF"
+            font.family: "Inter"
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+        }
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.rightMargin: 48
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 8
+        visible: top.width > 760
 
         Repeater {
-            id: stepRepeater
-            model: ViewManager
-
-            Item {
-                id: step
-                readonly property bool isCurrent: index === sidebar.current
-                readonly property bool isDone: index < sidebar.current
-                readonly property bool isLast: index === stepRepeater.count - 1
-                width: steps.width
-                height: 38
-
-                // Line to the next step.
-                Rectangle {
-                    visible: !step.isLast
-                    x: sidebar.compact ? step.width / 2 - 1 : 18
-                    y: parent.height / 2 + 12
-                    width: 2
-                    height: parent.height + steps.spacing - 24
-                    radius: 1
-                    color: step.isDone ? sidebar.accentLight : sidebar.line
-                    Behavior on color { ColorAnimation { duration: 200 } }
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 10
-                    color: "#5B18E5"
-                    opacity: step.isCurrent ? 0.22 : 0
-                    Behavior on opacity { NumberAnimation { duration: 200 } }
-                }
-
-                Rectangle {
-                    visible: step.isCurrent
-                    x: 0
+            model: top.stages
+            Row {
+                spacing: 8
+                readonly property bool isCurrent: index === top.stage
+                readonly property bool isDone: index < top.stage
+                Rectangle {           // line before the stage
+                    visible: index > 0
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 3
-                    height: 18
-                    radius: 2
-                    color: sidebar.accentLight
+                    width: 14
+                    height: 1
+                    color: parent.isDone || parent.isCurrent ? "#6D4BC2" : "#3A3746"
                 }
-
-                // Glow around the current step.
                 Rectangle {
-                    anchors.centerIn: marker
-                    width: 30
-                    height: 30
-                    radius: 15
-                    color: "transparent"
-                    border.width: 3
-                    border.color: "#669660F8"
-                    visible: step.isCurrent
-                }
-
-                Rectangle {
-                    id: marker
-                    x: sidebar.compact ? (step.width - width) / 2 : 8
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 22
-                    height: 22
-                    radius: 11
-                    color: step.isCurrent ? sidebar.accent : (step.isDone ? "#7C46F3" : "#17131F")
-                    border.width: step.isCurrent || step.isDone ? 0 : 1.5
-                    border.color: "#3A3354"
-                    Behavior on color { ColorAnimation { duration: 200 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: !step.isDone
-                        text: String(index + 1)
-                        color: step.isCurrent ? "#FFFFFF" : sidebar.textMuted
-                        font.family: "Inter"
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                    }
-
-                    Canvas {
-                        anchors.fill: parent
-                        visible: step.isDone
-                        onPaint: {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.strokeStyle = "#FFFFFF"
-                            ctx.lineWidth = 2
-                            ctx.lineCap = "round"
-                            ctx.lineJoin = "round"
-                            ctx.beginPath()
-                            ctx.moveTo(width * 0.30, height * 0.52)
-                            ctx.lineTo(width * 0.45, height * 0.66)
-                            ctx.lineTo(width * 0.71, height * 0.37)
-                            ctx.stroke()
-                        }
-                    }
+                    width: 6
+                    height: 6
+                    radius: 3
+                    color: parent.isDone || parent.isCurrent ? top.accent : "#4A4758"
                 }
-
                 Text {
-                    anchors.left: marker.right
-                    anchors.leftMargin: 12
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !sidebar.compact
-                    text: sidebar.plain(display)
-                    elide: Text.ElideRight
-                    color: step.isCurrent ? "#FFFFFF" : (step.isDone ? sidebar.textNormal : sidebar.textMuted)
+                    text: modelData
+                    color: parent.isCurrent ? "#FFFFFF" : (parent.isDone ? "#C9C5D6" : "#8E8A9C")
                     font.family: "Inter"
                     font.pixelSize: 13
-                    font.weight: step.isCurrent ? Font.DemiBold : Font.Normal
+                    font.weight: parent.isCurrent ? Font.DemiBold : Font.Normal
                 }
             }
-        }
-    }
-
-    Column {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 16
-        spacing: 10
-
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: "#221D33"
-        }
-
-        // The name, centred under the steps (no version in the installer).
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            visible: !sidebar.compact
-            text: "Choutes Project"
-            color: sidebar.textMuted
-            font.family: "Inter"
-            font.pixelSize: 11
-            elide: Text.ElideRight
         }
     }
 }

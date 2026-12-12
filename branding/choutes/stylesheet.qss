@@ -1,24 +1,34 @@
 /*
-    Choutes Project installer style. The sidebar and the navigation bar are drawn by
-    calamares-sidebar.qml and calamares-navigation.qml, and most pages are QML pages of their
-    own (welcome, network, location, keyboard, summary, finished). The rules below give the
-    pages made of widgets (Partitions, and the installation itself) the same look: the dark
-    Choutes Project background, rounded fields, and the purple of the other pages.
+    ChoutesOS Setup style (pack 321, in the ChoutesOS 27 design). The top bar and the bottom bar are
+    calamares-sidebar.qml and calamares-navigation.qml; most pages are QML (SetupPage.qml). The rules below
+    give the widget pages (Disk, Account, and the installation itself) the same ChoutesOS 27 look: charcoal
+    surfaces, square-ish corners (4-6 px), white text and purple buttons, selection and progress.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+/* The window and the widget pages. */
+QWidget {
+    background-color: #16141C;
+    color: #ECEAF3;
+    font-family: "Inter";
+    font-size: 13px;
+}
+
+QLabel {
+    background: transparent;
+}
 /* Installation page: slideshow, progress bar and status message. */
 #slideshow QTabWidget::pane {
     border: 0;
 }
 
 #exec-progress {
-    min-height: 18px;
-    max-height: 18px;
-    margin: 0 4px 0 20px;
+    min-height: 10px;
+    max-height: 10px;
+    margin: 0 48px 0 48px;
     border: 0;
-    border-radius: 9px;
-    background-color: #2A2440;
+    border-radius: 5px;
+    background-color: #2A2833;
     color: #FFFFFF;
     font-size: 11px;
     font-weight: 600;
@@ -26,18 +36,18 @@
 }
 
 #exec-progress::chunk {
-    border-radius: 9px;
-    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #5B18E5, stop: 1 #9660F8);
+    border-radius: 5px;
+    background-color: #8B5CF6;
 }
 
 #exec-message {
-    padding: 2px 20px 10px 20px;
-    color: #B4AFC8;
+    padding: 4px 48px 14px 48px;
+    color: #B6B2C4;
 }
 
 /* Sidebar and buttons of the widget panels (sidebar: widget, navigation: widget). */
 #sidebarApp {
-    border-right: 1px solid #241F35;
+    border-right: 1px solid #1F1D29;
 }
 
 #view-button-back,
@@ -46,33 +56,33 @@
     min-height: 32px;
     min-width: 96px;
     padding: 0 18px;
-    border-radius: 8px;
-    border: 1px solid #3A3354;
-    background-color: #1C1929;
-    color: #EEECF6;
+    border-radius: 4px;
+    border: 1px solid #34323F;
+    background-color: #1F1D27;
+    color: #ECEAF3;
 }
 
 #view-button-back:hover,
 #view-button-cancel:hover {
-    background-color: #262238;
+    background-color: #2C2A36;
 }
 
 #view-button-next {
-    border: 1px solid #7C46F3;
-    background-color: #5B18E5;
+    border: 1px solid #8B5CF6;
+    background-color: #7C3AED;
     color: #FFFFFF;
     font-weight: 600;
 }
 
 #view-button-next:hover {
-    background-color: #6A2AF0;
+    background-color: #8B5CF6;
 }
 
 #view-button-back:disabled,
 #view-button-next:disabled,
 #view-button-cancel:disabled {
-    background-color: #17151F;
-    border-color: #262238;
+    background-color: #1C1A23;
+    border-color: #2C2A36;
     color: #6E6A80;
 }
 
@@ -80,15 +90,15 @@
 QComboBox {
     min-height: 34px;
     padding: 0 12px;
-    border: 1px solid #2E2843;
-    border-radius: 10px;
-    background-color: #1A1726;
-    color: #EEECF6;
+    border: 1px solid #34323F;
+    border-radius: 4px;
+    background-color: #1F1D27;
+    color: #ECEAF3;
 }
 
 QComboBox:hover,
 QComboBox:focus {
-    border-color: #7C46F3;
+    border-color: #8B5CF6;
 }
 
 QComboBox::drop-down {
@@ -97,10 +107,10 @@ QComboBox::drop-down {
 }
 
 QComboBox QAbstractItemView {
-    border: 1px solid #2E2843;
-    background-color: #1A1726;
-    color: #EEECF6;
-    selection-background-color: #3A2A66;
+    border: 1px solid #34323F;
+    background-color: #1F1D27;
+    color: #ECEAF3;
+    selection-background-color: #3B2A6B;
     selection-color: #FFFFFF;
     outline: 0;
 }
@@ -108,28 +118,28 @@ QComboBox QAbstractItemView {
 QPushButton {
     min-height: 32px;
     padding: 0 16px;
-    border: 1px solid #3A3450;
-    border-radius: 10px;
+    border: 1px solid #3A3846;
+    border-radius: 4px;
     background-color: transparent;
-    color: #EEECF6;
+    color: #ECEAF3;
 }
 
 QPushButton:hover {
-    background-color: #2A2440;
+    background-color: #2A2833;
 }
 
 QPushButton:pressed {
-    background-color: #3A2A66;
+    background-color: #3B2A6B;
 }
 
 QPushButton:disabled {
-    border-color: #262238;
+    border-color: #2C2A36;
     color: #6E6A80;
 }
 
 QRadioButton,
 QCheckBox {
-    color: #EEECF6;
+    color: #ECEAF3;
     spacing: 10px;
 }
 
@@ -137,27 +147,27 @@ QLineEdit,
 QSpinBox {
     min-height: 32px;
     padding: 0 10px;
-    border: 1px solid #2E2843;
-    border-radius: 10px;
-    background-color: #15131F;
-    color: #EEECF6;
-    selection-background-color: #5B18E5;
+    border: 1px solid #34323F;
+    border-radius: 4px;
+    background-color: #25232E;
+    color: #ECEAF3;
+    selection-background-color: #7C3AED;
 }
 
 QLineEdit:focus,
 QSpinBox:focus {
-    border-color: #7C46F3;
+    border-color: #8B5CF6;
 }
 
 QTreeView,
 QListView,
 QTableView {
-    border: 1px solid #2E2843;
-    border-radius: 12px;
-    background-color: #1A1726;
-    alternate-background-color: #1C1929;
-    color: #EEECF6;
-    selection-background-color: #3A2A66;
+    border: 1px solid #34323F;
+    border-radius: 6px;
+    background-color: #1F1D27;
+    alternate-background-color: #1F1D27;
+    color: #ECEAF3;
+    selection-background-color: #3B2A6B;
     selection-color: #FFFFFF;
     outline: 0;
 }
@@ -165,9 +175,9 @@ QTableView {
 QHeaderView::section {
     padding: 6px 10px;
     border: 0;
-    border-bottom: 1px solid #2E2843;
-    background-color: #1C1929;
-    color: #8C86A3;
+    border-bottom: 1px solid #34323F;
+    background-color: #1F1D27;
+    color: #9A96A8;
     font-weight: 600;
 }
 
@@ -180,11 +190,11 @@ QScrollBar:vertical {
 QScrollBar::handle:vertical {
     min-height: 32px;
     border-radius: 4px;
-    background-color: #3A3450;
+    background-color: #3A3846;
 }
 
 QScrollBar::handle:vertical:hover {
-    background-color: #5B4C86;
+    background-color: #5E5A6E;
 }
 
 QScrollBar::add-line:vertical,
@@ -193,4 +203,19 @@ QScrollBar::add-page:vertical,
 QScrollBar::sub-page:vertical {
     height: 0;
     background: transparent;
+}
+
+QGroupBox {
+    border: 1px solid #2C2A36;
+    border-radius: 6px;
+    margin-top: 18px;
+    padding: 10px;
+    background-color: #1C1A23;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    color: #FFFFFF;
+    font-weight: 600;
 }

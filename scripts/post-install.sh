@@ -37,7 +37,14 @@ rm -f /usr/local/bin/choutes-live-setup \
 # the installation.
 # No desktop (System page): no login screen and no Plasma Setup; the first account is made in the
 # text console at the first start (choutes-first-account). KDE Plasma stays installed.
-if grep -qx 'desktop=none' /var/lib/choutes/installer-choices.conf 2>/dev/null; then
+# Pack 321: the account is made in ChoutesOS Setup (Account step, directive §9.8, §39: local account only);
+# the first start must not ask again.
+first_user="$(awk -F: '$3 >= 1000 && $3 < 60000 {print $1; exit}' /etc/passwd)"
+if [ -n "${first_user}" ]; then
+  systemctl disable plasma-setup.service choutes-first-start.service choutes-first-account.service >/dev/null 2>&1 || true
+  rm -f /var/lib/choutes/first-start
+  echo "The account ${first_user} was made in ChoutesOS Setup; the first start does not ask again."
+elif grep -qx 'desktop=none' /var/lib/choutes/installer-choices.conf 2>/dev/null; then
   systemctl disable sddm.service >/dev/null 2>&1 || true
   systemctl set-default multi-user.target
   if ! systemctl enable choutes-first-account.service; then
