@@ -194,6 +194,7 @@ SetupPage {
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: parent.modelData.label
+                        horizontalAlignment: Text.AlignLeft     // names in Arabic, Persian or Hebrew start on the left too
                         color: "#F3F3F7"
                         font.family: "Inter"
                         font.pixelSize: 14
