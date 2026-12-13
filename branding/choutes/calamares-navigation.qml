@@ -45,7 +45,7 @@ Rectangle {
         bar.launches++;
         shared.setValue("launch", tool + "-" + Date.now() + "-" + bar.launches);
         shared.sync();
-        tools.open = false;
+        bar.toolsOpen = false;
     }
     function plain(text) {
         return String(text).replace(/&&/g, "\u0001").replace(/&/g, "").replace(/\u0001/g, "&")
@@ -103,7 +103,10 @@ Rectangle {
         }
     }
 
-    // Tools of the installation medium: a labelled button and a small menu above it.
+    // Tools of the installation medium: a labelled button; the tools open beside it, inside this bar.
+    // Pack 336: the menu was drawn above the button, outside this bar, where Calamares does not show it (clicking
+    // Tools showed nothing). The tools are now a row of buttons in the bar itself.
+    property bool toolsOpen: false
     Rectangle {
         id: toolsButton
         anchors.left: parent.left
@@ -113,77 +116,60 @@ Rectangle {
         width: toolsRow.implicitWidth + 28
         height: 40
         radius: 10
-        color: toolsArea.containsMouse || tools.open ? "#17171F" : "transparent"
+        color: toolsArea.containsMouse || bar.toolsOpen ? "#17171F" : "transparent"
         border.width: 1
-        border.color: tools.open ? "#8B5CF6" : "#22222D"
+        border.color: bar.toolsOpen ? "#8B5CF6" : "#22222D"
         Row {
             id: toolsRow
             anchors.centerIn: parent
             spacing: 8
-            Glyph { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; kind: "tools"; tint: "#A2A2B3" }
+            Glyph { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; kind: "tools"; tint: bar.toolsOpen ? "#B79CFF" : "#A2A2B3" }
             Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Tools"); color: "#C9C9D6"; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: bar.toolsOpen ? "‹" : "›"; color: "#8A8AA0"; font.family: "Inter"; font.pixelSize: 15 }
         }
         MouseArea {
             id: toolsArea
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: tools.open = !tools.open
+            onClicked: bar.toolsOpen = !bar.toolsOpen
         }
     }
-    Rectangle {
-        id: tools
-        property bool open: false
-        visible: open && toolsButton.visible
-        anchors.left: toolsButton.left
-        anchors.bottom: toolsButton.top
-        anchors.bottomMargin: 8
-        width: 250
-        height: toolList.implicitHeight + 12
-        radius: 12
-        color: "#1C1C26"
-        border.width: 1
-        border.color: "#2A2A36"
-        Column {
-            id: toolList
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 6
-            Repeater {
-                model: [
-                    { "tool": "browser", "label": qsTr("Web browser"), "glyph": "globe", "ok": bar.online },
-                    { "tool": "gparted", "label": qsTr("Partition editor (GParted)"), "glyph": "disk", "ok": bar.beforeInstall },
-                    { "tool": "terminal", "label": qsTr("Terminal"), "glyph": "checklist", "ok": true }
-                ]
-                Rectangle {
-                    width: toolList.width
-                    height: 38
-                    radius: 8
-                    opacity: modelData.ok ? 1 : 0.4
-                    color: rowArea.containsMouse && modelData.ok ? "#2A2A36" : "transparent"
-                    Row {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 10
-                        Glyph { width: 16; height: 16; kind: modelData.glyph; tint: "#B79CFF"; anchors.verticalCenter: parent.verticalCenter }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label + (modelData.tool === "browser" && !bar.online ? qsTr(" (needs the internet)") : "")
-                            color: "#F3F3F7"
-                            font.family: "Inter"
-                            font.pixelSize: 13
-                        }
-                    }
-                    MouseArea {
-                        id: rowArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: modelData.ok
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.launch(modelData.tool)
-                    }
+    Row {
+        id: toolChips
+        anchors.left: toolsButton.right
+        anchors.leftMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 8
+        visible: bar.toolsOpen && toolsButton.visible
+        Repeater {
+            model: [
+                { "tool": "browser", "label": bar.online ? qsTr("Web browser") : qsTr("Web browser (needs the internet)"), "glyph": "globe", "ok": bar.online },
+                { "tool": "gparted", "label": qsTr("Partition editor"), "glyph": "disk", "ok": bar.beforeInstall },
+                { "tool": "terminal", "label": qsTr("Terminal"), "glyph": "checklist", "ok": true }
+            ]
+            Rectangle {
+                height: 40
+                width: chipRow.implicitWidth + 26
+                radius: 10
+                opacity: modelData.ok ? 1 : 0.4
+                color: chipArea.containsMouse && modelData.ok ? "#2A2A36" : "#1C1C26"
+                border.width: 1
+                border.color: "#2A2A36"
+                Row {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Glyph { width: 16; height: 16; kind: modelData.glyph; tint: "#B79CFF"; anchors.verticalCenter: parent.verticalCenter }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.label; color: "#F3F3F7"; font.family: "Inter"; font.pixelSize: 13 }
+                }
+                MouseArea {
+                    id: chipArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: modelData.ok
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: bar.launch(modelData.tool)
                 }
             }
         }

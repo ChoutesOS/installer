@@ -759,7 +759,7 @@ Rectangle {
                             height: 38
                             echoMode: reveal.shown ? TextInput.Normal : TextInput.Password
                             placeholderText: qsTr("Password of %1").arg(ItemUniqueName)
-                            rightPadding: 40
+                            rightPadding: 60
                             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                             onAccepted: row.join()
                             Item {
@@ -767,14 +767,16 @@ Rectangle {
                                 property bool shown: false
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 38
+                                width: 56
                                 height: 38
-                                LineIcon {
+                                // Pack 336: a ChoutesOS text switch (Show / Hide) instead of an eye picture.
+                                Text {
                                     anchors.centerIn: parent
-                                    kind: reveal.shown ? "eye-off" : "eye"
-                                    tint: revealArea.containsMouse ? "#FFFFFF" : "#A2A2B3"
-                                    width: 20
-                                    height: 20
+                                    text: reveal.shown ? qsTr("Hide") : qsTr("Show")
+                                    color: revealArea.containsMouse ? "#FFFFFF" : "#B79CFF"
+                                    font.family: "Inter"
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
                                 }
                                 MouseArea {
                                     id: revealArea

@@ -19,6 +19,10 @@ Rectangle {
     readonly property var stages: [qsTr("Region"), qsTr("Network"), qsTr("Disk"), qsTr("Account"),
                                    qsTr("Privacy"), qsTr("Desktop"), qsTr("Install")]
 
+    // Pack 336: the stage of each page by its place in settings.conf (welcomeq, localeq, keyboardq, network,
+    // partition, usersq, privacy, desktop, summaryq, the installation, finishedq). The names of the pages were not
+    // reliable (no stage was marked as done); 7 = everything done (the last page ticks every stage).
+    readonly property var stageAt: [0, 0, 0, 1, 2, 3, 4, 5, 6, 6, 7]
     function stageOf(name) {
         var n = String(name).toLowerCase().replace(/&/g, "");
         if (n.indexOf("network") >= 0 || n.indexOf("internet") >= 0) return 1;
@@ -26,10 +30,13 @@ Rectangle {
         if (n.indexOf("user") >= 0 || n.indexOf("account") >= 0) return 3;
         if (n.indexOf("privacy") >= 0) return 4;
         if (n.indexOf("desktop") >= 0) return 5;
-        if (n.indexOf("summary") >= 0 || n.indexOf("install") >= 0 || n.indexOf("finish") >= 0 || n.indexOf("ready") >= 0) return 6;
+        if (n.indexOf("summary") >= 0 || n.indexOf("install") >= 0 || n.indexOf("ready") >= 0) return 6;
+        if (n.indexOf("finish") >= 0 || n.indexOf("done") >= 0) return 7;
         return 0;
     }
-    readonly property int stage: current >= 0 && current < names.count && names.itemAt(current) ? stageOf(names.itemAt(current).name) : 0
+    readonly property int stage: current >= 0 && current < stageAt.length && (names.count === 0 || names.count === stageAt.length)
+                                 ? stageAt[current]
+                                 : (current >= 0 && current < names.count && names.itemAt(current) ? stageOf(names.itemAt(current).name) : 0)
 
     Repeater {
         id: names

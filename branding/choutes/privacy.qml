@@ -70,7 +70,7 @@ SetupPage {
         readonly property real cellH: Math.min(250, (height - spacing) / 2)
         Fact {
             width: grid.cellW; height: grid.cellH
-            glyph: "eye-off"
+            glyph: "shield"
             heading: qsTr("Nothing is collected")
             text: qsTr("No usage data, no crash reports and no list of your devices leave this computer. A report is made only when you ask for one, and you read it before you share it.")
         }
