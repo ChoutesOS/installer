@@ -8,7 +8,7 @@
   <a href="https://sociabuzz.com/choutesproject/tribe"><b>Donate</b></a>
 </p>
 
-# choutes-calamares-config
+# installer-config
 
 Configuration, branding, and slideshow for the [Calamares](https://calamares.io) installer used by ChoutesOS.
 
@@ -25,7 +25,7 @@ This configuration is used by the installer of ChoutesOS 2026.11.06, the first r
 | `scripts/` | Steps that run inside the new system (boot configuration, hardware setup, boot menu for other operating systems, root lock, Btrfs snapshots, application verification) |
 | `branding/choutes/` | Calamares branding: logo, icon, colours, stylesheet, the sidebar, navigation bar, and Network page (QML), and the slideshow |
 
-The files are packaged as `choutes-calamares-config` by [choutes-pkgs](https://github.com/Choutes-Project/choutes-pkgs), which pins an exact commit of this repository.
+The files are packaged as `installer-config` by [ChoutesOS/packages](https://github.com/ChoutesOS/packages), which pins an exact commit of this repository.
 
 ## Defaults
 
