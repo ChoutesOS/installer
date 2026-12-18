@@ -2,14 +2,13 @@
 # Runs inside the new system after /etc/default/grub is written.
 # The GRUB menu stays hidden on computers with only ChoutesOS. When os-prober finds
 # another operating system, for example Windows, the menu is shown so it can be chosen.
-# The modern ChoutesOS kernel (x86-64-v3 processors, installed online) becomes the default
-# entry when it is installed; otherwise the ChoutesOS LTS kernel stays the default.
+# The ChoutesOS kernel (linux-choutes) is the default entry.
 set -u
 
 grub=/etc/default/grub
 [ -f "${grub}" ] || exit 0
 
-for k in choutesos-modern choutesos-lts linux-lts; do
+for k in linux-choutes; do
   if [ -f "/boot/vmlinuz-${k}" ]; then
     sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-${k}'|" "${grub}"
     echo "Default kernel: ${k}"

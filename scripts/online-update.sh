@@ -5,8 +5,7 @@
 # files are made. The main applications (ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, and
 # more, pack 230) are on the installation medium and come with the system; the others are installed
 # now or after the installation, as chosen on the System page (apps=now|later).
-# The kernel is the ChoutesOS kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
-# LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
+# The kernel is the ChoutesOS kernel of the medium (linux-choutes, the only kernel). Laptops also get Snapshot (camera).
 # Without the internet, ChoutesOS is installed as it is on the medium (with the kernel of the
 # medium); the other Flatpak applications are then installed by choutes-flatpak-apps.service at the
 # first start with the internet, and Software offers the updates. Never fails the installation.

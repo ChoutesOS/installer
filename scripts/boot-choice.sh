@@ -73,7 +73,7 @@ for uki in "${esp}"/EFI/Linux/choutes-*.efi; do
   k="$(basename "${uki}" .efi)"; k="${k#choutes-}"
   [[ -f "/etc/mkinitcpio.d/${k}.preset" ]] || rm -f "${uki}"
 done
-for k in choutesos-modern choutesos-lts linux-lts linux; do
+for k in linux-choutes linux-choutes-previous; do
   if [[ -f "${esp}/EFI/Linux/choutes-${k}.efi" ]]; then
     sed -i "s|^default .*|default choutes-${k}.efi|" "${esp}/loader/loader.conf" 2>/dev/null
     break
@@ -106,7 +106,7 @@ timeout=0
 install -d -m 755 "${esp}/loader"
 cat > "${esp}/loader/loader.conf" <<LOADER
 # ChoutesOS: the menu stays hidden; hold Space while the computer starts to see it.
-default choutes-linux-lts.efi
+default choutes-linux-choutes.efi
 timeout ${timeout}
 console-mode keep
 editor no
