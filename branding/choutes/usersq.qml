@@ -111,7 +111,7 @@ SetupPage {
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
-            width: field.secret ? 54 : (field.good ? 22 : 0)
+            width: field.secret ? 30 : (field.good ? 22 : 0)
             height: 30
             Glyph {
                 anchors.centerIn: parent
@@ -127,15 +127,8 @@ SetupPage {
                 visible: field.secret
                 radius: 8
                 color: eyeArea.containsMouse ? "#24242F" : "transparent"
-                // Pack 336: a ChoutesOS text switch (Show / Hide) instead of an eye picture.
-                Text {
-                    anchors.centerIn: parent
-                    text: field.shown ? qsTr("Hide") : qsTr("Show")
-                    color: eyeArea.containsMouse ? "#FFFFFF" : "#B79CFF"
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
-                }
+                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign, not text and not Raye's eye.
+                Glyph { anchors.centerIn: parent; width: 18; height: 18; kind: field.shown ? "conceal" : "reveal"; tint: eyeArea.containsMouse ? "#FFFFFF" : "#B79CFF" }
                 MouseArea {
                     id: eyeArea
                     anchors.fill: parent

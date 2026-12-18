@@ -1,6 +1,6 @@
 /*
     ChoutesOS Setup: line pictures drawn as vectors (no icon theme needed): globe, clock, keyboard, wifi, disk,
-    user, shield, desktop, checklist, check, download, lock, cable, medium, warning, eye, eye-off, tools.
+    user, shield, desktop, checklist, check, download, lock, cable, medium, warning, eye, eye-off, reveal, conceal, tools.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -68,6 +68,11 @@ Canvas {
         } else if (k === "eye" || k === "eye-off") {
             c.beginPath(); c.moveTo(2.5, 12); c.quadraticCurveTo(12, 3, 21.5, 12); c.quadraticCurveTo(12, 21, 2.5, 12); c.stroke(); circle(12, 12, 3);
             if (k === "eye-off") line([5, 19, 19, 5]);
+        } else if (k === "reveal" || k === "conceal") {
+            // Pack 338 (B19/B20): the ChoutesOS show/hide sign, drawn for ChoutesOS: the pill of the ChoutesOS logo with a
+            // dot (show the password) or with a stroke through it (hide it). Not an eye picture of another project.
+            rrect(2.5, 7, 19, 10, 5); circle(12, 12, 2.2, true);
+            if (k === "conceal") line([4.5, 19.5, 19.5, 4.5]);
         } else if (k === "tools") {
             c.beginPath(); c.moveTo(14.5, 6.5); c.arc(17, 7, 3.6, Math.PI * 1.05, Math.PI * 2.75); c.stroke(); line([14.6, 9.4, 5, 19]);
         } else if (k === "sparkle") {

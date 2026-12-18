@@ -1,7 +1,7 @@
 /*
     ChoutesOS Setup, Installing (the slideshow of Calamares, without slides). The ChoutesOS logo in a turning
-    ring, "Installing ChoutesOS", and the five stages of the installation with a tick for each stage that is
-    done: Copying ChoutesOS, the ChoutesOS kernel for this processor, the newest updates, the apps, finishing.
+    ring, "Installing ChoutesOS", and the three stages of the installation with a tick for each stage that is
+    done: Copying ChoutesOS, the ChoutesOS kernel and drivers, finishing (offline, pack 338).
     The stage and the line under it come from what the installer writes to /run/choutes-install-status.conf.
     The progress bar, its message and the log button under this page are Calamares' own (stylesheet.qss).
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,9 +27,8 @@ Presentation {
         function stageOf(text) {
             var s = String(text).toLowerCase();
             if (s === "") return 0;
-            if (s.indexOf("finish") >= 0 || s.indexOf("applications are installed") >= 0 || s.indexOf("after the installation") >= 0) return 4;
-            if (s.indexOf("application") >= 0 || s.indexOf("flathub") >= 0) return 3;
-            if (s.indexOf("update") >= 0) return 2;
+            // Pack 338: the installation is offline (VBUG-08): copying, the kernel and drivers, finishing.
+            if (s.indexOf("finish") >= 0 || s.indexOf("boot") >= 0 || s.indexOf("initramfs") >= 0 || s.indexOf("after the installation") >= 0) return 2;
             if (s.indexOf("kernel") >= 0 || s.indexOf("nvidia") >= 0 || s.indexOf("driver") >= 0) return 1;
             return slide.reached;
         }
@@ -47,10 +46,8 @@ Presentation {
         }
         readonly property var steps: [
             { "label": qsTr("Copying ChoutesOS"), "detail": qsTr("The system, the desktop and the everyday apps") },
-            { "label": qsTr("Installing the ChoutesOS kernel"), "detail": qsTr("Chosen for this processor, from this installation medium") },
-            { "label": qsTr("Getting the newest updates"), "detail": qsTr("Only when you chose to install online") },
-            { "label": qsTr("Installing your apps"), "detail": qsTr("From Flathub, when you are online") },
-            { "label": qsTr("Finishing"), "detail": qsTr("Start-up files and the first restart") }
+            { "label": qsTr("Installing the ChoutesOS kernel"), "detail": qsTr("With the drivers for this computer, from this installation medium") },
+            { "label": qsTr("Finishing"), "detail": qsTr("Start-up files and the first restart. Nothing is downloaded.") }
         ]
 
         SetupPage {

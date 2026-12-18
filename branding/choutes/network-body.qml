@@ -194,6 +194,14 @@ Rectangle {
                 if (kind === "eye-off") {
                     c.beginPath(); c.moveTo(5, 19); c.lineTo(19, 5); c.stroke();
                 }
+            } else if (kind === "reveal" || kind === "conceal") {
+                // Pack 338 (B19/B20): the ChoutesOS show/hide sign (the pill of the logo with a dot; stroked through: hide).
+                c.lineWidth = 1.8;
+                c.beginPath(); c.roundedRect(2.5, 7, 19, 10, 5, 5); c.stroke();
+                c.beginPath(); c.arc(12, 12, 2.2, 0, Math.PI * 2); c.fill();
+                if (kind === "conceal") {
+                    c.beginPath(); c.moveTo(4.5, 19.5); c.lineTo(19.5, 4.5); c.stroke();
+                }
             } else if (kind === "cable") {
                 // Network cable: plug and cord.
                 c.beginPath(); c.roundedRect(7, 3, 10, 9, 2, 2); c.stroke();
@@ -759,7 +767,7 @@ Rectangle {
                             height: 38
                             echoMode: reveal.shown ? TextInput.Normal : TextInput.Password
                             placeholderText: qsTr("Password of %1").arg(ItemUniqueName)
-                            rightPadding: 60
+                            rightPadding: 40
                             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                             onAccepted: row.join()
                             Item {
@@ -767,16 +775,15 @@ Rectangle {
                                 property bool shown: false
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 56
+                                width: 38
                                 height: 38
-                                // Pack 336: a ChoutesOS text switch (Show / Hide) instead of an eye picture.
-                                Text {
+                                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign, not text and not Raye's eye.
+                                LineIcon {
                                     anchors.centerIn: parent
-                                    text: reveal.shown ? qsTr("Hide") : qsTr("Show")
-                                    color: revealArea.containsMouse ? "#FFFFFF" : "#B79CFF"
-                                    font.family: "Inter"
-                                    font.pixelSize: 12
-                                    font.weight: Font.DemiBold
+                                    kind: reveal.shown ? "conceal" : "reveal"
+                                    tint: revealArea.containsMouse ? "#FFFFFF" : "#B79CFF"
+                                    width: 20
+                                    height: 20
                                 }
                                 MouseArea {
                                     id: revealArea
