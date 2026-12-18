@@ -777,7 +777,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 38
                                 height: 38
-                                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign, not text and not Raye's eye.
+                                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign (its own drawing), not text.
                                 LineIcon {
                                     anchors.centerIn: parent
                                     kind: reveal.shown ? "conceal" : "reveal"

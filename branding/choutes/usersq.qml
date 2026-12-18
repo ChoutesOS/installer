@@ -127,7 +127,7 @@ SetupPage {
                 visible: field.secret
                 radius: 8
                 color: eyeArea.containsMouse ? "#24242F" : "transparent"
-                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign, not text and not Raye's eye.
+                // Pack 338 (B19/B20): the graphical ChoutesOS show/hide sign (its own drawing), not text.
                 Glyph { anchors.centerIn: parent; width: 18; height: 18; kind: field.shown ? "conceal" : "reveal"; tint: eyeArea.containsMouse ? "#FFFFFF" : "#B79CFF" }
                 MouseArea {
                     id: eyeArea
