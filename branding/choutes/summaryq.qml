@@ -185,9 +185,8 @@ SetupPage {
                 heading: qsTr("ChoutesOS for this computer")
                 Line {
                     label: qsTr("Kernel")
-                    value: page.level === "v3"
-                           ? qsTr("ChoutesOS Modern, chosen for this processor (x86-64-v3); installed from this medium")
-                           : qsTr("ChoutesOS LTS, chosen for this processor; installed from this medium")
+                    // VBUG-08: one kernel (linux-choutes) for every processor.
+                    value: qsTr("The ChoutesOS kernel (linux-choutes); installed from this medium")
                 }
                 Line { label: qsTr("Browser"); value: qsTr("Helium, the default browser, preinstalled") }
                 Line {

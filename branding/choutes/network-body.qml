@@ -1,9 +1,9 @@
 /*
     ChoutesOS Setup, Network (notesqml@network). At the top the state of the connection and the choice
     Online / Offline; under it the Wi-Fi networks (Plasma network management QML module; networks are joined by
-    choutes-wifi-join, a root service of the installation medium). Online installs the newest updates with
-    ChoutesOS; offline installs the versions of the installation medium (the ChoutesOS kernels are on the
-    medium too), after a warning.
+    choutes-wifi-join, a root service of the installation medium). The installation is offline either way
+    (VBUG-08): everything, the one ChoutesOS kernel included, comes from the installation medium; a connection
+    is only used after the first start.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -19,7 +19,7 @@ Rectangle {
 
     // "offline" or "online": what the user chose on this page.
     property string mode: "online"
-    // The kernel follows the processor (online-update.sh); there is no Kernel page.
+    // One kernel for every processor, from the medium; there is no Kernel page.
     // The warning before an offline installation.
     property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
@@ -45,7 +45,7 @@ Rectangle {
         location: "file:///run/choutes-installer.conf"
     }
     function publish() {
-        shared.setValue("networkPending", page.mode === "online" && !page.online)
+        shared.setValue("networkPending", false)   // VBUG-08: a connection never holds up the offline installation
         shared.setValue("mode", page.mode)      // read by online-update.sh
         shared.sync()
     }
@@ -53,8 +53,8 @@ Rectangle {
     onOnlineChanged: publish()
     Component.onCompleted: publish()
 
-    // The processor level, written by choutes-install: x86-64-v3 processors use the modern kernel,
-    // which is downloaded during the installation, so they cannot install offline.
+    // The processor level, written by choutes-install. Since ChoutesOS 27 there is one kernel (linux-choutes) for
+    // every processor, on the medium; nothing depends on the level any more (VBUG-08).
     Settings {
         id: cpuInfo
         location: "file:///run/choutes-cpu.conf"
@@ -334,8 +334,8 @@ Rectangle {
             Text {
                 width: parent.width
                 text: page.mode === "offline"
-                      ? qsTr("Only the versions on this installation medium are installed. Updates come later.")
-                      : page.online ? qsTr("The newest fixes and improvements are installed together with ChoutesOS.")
+                      ? qsTr("ChoutesOS installs from this installation medium. Connect later for updates and apps.")
+                      : page.online ? qsTr("ChoutesOS still installs from this installation medium. The connection is used after the first start.")
                       : qsTr("Choose a Wi-Fi network below, or plug in a network cable.")
                 color: "#A2A2B3"
                 font.family: "Inter"
@@ -381,10 +381,7 @@ Rectangle {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (modelData.key === "offline" && page.mode !== "offline")
-                                    page.askOffline = true;
-                                else
-                                    page.mode = modelData.key;
+                                page.mode = modelData.key;   // VBUG-08: offline is the same installation, no warning
                             }
                         }
                     }
@@ -429,7 +426,7 @@ Rectangle {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("The ChoutesOS kernel for this processor is installed from the medium too. Connect any time later and Settings > ChoutesOS Update brings everything up to date.")
+                text: qsTr("The ChoutesOS kernel and its drivers are on the medium too. Connect any time later and Settings > ChoutesOS Update brings everything up to date.")
                 color: "#A2A2B3"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -873,7 +870,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: page.modernCpu ? qsTr("This processor needs the internet") : qsTr("Install without the internet?")
+                    text: qsTr("Install without the internet?")
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 18
@@ -882,7 +879,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Offline, ChoutesOS is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.")
+                    text: qsTr("ChoutesOS installs from this installation medium either way. Updates come after the first start.")
                     color: "#A2A2B3"
                     font.family: "Inter"
                     font.pixelSize: 13

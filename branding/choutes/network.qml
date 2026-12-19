@@ -7,7 +7,7 @@ import QtQuick
 SetupPage {
     picture: "wifi"
     title: qsTr("Connect to the internet")
-    subtitle: qsTr("Online, ChoutesOS is installed with the newest updates. Offline works too.")
+    subtitle: qsTr("Optional: ChoutesOS installs from this installation medium. A connection is used after the first start.")
     Loader {
         anchors.fill: parent
         source: "network-body.qml"
