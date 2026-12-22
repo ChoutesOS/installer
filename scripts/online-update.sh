@@ -1,15 +1,9 @@
 #!/usr/bin/bash
-# Online installation: the new system gets the newest Choutes Project updates (Choutes Project and
-# Arch together, the same system update as Software), the Choutes Project kernel that suits the
-# processor, and the other Flatpak applications of Choutes Project from Flathub, before its boot
-# files are made. The main applications (ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, and
-# more, pack 230) are on the installation medium and come with the system; the others are installed
-# now or after the installation, as chosen on the System page (apps=now|later).
-# The kernel is the Choutes Project kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
-# LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
-# Without the internet, Choutes Project is installed as it is on the medium (with the kernel of the
-# medium); the other Flatpak applications are then installed by choutes-flatpak-apps.service at the
-# first start with the internet, and Software offers the updates. Never fails the installation.
+# Online installation (the only one: the medium has the installer, not the system): every package of
+# Choutes Project from the internet (the list of the medium), the newest updates (the same system update as
+# Software), the Choutes Project kernel linux-choutes, and the Flatpak applications of Choutes Project from
+# Flathub, now or after the installation as chosen on the System page (apps=now|later). Without the internet
+# the installation stops with a message.
 set -u
 root="${1:-}"
 [[ -n "${root}" && -d "${root}" ]] || { echo "online-update: no target root"; exit 0; }
@@ -88,10 +82,11 @@ UNIT
   echo "online-update: the other Flatpak applications are installed at the first start with the internet"
 }
 
+# The installation medium has only the installer: Choutes Project itself comes from the internet, so an
+# installation without it cannot go on (the Network page keeps Next off until the computer is online).
 if (( online == 0 )); then
-  later
-  echo "online-update: the updates come later in Software"
-  exit 0
+  echo "online-update: no internet connection; Choutes Project is installed from the internet" >&2
+  exit 1
 fi
 
 # Name resolution inside the new system: the same as the live system (same network).
@@ -119,6 +114,26 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
     || echo "online-update: the package keyring could not be prepared"
 fi
 
+# Choutes Project from the internet: every package of the system (the list of the medium, written by the
+# image build), then the packages that are not in any repository (AUR, on the medium in /opt/choutes-local).
+# Fails the installation when it cannot be done: a system without them is not Choutes Project.
+mapfile -t pkgs < <(grep -v -e '^#' -e '^$' /usr/share/choutes/install-packages.txt)
+(( ${#pkgs[@]} > 0 )) || { echo "online-update: the package list of the medium is missing" >&2; exit 1; }
+status "Downloading and installing Choutes Project"
+ok=0
+for attempt in 1 2 3; do
+  # choutes-mirrorlist of the medium is replaced by the one of choutes-release.
+  if chroot "${root}" pacman -Syu --needed --noconfirm --overwrite /etc/pacman.d/choutes-mirrorlist "${pkgs[@]}"; then ok=1; break; fi
+  echo "online-update: try ${attempt}: Choutes Project could not be downloaded"
+  sleep 15
+done
+(( ok )) || { echo "online-update: Choutes Project could not be installed from the internet" >&2; exit 1; }
+if compgen -G "${root}/opt/choutes-local/*.pkg.tar.zst" >/dev/null; then
+  chroot "${root}" sh -c 'pacman -U --needed --noconfirm /opt/choutes-local/*.pkg.tar.zst' \
+    || { echo "online-update: the packages of the medium could not be installed" >&2; exit 1; }
+fi
+rm -rf "${root}/opt/choutes-local"
+
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   status "Getting the newest updates of Choutes Project"
   if chroot "${root}" /usr/lib/choutes/system-update all; then
@@ -128,23 +143,11 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   fi
 fi
 
-# The kernel chosen on the Kernel page (kernel=modern|lts; Modern only on x86-64-v3 processors, the
-# recommended one when nothing was chosen). Modern also gets the Choutes Project LTS kernel as the
-# fallback in the boot menu. The Arch Linux LTS kernel of the medium is removed when the Choutes
-# Project kernel is installed; it stays when the download failed, so the system always starts.
-kernel="$(sed -n 's/^kernel=//p' /run/choutes-installer.conf 2>/dev/null | tail -n 1)"
-v3=0; grep -qx 'level=v3' /run/choutes-cpu.conf 2>/dev/null && v3=1
-if [[ "${kernel}" != "lts" && "${kernel}" != "modern" ]]; then
-  kernel=lts; (( v3 )) && kernel=modern
-fi
-[[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
-if [[ "${kernel}" == "modern" ]]; then
-  kmain=(linux-choutesproject linux-choutesproject-lts)
-  status "Installing the Modern Choutes Project kernel"
-else
-  kmain=(linux-choutesproject-lts)
-  status "Installing the LTS Choutes Project kernel"
-fi
+# The Choutes Project kernel (one kernel, linux-choutes); the Arch Linux LTS kernel of the medium is removed
+# when it is installed, and stays when the download failed, so the system always starts.
+kernel=choutes
+kmain=(linux-choutes)
+status "Installing the Choutes Project kernel"
 first="${kmain[0]}"
 # Pack 235: the kernel on its own first, its headers in their own step (a header package that could
 # not be downloaded kept the kernel away); a kernel package without its startup files is installed
@@ -191,7 +194,7 @@ if (( complete )); then
     rm -f "${root}/boot/vmlinuz-linux-lts" "${root}/boot/initramfs-linux-lts.img" "${root}/boot/initramfs-linux-lts-fallback.img"
   fi
   install -d -m 755 "${root}/var/lib/choutes"
-  if [[ "${kernel}" == "modern" ]]; then echo choutes; else echo lts; fi > "${root}/var/lib/choutes/kernel"
+  echo choutes > "${root}/var/lib/choutes/kernel"
 else
   echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
 fi

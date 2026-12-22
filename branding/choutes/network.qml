@@ -1011,9 +1011,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: page.modernCpu
-                          ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
-                          : qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                    text: qsTr("Choutes Project is installed from the internet: this medium has only the installer. Please connect with Wi-Fi or a network cable to continue.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -1027,7 +1025,7 @@ Rectangle {
                     PageButton {
                         label: qsTr("Stay Offline Anyway")
                         danger: true
-                        visible: !page.modernCpu
+                        visible: false   // online installation only: the medium has the installer, not the system
                         onActivated: {
                             page.askOffline = false;
                             page.mode = "offline";

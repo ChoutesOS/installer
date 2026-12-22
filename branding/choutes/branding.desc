@@ -15,10 +15,9 @@ navigation: qml
 strings:
     productName:         Choutes Project
     shortProductName:    Choutes Project
-    # The version of the installation medium (YYYY.MM.DD); the image build adds it to
-    # os-release as VERSION_ID.
-    version:             "${VERSION_ID}"
-    shortVersion:        "${VERSION_ID}"
+    # No version on the installation medium: the installed system gets it from choutes-release (online).
+    version:             ""
+    shortVersion:        ""
     versionedName:       "Choutes Project"
     shortVersionedName:  "Choutes Project"
     bootloaderEntryName: Choutes
