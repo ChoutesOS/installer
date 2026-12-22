@@ -133,6 +133,10 @@ if compgen -G "${root}/opt/choutes-local/*.pkg.tar.zst" >/dev/null; then
     || { echo "online-update: the packages of the medium could not be installed" >&2; exit 1; }
 fi
 rm -rf "${root}/opt/choutes-local"
+# The download servers chosen in the installer (shellprocess@choices wrote them before choutes-release was there).
+if [[ -x "${root}/usr/lib/choutes/snapshot-server" ]]; then
+  chroot "${root}" /usr/lib/choutes/snapshot-server || echo "online-update: the server list stays as it is"
+fi
 
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   status "Getting the newest updates of Choutes Project"
