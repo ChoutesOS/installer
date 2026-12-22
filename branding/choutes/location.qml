@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer: Location (module localeq). The time zone (a region, then a city),
+    ChoutesOS installer: Location (module localeq). The time zone (a region, then a city),
     the language of the system, and the formats of dates and numbers. The same look as the other
     pages of the installer. Nothing is looked up online: the time zone is chosen here.
     SPDX-License-Identifier: GPL-3.0-or-later

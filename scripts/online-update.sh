@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Online installation (the only one: the medium has the installer, not the system): every package of
-# Choutes Project from the internet (the list of the medium), the newest updates (the same system update as
-# Software), the Choutes Project kernel linux-choutes, and the Flatpak applications of Choutes Project from
+# ChoutesOS from the internet (the list of the medium), the newest updates (the same system update as
+# Software), the ChoutesOS kernel linux-choutes, and the Flatpak applications of ChoutesOS from
 # Flathub, now or after the installation as chosen on the System page (apps=now|later). Without the internet
 # the installation stops with a message.
 set -u
@@ -34,7 +34,7 @@ later() {
   : > "${root}/var/lib/choutes/flatpak-pending"
   cat > "${root}/usr/lib/choutes/flatpak-apps" <<'APPS'
 #!/usr/bin/bash
-# Choutes Project: installs the Flatpak applications of Choutes Project from Flathub when the
+# ChoutesOS: installs the Flatpak applications of ChoutesOS from Flathub when the
 # installation was made without the internet, or when they were chosen for after the installation.
 # Run by choutes-flatpak-apps.service until it is done; applications already there are left alone.
 set -u
@@ -56,12 +56,12 @@ for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freed
   flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
 done
 rm -f /var/lib/choutes/flatpak-pending
-echo "The Flatpak applications of Choutes Project are installed."
+echo "The Flatpak applications of ChoutesOS are installed."
 APPS
   chmod 755 "${root}/usr/lib/choutes/flatpak-apps"
   cat > "${root}/etc/systemd/system/choutes-flatpak-apps.service" <<'UNIT'
 [Unit]
-Description=Choutes Project: install the other Flatpak applications (after the installation)
+Description=ChoutesOS: install the other Flatpak applications (after the installation)
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/var/lib/choutes/flatpak-pending
@@ -82,10 +82,10 @@ UNIT
   echo "online-update: the other Flatpak applications are installed at the first start with the internet"
 }
 
-# The installation medium has only the installer: Choutes Project itself comes from the internet, so an
+# The installation medium has only the installer: ChoutesOS itself comes from the internet, so an
 # installation without it cannot go on (the Network page keeps Next off until the computer is online).
 if (( online == 0 )); then
-  echo "online-update: no internet connection; Choutes Project is installed from the internet" >&2
+  echo "online-update: no internet connection; ChoutesOS is installed from the internet" >&2
   exit 1
 fi
 
@@ -114,20 +114,20 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
     || echo "online-update: the package keyring could not be prepared"
 fi
 
-# Choutes Project from the internet: every package of the system (the list of the medium, written by the
+# ChoutesOS from the internet: every package of the system (the list of the medium, written by the
 # image build), then the packages that are not in any repository (AUR, on the medium in /opt/choutes-local).
-# Fails the installation when it cannot be done: a system without them is not Choutes Project.
+# Fails the installation when it cannot be done: a system without them is not ChoutesOS.
 mapfile -t pkgs < <(grep -v -e '^#' -e '^$' /usr/share/choutes/install-packages.txt)
 (( ${#pkgs[@]} > 0 )) || { echo "online-update: the package list of the medium is missing" >&2; exit 1; }
-status "Downloading and installing Choutes Project"
+status "Downloading and installing ChoutesOS"
 ok=0
 for attempt in 1 2 3; do
   # choutes-mirrorlist of the medium is replaced by the one of choutes-release.
   if chroot "${root}" pacman -Syu --needed --noconfirm --overwrite /etc/pacman.d/choutes-mirrorlist "${pkgs[@]}"; then ok=1; break; fi
-  echo "online-update: try ${attempt}: Choutes Project could not be downloaded"
+  echo "online-update: try ${attempt}: ChoutesOS could not be downloaded"
   sleep 15
 done
-(( ok )) || { echo "online-update: Choutes Project could not be installed from the internet" >&2; exit 1; }
+(( ok )) || { echo "online-update: ChoutesOS could not be installed from the internet" >&2; exit 1; }
 if compgen -G "${root}/opt/choutes-local/*.pkg.tar.zst" >/dev/null; then
   chroot "${root}" sh -c 'pacman -U --needed --noconfirm /opt/choutes-local/*.pkg.tar.zst' \
     || { echo "online-update: the packages of the medium could not be installed" >&2; exit 1; }
@@ -139,7 +139,7 @@ if [[ -x "${root}/usr/lib/choutes/snapshot-server" ]]; then
 fi
 
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
-  status "Getting the newest updates of Choutes Project"
+  status "Getting the newest updates of ChoutesOS"
   if chroot "${root}" /usr/lib/choutes/system-update all; then
     echo "online-update: the new system is up to date"
   else
@@ -147,11 +147,11 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
   fi
 fi
 
-# The Choutes Project kernel (one kernel, linux-choutes); the Arch Linux LTS kernel of the medium is removed
+# The ChoutesOS kernel (one kernel, linux-choutes); the Arch Linux LTS kernel of the medium is removed
 # when it is installed, and stays when the download failed, so the system always starts.
 kernel=choutes
 kmain=(linux-choutes)
-status "Installing the Choutes Project kernel"
+status "Installing the ChoutesOS kernel"
 first="${kmain[0]}"
 # Pack 235: the kernel on its own first, its headers in their own step (a header package that could
 # not be downloaded kept the kernel away); a kernel package without its startup files is installed
@@ -191,7 +191,7 @@ if (( complete )); then
     if chroot "${root}" pacman -Rdd --noconfirm "${old[@]}"; then
       echo "online-update: ${old[*]} of the medium removed"
     else
-      echo "online-update: ${old[*]} could not be removed; it stays after the Choutes Project kernel"
+      echo "online-update: ${old[*]} could not be removed; it stays after the ChoutesOS kernel"
     fi
   fi
   if ! chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
@@ -200,7 +200,7 @@ if (( complete )); then
   install -d -m 755 "${root}/var/lib/choutes"
   echo choutes > "${root}/var/lib/choutes/kernel"
 else
-  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
+  echo "online-update: the ChoutesOS kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
 fi
 
 # Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.

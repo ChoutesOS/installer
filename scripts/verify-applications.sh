@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Runs inside the new system. Verifies the applications listed in
-# /usr/share/choutes/applications.json (generated from the Choutes Project manifest):
+# /usr/share/choutes/applications.json (generated from the ChoutesOS manifest):
 # Flatpak applications and runtimes in the system installation, and native packages.
 # After an installation without the internet the Flatpak applications are installed at the first
 # start with the internet (/var/lib/choutes/flatpak-pending); only the native packages are checked.

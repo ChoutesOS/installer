@@ -1,6 +1,6 @@
 /*
-    Choutes Project installer, last page. After a successful installation the computer restarts by
-    itself after 15 seconds: the Choutes Project mascot celebrates inside a ring that empties
+    ChoutesOS installer, last page. After a successful installation the computer restarts by
+    itself after 15 seconds: the ChoutesOS mascot celebrates inside a ring that empties
     while the seconds count down. Restart Now restarts at once. When the installation failed,
     nothing restarts: the page says what went wrong, and Close Installer closes it.
     Used by the finishedq module (finishedq.conf: qmlFilename finished).
@@ -85,7 +85,7 @@ Rectangle {
                 }
             }
 
-            // The stick figure of Choutes Project celebrates (a still picture).
+            // The stick figure of ChoutesOS celebrates (a still picture).
             Rectangle {
                 id: mascot
                 anchors.centerIn: parent
@@ -130,7 +130,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: page.failed ? qsTr("Something went wrong")
-                              : qsTr("All set! Choutes Project is ready")
+                              : qsTr("All set! ChoutesOS is ready")
             color: "#FFFFFF"
             font.family: "Inter"
             font.pixelSize: 30

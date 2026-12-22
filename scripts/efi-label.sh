@@ -1,12 +1,12 @@
 #!/usr/bin/bash
 # The entry of the new system in the startup menu of the computer (UEFI): Calamares names it
 # after the boot loader folder (Choutes-Project, without spaces). This adds the same entry
-# with the name "Choutes Project", first in the boot order, and removes the old one only
+# with the name "ChoutesOS", first in the boot order, and removes the old one only
 # after the new one exists. On BIOS computers, and when anything is unexpected, nothing is
 # changed. Never fails the installation.
 set -u
 old_label="Choutes-Project"
-new_label="Choutes Project"
+new_label="ChoutesOS"
 [[ -d /sys/firmware/efi ]] || { echo "efi-label: BIOS computer, nothing to do"; exit 0; }
 command -v efibootmgr >/dev/null 2>&1 || { echo "efi-label: efibootmgr missing"; exit 0; }
 

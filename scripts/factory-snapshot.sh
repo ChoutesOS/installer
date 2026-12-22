@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project installer, last step before the disk is unmounted: a read-only copy of the
+# ChoutesOS installer, last step before the disk is unmounted: a read-only copy of the
 # freshly installed system (subvolume @factory), for Reset System. Only with the layout of the
 # installer (btrfs, the system in the subvolume @); otherwise Reset System is not offered.
 # A copy shares everything with the system until the system changes, so it costs no space at

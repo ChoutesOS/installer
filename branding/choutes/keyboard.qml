@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer: Keyboard (module keyboardq). The layout and its variant, a field
+    ChoutesOS installer: Keyboard (module keyboardq). The layout and its variant, a field
     to try them, and the keyboard model. The same look as the other pages of the installer.
     SPDX-License-Identifier: GPL-3.0-or-later
 */

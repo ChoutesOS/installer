@@ -6,7 +6,7 @@ set -u
 passwd -l root || true
 
 if [ -f /etc/default/grub ]; then
-  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Choutes Project"/' /etc/default/grub
+  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="ChoutesOS"/' /etc/default/grub
   # Detect other installed operating systems, for example Windows.
   if grep -Eq '^#?GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
     sed -i -E 's/^#?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub

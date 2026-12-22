@@ -1,9 +1,9 @@
 /*
-    Choutes Project installer style. The sidebar and the navigation bar are drawn by
+    ChoutesOS installer style. The sidebar and the navigation bar are drawn by
     calamares-sidebar.qml and calamares-navigation.qml, and most pages are QML pages of their
     own (welcome, network, location, keyboard, summary, finished). The rules below give the
     pages made of widgets (Partitions, and the installation itself) the same look: the dark
-    Choutes Project background, rounded fields, and the purple of the other pages.
+    ChoutesOS background, rounded fields, and the purple of the other pages.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 

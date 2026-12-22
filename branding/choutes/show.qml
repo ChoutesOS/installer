@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer: what is shown while the system is installed. No games and no
+    ChoutesOS installer: what is shown while the system is installed. No games and no
     pictures: slow purple waves (as on the login screen, drawn here), the steps of the installation
     with the one that runs now, what the installer is doing at this moment, and short tips in text.
     Light for older computers: the waves are drawn once and only slide; one timer for the tips.
@@ -110,7 +110,7 @@ Presentation {
             return 1;
         }
         readonly property var steps: [
-            { title: "Copying Choutes Project", text: "The system goes onto your disk." },
+            { title: "Copying ChoutesOS", text: "The system goes onto your disk." },
             { title: "Getting the newest updates", text: "Fixes and improvements from today." },
             { title: "The kernel for this computer", text: "Chosen for your processor." },
             { title: "Your applications", text: "The main ones from the medium, the others from Flathub." }
@@ -156,7 +156,7 @@ Presentation {
             width: slide.width - 80
             spacing: 8
             Text {
-                text: "Choutes Project is being installed"
+                text: "ChoutesOS is being installed"
                 color: "#FFFFFF"
                 font.family: "Inter"
                 font.pixelSize: 26
@@ -258,10 +258,10 @@ Presentation {
         // Short tips in text, one at a time.
         property int tip: 0
         readonly property var tips: [
-            "Software keeps Choutes Project and your applications up to date, in one place.",
+            "Software keeps ChoutesOS and your applications up to date, in one place.",
             "Restore Points: if an update goes wrong, go back to how your system was before.",
             "Game Center keeps your games and game launchers together.",
-            "Windows App Support runs many Windows programs on Choutes Project.",
+            "Windows App Support runs many Windows programs on ChoutesOS.",
             "System Health checks your computer and explains in plain words what helps.",
             "Kernel Manager shows which kernel you use and lets you switch.",
             "Need a quiet week? Updates can be paused for up to a month."
