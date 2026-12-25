@@ -144,11 +144,12 @@ def add_recovery_key(device, passphrase, key):
 # would cost every wrong password at the boot screen a few more seconds,
 # once per recovery slot. 1000 is the least cryptsetup takes.
 RECOVERY_ITERATIONS = "1000"
+# the new key goes through a file in /run (tmpfs), never on a disk
+RUN_KEY_FILE = "/run/choutes-recovery-key"
 
 
 def add_key_slot(device, passphrase, key):
-    # the new key goes through a file in /run (tmpfs), never on a disk
-    path = "/run/choutes-recovery-key"
+    path = RUN_KEY_FILE
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
         os.write(fd, key.encode())

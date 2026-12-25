@@ -74,7 +74,8 @@ def test_recovery_key_is_eight_groups_of_six_digits(enc):
     assert all(len(g) == 6 and g.isdigit() for g in groups)
 
 
-def test_recovery_key_opens_the_disk_typed_with_or_without_dashes(enc, monkeypatch):
+def test_recovery_key_opens_the_disk_typed_with_or_without_dashes(enc, monkeypatch, tmp_path):
+    monkeypatch.setattr(enc, "RUN_KEY_FILE", str(tmp_path / "recovery-key"))
     # the boot screen asks for "your 48-digit recovery key": a disk key is
     # the text itself, so the digits alone need their own key slot
     typed = []
@@ -89,7 +90,8 @@ def test_recovery_key_opens_the_disk_typed_with_or_without_dashes(enc, monkeypat
     assert len(typed[1]) == 48
 
 
-def test_recovery_key_slots_cost_no_waiting_at_the_boot_screen(enc, monkeypatch):
+def test_recovery_key_slots_cost_no_waiting_at_the_boot_screen(enc, monkeypatch, tmp_path):
+    monkeypatch.setattr(enc, "RUN_KEY_FILE", str(tmp_path / "recovery-key"))
     # every wrong password is tried against every key slot; a 48-digit
     # random key is beyond guessing, so its slots skip the slow, memory
     # hungry key derivation a chosen password needs
