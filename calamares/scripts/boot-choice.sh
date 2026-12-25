@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Choutes Project installer: systemd-boot, when it was chosen on the System page. Runs inside the
+# ChoutesOS installer: systemd-boot, when it was chosen on the System page. Runs inside the
 # new system after GRUB is installed and named (bootloader, efi-label). GRUB stays installed as the
-# fallback ("Choutes Project (GRUB)" in the startup menu of the computer).
+# fallback ("ChoutesOS (GRUB)" in the startup menu of the computer).
 #   - Every kernel also gets a unified kernel image (UKI: kernel, initramfs, microcode, and the
 #     kernel command line in one file) in /boot/efi/EFI/Linux; systemd-boot starts it directly.
 #     The initramfs images of GRUB stay, so GRUB can still start every kernel.
@@ -49,9 +49,9 @@ if ! bootctl install --esp-path="${esp}" --no-variables --graceful >/dev/null 2>
 fi
 cat > /usr/lib/choutes/systemd-boot-sync <<'SYNC'
 #!/usr/bin/bash
-# Choutes Project with systemd-boot: every kernel preset of mkinitcpio also makes a unified kernel
+# ChoutesOS with systemd-boot: every kernel preset of mkinitcpio also makes a unified kernel
 # image (/boot/efi/EFI/Linux/choutes-KERNEL.efi); images of removed kernels are deleted; the entry
-# that starts first is the modern Choutes Project kernel, otherwise the LTS one. Run by
+# that starts first is the modern ChoutesOS kernel, otherwise the LTS one. Run by
 # 95-choutes-systemd-boot.hook after kernels are installed or removed, and by the installer.
 set -u
 esp=/boot/efi
@@ -62,7 +62,7 @@ for preset in /etc/mkinitcpio.d/*.preset; do
   [[ -f "${preset}" ]] || continue
   k="$(basename "${preset}" .preset)"
   grep -q '^default_uki=' "${preset}" && continue
-  printf '\n# Choutes Project (systemd-boot): a unified kernel image as well.\ndefault_uki="%s/EFI/Linux/choutes-%s.efi"\n' "${esp}" "${k}" >> "${preset}"
+  printf '\n# ChoutesOS (systemd-boot): a unified kernel image as well.\ndefault_uki="%s/EFI/Linux/choutes-%s.efi"\n' "${esp}" "${k}" >> "${preset}"
   changed+=("${k}")
 done
 for k in "${changed[@]}"; do
@@ -84,7 +84,7 @@ SYNC
 chmod 755 /usr/lib/choutes/systemd-boot-sync
 install -d -m 755 /etc/pacman.d/hooks
 cat > /etc/pacman.d/hooks/95-choutes-systemd-boot.hook <<'HOOK'
-# Choutes Project with systemd-boot: unified kernel images for new kernels (see /usr/lib/choutes/systemd-boot-sync).
+# ChoutesOS with systemd-boot: unified kernel images for new kernels (see /usr/lib/choutes/systemd-boot-sync).
 [Trigger]
 Type = Path
 Operation = Install
@@ -105,7 +105,7 @@ timeout=0
 [[ -d "${esp}/EFI/Microsoft" ]] && timeout=5
 install -d -m 755 "${esp}/loader"
 cat > "${esp}/loader/loader.conf" <<LOADER
-# Choutes Project: the menu stays hidden; hold Space while the computer starts to see it.
+# ChoutesOS: the menu stays hidden; hold Space while the computer starts to see it.
 default choutes-linux-lts.efi
 timeout ${timeout}
 console-mode keep
@@ -125,19 +125,18 @@ ls "${esp}"/EFI/Linux/choutes-*.efi >/dev/null 2>&1 || {
 rm -f /etc/mkinitcpio.d/*.preset.choutes-grub
 systemctl enable systemd-boot-update.service >/dev/null 2>&1 || true
 
-# The startup menu of the computer: "Choutes Project" (systemd-boot) first; GRUB as "Choutes Project (GRUB)".
+# The startup menu of the computer: "ChoutesOS" (systemd-boot) first; GRUB as "ChoutesOS (GRUB)".
 part="$(findmnt -n -o SOURCE --target "${esp}" | head -1)"
 disk="$(lsblk -n -o PKNAME "${part}" | head -1)"
 number="$(cat "/sys/class/block/$(basename "$(readlink -f "${part}")")/partition" 2>/dev/null)"
 if [[ -n "${disk}" && -n "${number}" ]]; then
   entries() { efibootmgr 2>/dev/null | grep -E "^Boot[0-9A-Fa-f]{4}\*? $1(\s|$)" | cut -c5-8; }
-  grub_old="$(entries "Choutes Project" | head -1)"
-  [[ -z "${grub_old}" ]] && grub_old="$(entries "Choutes-Project" | head -1)"
-  grub_efi="$(find "${esp}/EFI/Choutes-Project" -maxdepth 1 -iname 'grub*.efi' -printf '%f\n' 2>/dev/null | head -1)"
-  if [[ -n "${grub_efi}" ]] && efibootmgr -q -c -d "/dev/${disk}" -p "${number}" -L "Choutes Project (GRUB)" -l "\\EFI\\Choutes-Project\\${grub_efi}"; then
+  grub_old="$(entries "ChoutesOS" | head -1)"
+  grub_efi="$(find "${esp}/EFI/ChoutesOS" -maxdepth 1 -iname 'grub*.efi' -printf '%f\n' 2>/dev/null | head -1)"
+  if [[ -n "${grub_efi}" ]] && efibootmgr -q -c -d "/dev/${disk}" -p "${number}" -L "ChoutesOS (GRUB)" -l "\\EFI\\ChoutesOS\\${grub_efi}"; then
     [[ -n "${grub_old}" ]] && efibootmgr -q -b "${grub_old}" -B || true
   fi
-  efibootmgr -q -c -d "/dev/${disk}" -p "${number}" -L "Choutes Project" -l '\EFI\systemd\systemd-bootx64.efi' \
+  efibootmgr -q -c -d "/dev/${disk}" -p "${number}" -L "ChoutesOS" -l '\EFI\systemd\systemd-bootx64.efi' \
     || echo "boot-choice: the startup entry could not be made; the fallback file EFI/BOOT/BOOTX64.EFI starts systemd-boot"
 fi
 echo "boot-choice: systemd-boot ($(ls "${esp}"/EFI/Linux/ | tr '\n' ' '))"

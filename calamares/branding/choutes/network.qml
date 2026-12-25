@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer page: install offline, or connect to the internet first. On the
+    ChoutesOS installer page: install offline, or connect to the internet first. On the
     left the state of the connection (a pulsing emblem: purple while not connected, green when
     online, amber offline) and the way to install; on the right the Wi-Fi networks.
 
@@ -161,7 +161,7 @@ Rectangle {
             qsTr("The network did not answer. Move closer to the router, or check the password and try again."))
     }
 
-    // Small line icons in the Choutes Project purple, drawn as vectors.
+    // Small line icons in the ChoutesOS purple, drawn as vectors.
     component LineIcon: Canvas {
         id: lineIcon
         property string kind
@@ -478,7 +478,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 text: page.mode === "offline"
                       ? qsTr("Only the versions on this installation medium are installed. Updates come later, from Software.")
-                      : page.online ? qsTr("The newest fixes and improvements are installed together with Choutes Project.")
+                      : page.online ? qsTr("The newest fixes and improvements are installed together with ChoutesOS.")
                       : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable.")
                 color: Qt.rgba(1, 1, 1, 0.74)
                 font.family: "Inter"
@@ -497,7 +497,7 @@ Rectangle {
             anchors.bottomMargin: 20
             spacing: 10
             Text {
-                text: qsTr("Choutes Project is installed from the internet")
+                text: qsTr("ChoutesOS is installed from the internet")
                 color: Qt.rgba(1, 1, 1, 0.6)
                 font.family: "Inter"
                 font.pixelSize: 11
@@ -559,7 +559,7 @@ Rectangle {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Problems that are already fixed online may show up until the first update. Connect any time later and Software brings Choutes Project up to date.")
+                text: qsTr("Problems that are already fixed online may show up until the first update. Connect any time later and Software brings ChoutesOS up to date.")
                 color: "#B4AFC8"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -693,7 +693,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
-                      : qsTr("Plug in a network cable to go online. Choutes Project is installed from the internet.")
+                      : qsTr("Plug in a network cable to go online. ChoutesOS is installed from the internet.")
                 color: "#B4AFC8"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -1013,7 +1013,7 @@ Rectangle {
                     width: parent.width
                     text: page.modernCpu
                           ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
-                          : qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                          : qsTr("Offline, ChoutesOS is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 13

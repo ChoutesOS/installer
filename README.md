@@ -10,6 +10,8 @@ is [Calamares](https://calamares.io) with ChoutesOS's pages and look.
 - `qml/`, `app/` the setup and welcome screens
 - `usr/` scripts and job modules installed on the live system
 - `tests/` the tests
+- `calamares/` the installer configuration that the current ISO uses (packaged as
+  `choutes-calamares-config`); it stays until the ISO switches to the setup above
 
 ## Build and test
 

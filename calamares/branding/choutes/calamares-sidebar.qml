@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer sidebar: the Choutes Project logo and a vertical step indicator.
+    ChoutesOS installer sidebar: the ChoutesOS logo and a vertical step indicator.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.ui 1.0
@@ -218,7 +218,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: !sidebar.compact
-            text: "Choutes Project"
+            text: "ChoutesOS"
             color: sidebar.textMuted
             font.family: "Inter"
             font.pixelSize: 11

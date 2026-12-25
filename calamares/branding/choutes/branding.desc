@@ -13,14 +13,14 @@ sidebar: qml
 navigation: qml
 
 strings:
-    productName:         Choutes Project
-    shortProductName:    Choutes Project
+    productName:         ChoutesOS
+    shortProductName:    ChoutesOS
     # The version of the installation medium (YYYY.MM.DD); the image build adds it to
     # os-release as VERSION_ID.
     version:             "${VERSION_ID}"
     shortVersion:        "${VERSION_ID}"
-    versionedName:       "Choutes Project"
-    shortVersionedName:  "Choutes Project"
+    versionedName:       "ChoutesOS"
+    shortVersionedName:  "ChoutesOS"
     bootloaderEntryName: Choutes
     productUrl:          https://choutes.com
     supportUrl:          https://help.choutes.com

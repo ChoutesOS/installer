@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer navigation bar: step progress, the tools of the installation
+    ChoutesOS installer navigation bar: step progress, the tools of the installation
     medium (a web browser while online, GParted before the installation starts, and a
     terminal), Cancel,
     Back, and Next. The last page has its own Restart Now button (or Close Installer when the
@@ -102,7 +102,7 @@ Rectangle {
     }
 
     // Buttons in the style of the Plasma buttons: dark, thin border, icon and text. The
-    // main action has the Choutes Project purple border.
+    // main action has the ChoutesOS purple border.
     component NavButton: Rectangle {
         id: button
         property string label

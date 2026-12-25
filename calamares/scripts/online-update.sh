@@ -1,13 +1,13 @@
 #!/usr/bin/bash
-# Online installation: the new system gets the newest Choutes Project updates (Choutes Project and
-# Arch together, the same system update as Software), the Choutes Project kernel that suits the
-# processor, and the other Flatpak applications of Choutes Project from Flathub, before its boot
+# Online installation: the new system gets the newest ChoutesOS updates (ChoutesOS and
+# Arch together, the same system update as Software), the ChoutesOS kernel that suits the
+# processor, and the other Flatpak applications of ChoutesOS from Flathub, before its boot
 # files are made. The main applications (ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, and
 # more, pack 230) are on the installation medium and come with the system; the others are installed
 # now or after the installation, as chosen on the System page (apps=now|later).
-# The kernel is the Choutes Project kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
+# The kernel is the ChoutesOS kernel chosen on the Kernel page (Modern or LTS); the Arch Linux
 # LTS kernel of the medium is removed once it is installed. Laptops also get Snapshot (camera).
-# Without the internet, Choutes Project is installed as it is on the medium (with the kernel of the
+# Without the internet, ChoutesOS is installed as it is on the medium (with the kernel of the
 # medium); the other Flatpak applications are then installed by choutes-flatpak-apps.service at the
 # first start with the internet, and Software offers the updates. Never fails the installation.
 set -u
@@ -40,7 +40,7 @@ later() {
   : > "${root}/var/lib/choutes/flatpak-pending"
   cat > "${root}/usr/lib/choutes/flatpak-apps" <<'APPS'
 #!/usr/bin/bash
-# Choutes Project: installs the Flatpak applications of Choutes Project from Flathub when the
+# ChoutesOS: installs the Flatpak applications of ChoutesOS from Flathub when the
 # installation was made without the internet, or when they were chosen for after the installation.
 # Run by choutes-flatpak-apps.service until it is done; applications already there are left alone.
 set -u
@@ -62,12 +62,12 @@ for v in $(flatpak --system list --runtime --columns=ref | sed -n 's|^org\.freed
   flatpak --system install -y --noninteractive flathub "org.freedesktop.Platform.VulkanLayer.MangoHud//${v}" >/dev/null 2>&1 || true
 done
 rm -f /var/lib/choutes/flatpak-pending
-echo "The Flatpak applications of Choutes Project are installed."
+echo "The Flatpak applications of ChoutesOS are installed."
 APPS
   chmod 755 "${root}/usr/lib/choutes/flatpak-apps"
   cat > "${root}/etc/systemd/system/choutes-flatpak-apps.service" <<'UNIT'
 [Unit]
-Description=Choutes Project: install the other Flatpak applications (after the installation)
+Description=ChoutesOS: install the other Flatpak applications (after the installation)
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/var/lib/choutes/flatpak-pending
@@ -120,7 +120,7 @@ if [[ ! -f "${root}/etc/pacman.d/gnupg/trustdb.gpg" ]]; then
 fi
 
 if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
-  status "Getting the newest updates of Choutes Project"
+  status "Getting the newest updates of ChoutesOS"
   if chroot "${root}" /usr/lib/choutes/system-update all; then
     echo "online-update: the new system is up to date"
   else
@@ -129,7 +129,7 @@ if [[ -x "${root}/usr/lib/choutes/system-update" ]]; then
 fi
 
 # The kernel chosen on the Kernel page (kernel=modern|lts; Modern only on x86-64-v3 processors, the
-# recommended one when nothing was chosen). Modern also gets the Choutes Project LTS kernel as the
+# recommended one when nothing was chosen). Modern also gets the ChoutesOS LTS kernel as the
 # fallback in the boot menu. The Arch Linux LTS kernel of the medium is removed when the Choutes
 # Project kernel is installed; it stays when the download failed, so the system always starts.
 kernel="$(sed -n 's/^kernel=//p' /run/choutes-installer.conf 2>/dev/null | tail -n 1)"
@@ -140,10 +140,10 @@ fi
 [[ "${kernel}" == "modern" && "${v3}" -eq 0 ]] && kernel=lts
 if [[ "${kernel}" == "modern" ]]; then
   kmain=(linux-choutesproject linux-choutesproject-lts)
-  status "Installing the Modern Choutes Project kernel"
+  status "Installing the Modern ChoutesOS kernel"
 else
   kmain=(linux-choutesproject-lts)
-  status "Installing the LTS Choutes Project kernel"
+  status "Installing the LTS ChoutesOS kernel"
 fi
 first="${kmain[0]}"
 # Pack 235: the kernel on its own first, its headers in their own step (a header package that could
@@ -184,7 +184,7 @@ if (( complete )); then
     if chroot "${root}" pacman -Rdd --noconfirm "${old[@]}"; then
       echo "online-update: ${old[*]} of the medium removed"
     else
-      echo "online-update: ${old[*]} could not be removed; it stays after the Choutes Project kernel"
+      echo "online-update: ${old[*]} could not be removed; it stays after the ChoutesOS kernel"
     fi
   fi
   if ! chroot "${root}" pacman -Q linux-lts >/dev/null 2>&1; then
@@ -193,7 +193,7 @@ if (( complete )); then
   install -d -m 755 "${root}/var/lib/choutes"
   if [[ "${kernel}" == "modern" ]]; then echo choutes; else echo lts; fi > "${root}/var/lib/choutes/kernel"
 else
-  echo "online-update: the Choutes Project kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
+  echo "online-update: the ChoutesOS kernel could not be installed; the kernel of the medium is used (the first system update installs it)"
 fi
 
 # Laptops (a battery, or a portable chassis): Snapshot, the camera application, from Flathub.

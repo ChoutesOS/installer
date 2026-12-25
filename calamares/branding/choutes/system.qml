@@ -1,5 +1,5 @@
 /*
-    Choutes Project installer page: the system (step 4, after Kernel). The desktop is always KDE
+    ChoutesOS installer page: the system (step 4, after Kernel). The desktop is always KDE
     Plasma (there is no desktop choice).
       - Startup: GRUB (every computer; snapshots in the boot menu) or systemd-boot (UEFI only; a
         simple, very fast start). The menu stays hidden unless another operating system is found.
@@ -7,7 +7,7 @@
         Gwenview, Okular, and more) are on the installation medium and always come with the system;
         the others from Flathub are installed now (during the installation) or after it (at the
         first start with the internet).
-    The packages come from the Choutes Project mirror (repo.choutes.com), with the Arch Linux
+    The packages come from the ChoutesOS mirror (packages.choutes.com), with the Arch Linux
     Archive as the fallback; there is no choice of the download mirror (the maintainer, pack 225).
     The choices are written to /run/choutes-installer.conf (bootloader=, apps=) and applied by
     choices.sh, online-update.sh, and boot-choice.sh.
@@ -223,11 +223,11 @@ Rectangle {
                 width: parent.width
                 spacing: 8
                 Text { text: qsTr("System"); color: "#9660F8"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1.4; font.capitalization: Font.AllUppercase }
-                Text { width: parent.width; text: qsTr("How Choutes Project starts"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+                Text { width: parent.width; text: qsTr("How ChoutesOS starts"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
                 Text { width: parent.width; text: qsTr("The recommended choices are already made. Change them only when you want something else."); color: "#B4AFC8"; font.family: "Inter"; font.pixelSize: 14; wrapMode: Text.WordWrap }
             }
 
-            Heading { label: qsTr("Startup"); text: qsTr("The boot loader starts Choutes Project. Its menu stays hidden and appears only when another operating system is found.") }
+            Heading { label: qsTr("Startup"); text: qsTr("The boot loader starts ChoutesOS. Its menu stays hidden and appears only when another operating system is found.") }
             Row {
                 id: bootRow
                 width: parent.width
@@ -260,7 +260,7 @@ Rectangle {
                 }
             }
 
-            Heading { label: qsTr("Applications"); text: qsTr("ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, Flatseal, KCalc, and Mission Center are on the installation medium and always come with Choutes Project. The other applications (Sober, Spotify, ONLYOFFICE, Prism Launcher, and more) come from Flathub.") }
+            Heading { label: qsTr("Applications"); text: qsTr("ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, Flatseal, KCalc, and Mission Center are on the installation medium and always come with ChoutesOS. The other applications (Sober, Spotify, ONLYOFFICE, Prism Launcher, and more) come from Flathub.") }
             Row {
                 id: appsRow
                 width: parent.width

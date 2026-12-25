@@ -1,8 +1,8 @@
 /*
-    Choutes Project installer: the first page (module welcomeq). The logo, a short welcome, the
+    ChoutesOS installer: the first page (module welcomeq). The logo, a short welcome, the
     language of the installer, what the computer still needs (when something is missing), and
-    what makes Choutes Project different. The same look as the other pages of the installer:
-    one centred column, cards with soft borders, and the Choutes Project purple.
+    what makes ChoutesOS different. The same look as the other pages of the installer:
+    one centred column, cards with soft borders, and the ChoutesOS purple.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import io.calamares.core 1.0
@@ -125,7 +125,7 @@ Rectangle {
         }
     }
 
-    // What makes Choutes Project different: an icon, a title, and one sentence.
+    // What makes ChoutesOS different: an icon, a title, and one sentence.
     component Feature: Rectangle {
         id: feature
         property string kind
@@ -247,7 +247,7 @@ Rectangle {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Welcome to Choutes Project")
+                    text: qsTr("Welcome to ChoutesOS")
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 30
@@ -367,8 +367,8 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: config.requirementsModel.satisfiedMandatory
-                                  ? qsTr("Choutes Project can be installed, but some things are not ideal")
-                                  : qsTr("This computer cannot run Choutes Project yet")
+                                  ? qsTr("ChoutesOS can be installed, but some things are not ideal")
+                                  : qsTr("This computer cannot run ChoutesOS yet")
                             color: "#FFFFFF"
                             font.family: "Inter"
                             font.pixelSize: 14
@@ -392,7 +392,7 @@ Rectangle {
                 }
             }
 
-            // Why Choutes Project.
+            // Why ChoutesOS.
             Row {
                 width: parent.width
                 spacing: 14

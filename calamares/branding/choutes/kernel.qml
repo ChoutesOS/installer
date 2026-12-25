@@ -1,6 +1,6 @@
 /*
-    Choutes Project installer page: the kernel (step 3, after Network).
-    Two Choutes Project kernels: Modern (the newest kernel, built for x86-64-v3 processors) and
+    ChoutesOS installer page: the kernel (step 3, after Network).
+    Two ChoutesOS kernels: Modern (the newest kernel, built for x86-64-v3 processors) and
     LTS (long-term support, for every x86-64 processor). The recommended one for this processor
     is chosen when the user does not choose; Modern can be chosen only on x86-64-v3 processors.
     The choice is written to /run/choutes-installer.conf (kernel=modern|lts) and read by
@@ -286,7 +286,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("The kernel is the heart of the system: it runs your hardware. Both kernels are made by Choutes Project for games and daily use, and are installed from the internet. You can change it later in Kernel Manager.")
+                    text: qsTr("The kernel is the heart of the system: it runs your hardware. Both kernels are made by ChoutesOS for games and daily use, and are installed from the internet. You can change it later in Kernel Manager.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 14
@@ -308,7 +308,7 @@ Rectangle {
                     height: cards.cardHeight
                     key: "modern"
                     title: qsTr("Modern")
-                    subtitle: qsTr("The newest Choutes Project kernel")
+                    subtitle: qsTr("The newest ChoutesOS kernel")
                     glyph: "bolt"
                     possible: page.modernCpu
                     chosen: page.kernelChoice === "modern"
@@ -326,7 +326,7 @@ Rectangle {
                     height: cards.cardHeight
                     key: "lts"
                     title: qsTr("LTS")
-                    subtitle: qsTr("The long-term support Choutes Project kernel")
+                    subtitle: qsTr("The long-term support ChoutesOS kernel")
                     glyph: "shield"
                     chosen: page.kernelChoice === "lts"
                     recommended: page.kernelRecommended === "lts"
