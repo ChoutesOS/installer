@@ -1,0 +1,1535 @@
+# pt_BR translation of choutes-setup.
+# This file is distributed under the same license as the ChoutesOS packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-setup\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. accountFailed
+msgctxt "words:accountFailed"
+msgid "Signing in didn't work. Try again, or sign in later from Settings."
+msgstr "Não foi possível entrar. Tente de novo ou entre mais tarde pelas Configurações."
+
+#. accountSignedIn
+msgctxt "words:accountSignedIn"
+msgid "Signed in as %1."
+msgstr "Conectado como %1."
+
+#. accountWaiting
+msgctxt "words:accountWaiting"
+msgid "Finish signing in in your browser. This page waits for you."
+msgstr "Termine de entrar no seu navegador. Esta página espera por você."
+
+#. signinTitle
+msgctxt "words:signinTitle"
+msgid "How do you want to sign in?"
+msgstr "Como você quer entrar?"
+
+#. signinText
+msgctxt "words:signinText"
+msgid "Your password always works, and changes to the system (sudo) still ask for it. A PIN is a quicker way to sign in and unlock this PC."
+msgstr "Sua senha sempre funciona, e as mudanças no sistema (sudo) continuam pedindo por ela. Um PIN é um jeito mais rápido de entrar e desbloquear este PC."
+
+#. signinPassword
+msgctxt "words:signinPassword"
+msgid "Password"
+msgstr "Senha"
+
+#. signinPasswordLine
+msgctxt "words:signinPasswordLine"
+msgid "Sign in with the password you just chose."
+msgstr "Entre com a senha que você acabou de escolher."
+
+#. signinPin
+msgctxt "words:signinPin"
+msgid "PIN"
+msgstr ""
+
+#. signinPinLine
+msgctxt "words:signinPinLine"
+msgid "Sign in and unlock with a short number. Your password still works."
+msgstr "Entre e desbloqueie com um número curto. Sua senha continua funcionando."
+
+#. pin
+msgctxt "words:pin"
+msgid "PIN"
+msgstr ""
+
+#. confirmPin
+msgctxt "words:confirmPin"
+msgid "Confirm the PIN"
+msgstr "Confirme o PIN"
+
+#. pinLength
+msgctxt "words:pinLength"
+msgid "A PIN has 4 to 12 digits."
+msgstr "Um PIN tem de 4 a 12 dígitos."
+
+#. pinDigits
+msgctxt "words:pinDigits"
+msgid "A PIN has digits only."
+msgstr "Um PIN tem apenas dígitos."
+
+#. pinSimple
+msgctxt "words:pinSimple"
+msgid "That PIN is too easy to guess. Avoid repeated or consecutive digits."
+msgstr "Esse PIN é fácil demais de adivinhar. Evite dígitos repetidos ou em sequência."
+
+#. pinsDiffer
+msgctxt "words:pinsDiffer"
+msgid "The two PINs don't match."
+msgstr "Os dois PINs não coincidem."
+
+#. pinWallet
+msgctxt "words:pinWallet"
+msgid "Apps that keep passwords in Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
+msgstr "Apps que guardam senhas no Wallet (Wi-Fi, navegadores) pedem sua senha uma vez depois que você entra com um PIN."
+
+#. questionsTitle
+msgctxt "words:questionsTitle"
+msgid "Create security questions"
+msgstr "Crie perguntas de segurança"
+
+#. questionsText
+msgctxt "words:questionsText"
+msgid "If you forget your PIN or password, answer these on the sign-in or lock screen to set a new one. Pick questions only you can answer."
+msgstr "Se você esquecer seu PIN ou sua senha, responda a estas perguntas na tela de entrada ou de bloqueio para definir um novo. Escolha perguntas que só você saiba responder."
+
+#. questionLabel
+msgctxt "words:questionLabel"
+msgid "Security question %1"
+msgstr "Pergunta de segurança %1"
+
+#. answerLabel
+msgctxt "words:answerLabel"
+msgid "Your answer"
+msgstr "Sua resposta"
+
+#. questionsSame
+msgctxt "words:questionsSame"
+msgid "Choose three different questions."
+msgstr "Escolha três perguntas diferentes."
+
+#. questionsNote
+msgctxt "words:questionsNote"
+msgid "Answers ignore capitals, accents and punctuation. ChoutesOS keeps only a scrambled check of them, never the text."
+msgstr "As respostas ignoram maiúsculas, acentos e pontuação. O ChoutesOS guarda apenas uma verificação embaralhada, nunca o texto."
+
+#. question_pet
+msgctxt "words:question_pet"
+msgid "What was the name of your first pet?"
+msgstr "Qual era o nome do seu primeiro animal de estimação?"
+
+#. question_city
+msgctxt "words:question_city"
+msgid "In what city were you born?"
+msgstr "Em que cidade você nasceu?"
+
+#. question_teacher
+msgctxt "words:question_teacher"
+msgid "What was the name of your favorite teacher?"
+msgstr "Qual era o nome do seu professor favorito?"
+
+#. question_street
+msgctxt "words:question_street"
+msgid "What was the name of the street you grew up on?"
+msgstr "Em que rua você cresceu?"
+
+#. question_friend
+msgctxt "words:question_friend"
+msgid "What is the first name of your childhood best friend?"
+msgstr "Qual é o primeiro nome do seu melhor amigo de infância?"
+
+#. question_food
+msgctxt "words:question_food"
+msgid "What was your favorite food as a child?"
+msgstr "Qual era sua comida favorita quando criança?"
+
+#. question_car
+msgctxt "words:question_car"
+msgid "What was the make of your first car?"
+msgstr "Qual era a marca do seu primeiro carro?"
+
+#. question_school
+msgctxt "words:question_school"
+msgid "What was the name of your first school?"
+msgstr "Qual era o nome da sua primeira escola?"
+
+#. setupName
+msgctxt "words:setupName"
+msgid "ChoutesOS Setup"
+msgstr "Instalação do ChoutesOS"
+
+#. quit
+msgctxt "words:quit"
+msgid "Close Setup"
+msgstr "Fechar a instalação"
+
+#. back
+msgctxt "words:back"
+msgid "Back"
+msgstr "Voltar"
+
+#. next
+msgctxt "words:next"
+msgid "Next"
+msgstr "Avançar"
+
+#. accept
+msgctxt "words:accept"
+msgid "Accept"
+msgstr "Aceitar"
+
+#. install
+msgctxt "words:install"
+msgid "Install"
+msgstr "Instalar"
+
+#. restartNow
+msgctxt "words:restartNow"
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+#. skip
+msgctxt "words:skip"
+msgid "Skip for now"
+msgstr "Ignorar por enquanto"
+
+#. change
+msgctxt "words:change"
+msgid "Change"
+msgstr "Alterar"
+
+#. done
+msgctxt "words:done"
+msgid "Done"
+msgstr "Concluído"
+
+#. search
+msgctxt "words:search"
+msgid "Search"
+msgstr "Pesquisar"
+
+#. stageRegion
+msgctxt "words:stageRegion"
+msgid "Region"
+msgstr "Região"
+
+#. stageNetwork
+msgctxt "words:stageNetwork"
+msgid "Network"
+msgstr "Rede"
+
+#. stageDisk
+msgctxt "words:stageDisk"
+msgid "Disk"
+msgstr "Disco"
+
+#. stageAccount
+msgctxt "words:stageAccount"
+msgid "Account"
+msgstr "Conta"
+
+#. stagePrivacy
+msgctxt "words:stagePrivacy"
+msgid "Privacy"
+msgstr "Privacidade"
+
+#. stageInstall
+msgctxt "words:stageInstall"
+msgid "Install"
+msgstr "Instalação"
+
+#. stageOf
+msgctxt "words:stageOf"
+msgid "Step %1 of %2: %3"
+msgstr "Etapa %1 de %2: %3"
+
+#. quitTitle
+msgctxt "words:quitTitle"
+msgid "Quit Setup?"
+msgstr "Sair da instalação?"
+
+#. quitText
+msgctxt "words:quitText"
+msgid "ChoutesOS isn't installed yet. Your PC will restart, and nothing on it has been changed."
+msgstr "O ChoutesOS ainda não está instalado. O PC será reiniciado e nada foi alterado nele."
+
+#. quitRestart
+msgctxt "words:quitRestart"
+msgid "Restart"
+msgstr "Reiniciar"
+
+#. quitShutDown
+msgctxt "words:quitShutDown"
+msgid "Shut down"
+msgstr "Desligar"
+
+#. quitTextDesktop
+msgctxt "words:quitTextDesktop"
+msgid "ChoutesOS isn't installed yet, and nothing on your PC has been changed. You'll go back to the desktop."
+msgstr "O ChoutesOS ainda não está instalado e nada foi alterado no PC. Você voltará para a área de trabalho."
+
+#. quitClose
+msgctxt "words:quitClose"
+msgid "Quit Setup"
+msgstr "Sair da instalação"
+
+#. accessibility
+msgctxt "words:accessibility"
+msgid "Accessibility"
+msgstr "Acessibilidade"
+
+#. onScreenKeyboard
+msgctxt "words:onScreenKeyboard"
+msgid "On-screen keyboard"
+msgstr "Teclado virtual"
+
+#. screenReader
+msgctxt "words:screenReader"
+msgid "Screen reader"
+msgstr "Leitor de tela"
+
+#. screenReaderHint
+msgctxt "words:screenReaderHint"
+msgid "Windows key + Alt + S"
+msgstr "Tecla Windows + Alt + S"
+
+#. languageTitle
+msgctxt "words:languageTitle"
+msgid "Choose your language"
+msgstr "Escolha seu idioma"
+
+#. languageText
+msgctxt "words:languageText"
+msgid "You can add more languages later in Settings."
+msgstr "Você pode adicionar mais idiomas depois em Configurações."
+
+#. languageSearch
+msgctxt "words:languageSearch"
+msgid "Search for a language"
+msgstr "Pesquisar um idioma"
+
+#. notReadyTitle
+msgctxt "words:notReadyTitle"
+msgid "This PC can't run ChoutesOS"
+msgstr "Este PC não pode executar o ChoutesOS"
+
+#. lowMemory
+msgctxt "words:lowMemory"
+msgid "This PC has less than 2 GB of memory. ChoutesOS installs and runs in light mode, but apps open slowly. 2 GB or more is better."
+msgstr "Este PC tem menos de 2 GB de memória. O ChoutesOS é instalado e funciona no modo leve, mas os aplicativos abrem devagar. 2 GB ou mais é melhor."
+
+#. notReadyLine
+msgctxt "words:notReadyLine"
+msgid "Fix this, then start Setup again:"
+msgstr "Corrija isto e inicie a instalação novamente:"
+
+#. cpuOldTitle
+msgctxt "words:cpuOldTitle"
+msgid "This PC's processor is on the older side"
+msgstr "O processador deste PC é um pouco antigo"
+
+#. cpuOldText
+msgctxt "words:cpuOldText"
+msgid "ChoutesOS runs on it, but some apps and games need a newer processor and won't open."
+msgstr "O ChoutesOS funciona nele, mas alguns aplicativos e jogos precisam de um processador mais novo e não abrirão."
+
+#. cpuTooOldTitle
+msgctxt "words:cpuTooOldTitle"
+msgid "This PC's processor is too old for ChoutesOS"
+msgstr "O processador deste PC é antigo demais para o ChoutesOS"
+
+#. cpuTooOldText
+msgctxt "words:cpuTooOldText"
+msgid "ChoutesOS needs a 64-bit processor with SSE2. It won't start on this one."
+msgstr "O ChoutesOS precisa de um processador de 64 bits com SSE2. Ele não iniciará neste."
+
+#. beforeTitle
+msgctxt "words:beforeTitle"
+msgid "Before you install next to Windows"
+msgstr "Antes de instalar ao lado do Windows"
+
+#. beforeTitleDisk
+msgctxt "words:beforeTitleDisk"
+msgid "Before you install"
+msgstr "Antes de instalar"
+
+#. bitlocker
+msgctxt "words:bitlocker"
+msgid "Windows is encrypted with BitLocker. To install ChoutesOS next to it, start Windows, open Manage BitLocker and choose Suspend protection, then come back. Keep your BitLocker recovery key at hand."
+msgstr "O Windows está criptografado com o BitLocker. Para instalar o ChoutesOS ao lado dele, inicie o Windows, abra Gerenciar o BitLocker e escolha Suspender proteção; depois volte. Tenha sua chave de recuperação do BitLocker em mãos."
+
+#. hibernated
+msgctxt "words:hibernated"
+msgid "Windows isn't fully shut down (Fast Startup or hibernation). In Windows, open Control Panel > Power Options > Choose what the power buttons do, untick Turn on fast startup, then shut down."
+msgstr "O Windows não está totalmente desligado (Inicialização rápida ou hibernação). No Windows, abra Painel de Controle > Opções de Energia > Escolher a função dos botões de energia, desmarque Ligar inicialização rápida e desligue."
+
+#. ntfsDirty
+msgctxt "words:ntfsDirty"
+msgid "Windows wasn't shut down properly, so ChoutesOS can't make room next to it. Start Windows, then shut it down from the Start menu -- not Sleep, not Restart -- and come back."
+msgstr "O Windows não foi desligado corretamente, então o ChoutesOS não pode abrir espaço ao lado dele. Inicie o Windows, desligue-o pelo menu Iniciar (não Suspender nem Reiniciar) e volte."
+
+#. ntfsCheck
+msgctxt "words:ntfsCheck"
+msgid "Windows wants to check this disk before anything else touches it. Start Windows, open a command prompt as administrator, run chkdsk /f, and restart Windows twice so it finishes."
+msgstr "O Windows quer verificar este disco antes de qualquer outra coisa. Inicie o Windows, abra um prompt de comando como administrador, execute chkdsk /f e reinicie o Windows duas vezes para que termine."
+
+#. ntfsBusy
+msgctxt "words:ntfsBusy"
+msgid "Something else is holding this Windows volume -- another system that is still running, or a RAID set the firmware set up. ChoutesOS can't make room next to it."
+msgstr "Outra coisa está usando este volume do Windows: outro sistema ainda em execução ou um conjunto RAID configurado pelo firmware. O ChoutesOS não pode abrir espaço ao lado dele."
+
+#. ntfsUnknown
+msgctxt "words:ntfsUnknown"
+msgid "ChoutesOS couldn't make sense of the Windows volume on this disk, so it won't try to resize it. Erase the disk or pick another one."
+msgstr "O ChoutesOS não conseguiu interpretar o volume do Windows neste disco, então não tentará redimensioná-lo. Apague o disco ou escolha outro."
+
+#. sharedEfi
+msgctxt "words:sharedEfi"
+msgid "Another Linux system starts from this disk. ChoutesOS gets a boot partition of its own next to it, so that system keeps starting the way it does now."
+msgstr "Outro sistema Linux inicia a partir deste disco. O ChoutesOS terá sua própria partição de inicialização ao lado, então esse sistema continuará iniciando como agora."
+
+#. linuxHibernated
+msgctxt "words:linuxHibernated"
+msgid "A Linux system on this disk is hibernated. Start it, shut it down normally, then come back."
+msgstr "Um sistema Linux neste disco está hibernado. Inicie-o, desligue-o normalmente e volte."
+
+#. linuxCheck
+msgctxt "words:linuxCheck"
+msgid "%1 wasn't shut down properly, so ChoutesOS won't resize it. Start it, shut it down normally, then come back."
+msgstr "%1 não foi desligado corretamente, então o ChoutesOS não o redimensionará. Inicie-o, desligue-o normalmente e volte."
+
+#. linuxUnknown
+msgctxt "words:linuxUnknown"
+msgid "ChoutesOS couldn't read %1 well enough to resize it safely."
+msgstr "O ChoutesOS não conseguiu ler %1 bem o suficiente para redimensioná-lo com segurança."
+
+#. btrfsMulti
+msgctxt "words:btrfsMulti"
+msgid "%1 spans more than one disk, so ChoutesOS can't make it smaller."
+msgstr "%1 ocupa mais de um disco, então o ChoutesOS não pode reduzi-lo."
+
+#. xfs
+msgctxt "words:xfs"
+msgid "%1 uses XFS, which can't be made smaller. You can still replace it or use free space."
+msgstr "%1 usa XFS, que não pode ser reduzido. Você ainda pode substituí-lo ou usar o espaço livre."
+
+#. encrypted
+msgctxt "words:encrypted"
+msgid "%1 is encrypted, so ChoutesOS can't make it smaller. You can still replace it or use free space."
+msgstr "%1 está criptografado, então o ChoutesOS não pode reduzi-lo. Você ainda pode substituí-lo ou usar o espaço livre."
+
+#. lvm
+msgctxt "words:lvm"
+msgid "%1 uses LVM, so ChoutesOS can't make it smaller. You can still replace it or use free space."
+msgstr "%1 usa LVM, então o ChoutesOS não pode reduzi-lo. Você ainda pode substituí-lo ou usar o espaço livre."
+
+#. fullTable
+msgctxt "words:fullTable"
+msgid "This disk's older layout already holds as many partitions as it can, so ChoutesOS can only be installed on it by erasing it."
+msgstr "O layout antigo deste disco já tem o máximo de partições, então o ChoutesOS só pode ser instalado nele apagando-o."
+
+#. eraseStillFine
+msgctxt "words:eraseStillFine"
+msgid "You can still go on if you mean to erase the disk."
+msgstr "Você pode continuar se quiser apagar o disco."
+
+#. regionTitle
+msgctxt "words:regionTitle"
+msgid "Is this the right country or region?"
+msgstr "Este é o país ou região correto?"
+
+#. regionText
+msgctxt "words:regionText"
+msgid "This sets your time zone and the way dates and numbers look."
+msgstr "Isso define seu fuso horário e como as datas e os números aparecem."
+
+#. regionSearch
+msgctxt "words:regionSearch"
+msgid "Search for a country or region"
+msgstr "Pesquisar um país ou região"
+
+#. timeZone
+msgctxt "words:timeZone"
+msgid "Time zone"
+msgstr "Fuso horário"
+
+#. notListed
+msgctxt "words:notListed"
+msgid "My country isn't listed"
+msgstr "Meu país não está na lista"
+
+#. pickZone
+msgctxt "words:pickZone"
+msgid "Pick your time zone"
+msgstr "Escolha seu fuso horário"
+
+#. zoneArea
+msgctxt "words:zoneArea"
+msgid "Area"
+msgstr "Área"
+
+#. zoneCity
+msgctxt "words:zoneCity"
+msgid "City"
+msgstr "Cidade"
+
+#. backToList
+msgctxt "words:backToList"
+msgid "Back to the list"
+msgstr "Voltar à lista"
+
+#. keyboardTitle
+msgctxt "words:keyboardTitle"
+msgid "Is this the right keyboard layout?"
+msgstr "Este é o layout de teclado correto?"
+
+#. keyboardText
+msgctxt "words:keyboardText"
+msgid "If you also use another layout, you can add it below."
+msgstr "Se você também usa outro layout, pode adicioná-lo abaixo."
+
+#. keyboardSearch
+msgctxt "words:keyboardSearch"
+msgid "Search for a layout"
+msgstr "Pesquisar um layout"
+
+#. variant
+msgctxt "words:variant"
+msgid "Type"
+msgstr "Tipo"
+
+#. variantDefault
+msgctxt "words:variantDefault"
+msgid "Default"
+msgstr "Padrão"
+
+#. addSecond
+msgctxt "words:addSecond"
+msgid "Add a second layout"
+msgstr "Adicionar um segundo layout"
+
+#. secondLayout
+msgctxt "words:secondLayout"
+msgid "Second layout"
+msgstr "Segundo layout"
+
+#. remove
+msgctxt "words:remove"
+msgid "Remove"
+msgstr "Remover"
+
+#. switchHint
+msgctxt "words:switchHint"
+msgid "Switch layouts with Windows key + Space."
+msgstr "Alterne os layouts com a tecla Windows + Espaço."
+
+#. tryKeyboard
+msgctxt "words:tryKeyboard"
+msgid "Type here to try your keyboard"
+msgstr "Digite aqui para testar o teclado"
+
+#. chooseSecond
+msgctxt "words:chooseSecond"
+msgid "Choose the second layout"
+msgstr "Escolha o segundo layout"
+
+#. networkTitle
+msgctxt "words:networkTitle"
+msgid "Let's connect you to a network"
+msgstr "Vamos conectar você a uma rede"
+
+#. networkText
+msgctxt "words:networkText"
+msgid "ChoutesOS uses the internet to set the clock and get the latest fixes after setup."
+msgstr "O ChoutesOS usa a internet para acertar o relógio e obter as correções mais recentes após a instalação."
+
+#. connectedTo
+msgctxt "words:connectedTo"
+msgid "Connected to %1"
+msgstr "Conectado a %1"
+
+#. wiredConnected
+msgctxt "words:wiredConnected"
+msgid "Connected with a cable"
+msgstr "Conectado com um cabo"
+
+#. online
+msgctxt "words:online"
+msgid "You're online."
+msgstr "Você está online."
+
+#. wifiPassword
+msgctxt "words:wifiPassword"
+msgid "Network security key"
+msgstr "Chave de segurança da rede"
+
+#. connect
+msgctxt "words:connect"
+msgid "Connect"
+msgstr "Conectar"
+
+#. connecting
+msgctxt "words:connecting"
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#. connected
+msgctxt "words:connected"
+msgid "Connected"
+msgstr "Conectado"
+
+#. secured
+msgctxt "words:secured"
+msgid "Secured"
+msgstr "Segura"
+
+#. open
+msgctxt "words:open"
+msgid "Open"
+msgstr "Aberta"
+
+#. couldNotConnect
+msgctxt "words:couldNotConnect"
+msgid "Couldn't connect to %1. Check the key and try again."
+msgstr "Não foi possível conectar a %1. Verifique a chave e tente novamente."
+
+#. noInternet
+msgctxt "words:noInternet"
+msgid "I don't have internet"
+msgstr "Não tenho internet"
+
+#. signInPage
+msgctxt "words:signInPage"
+msgid "This network wants you to sign in on a web page. Use another network, or continue without the internet."
+msgstr "Esta rede pede que você entre em uma página da web. Use outra rede ou continue sem internet."
+
+#. limited
+msgctxt "words:limited"
+msgid "Connected to the network, but the internet can't be reached."
+msgstr "Conectado à rede, mas não é possível acessar a internet."
+
+#. noCard
+msgctxt "words:noCard"
+msgid "No network card was found on this PC. You can continue without the internet."
+msgstr "Nenhuma placa de rede foi encontrada neste PC. Você pode continuar sem internet."
+
+#. noWifi
+msgctxt "words:noWifi"
+msgid "No Wi-Fi card was found. Plug in a network cable, or continue without the internet."
+msgstr "Nenhuma placa Wi-Fi foi encontrada. Conecte um cabo de rede ou continue sem internet."
+
+#. scanning
+msgctxt "words:scanning"
+msgid "Looking for networks…"
+msgstr "Procurando redes…"
+
+#. diskTitle
+msgctxt "words:diskTitle"
+msgid "Where do you want to install ChoutesOS?"
+msgstr "Onde você quer instalar o ChoutesOS?"
+
+#. diskText
+msgctxt "words:diskText"
+msgid "Choose how ChoutesOS uses this disk."
+msgstr "Escolha como o ChoutesOS usa este disco."
+
+#. diskScanning
+msgctxt "words:diskScanning"
+msgid "Checking your disks…"
+msgstr "Verificando os discos…"
+
+#. diskNone
+msgctxt "words:diskNone"
+msgid "ChoutesOS can't find a disk to install on."
+msgstr "O ChoutesOS não encontrou nenhum disco para instalar."
+
+#. diskBlockedLive
+msgctxt "words:diskBlockedLive"
+msgid "this is the USB stick ChoutesOS started from."
+msgstr "é o pen drive a partir do qual o ChoutesOS foi iniciado."
+
+#. diskBlockedSmall
+msgctxt "words:diskBlockedSmall"
+msgid "too small. ChoutesOS needs at least 28 GB."
+msgstr "pequeno demais. O ChoutesOS precisa de pelo menos 28 GB."
+
+#. diskBlockedInUse
+msgctxt "words:diskBlockedInUse"
+msgid "something on it is in use, so ChoutesOS won't touch it."
+msgstr "algo nele está em uso, então o ChoutesOS não vai mexer nele."
+
+#. diskBlockedUnreadable
+msgctxt "words:diskBlockedUnreadable"
+msgid "ChoutesOS couldn't read it, so it won't touch it. Check the cable, or restart the PC and try again."
+msgstr "O ChoutesOS não conseguiu lê-lo, então não vai mexer nele. Verifique o cabo ou reinicie o PC e tente novamente."
+
+#. diskSize
+msgctxt "words:diskSize"
+msgid "%1 GB"
+msgstr ""
+
+#. diskShare
+msgctxt "words:diskShare"
+msgid "%1: %2"
+msgstr ""
+
+#. diskThisPartition
+msgctxt "words:diskThisPartition"
+msgid "this partition"
+msgstr "esta partição"
+
+#. diskThisVolume
+msgctxt "words:diskThisVolume"
+msgid "this partition"
+msgstr "esta partição"
+
+#. diskShrinkTitle
+msgctxt "words:diskShrinkTitle"
+msgid "Install next to %1"
+msgstr "Instalar ao lado de %1"
+
+#. diskShrinkLine
+msgctxt "words:diskShrinkLine"
+msgid "%1 and your files stay. ChoutesOS takes room from its volume."
+msgstr "%1 e seus arquivos são mantidos. O ChoutesOS usa espaço do volume dele."
+
+#. diskShrinkNote
+msgctxt "words:diskShrinkNote"
+msgid "Windows may check its disk the first time it starts afterwards. Let it finish."
+msgstr "O Windows pode verificar o disco na primeira vez que iniciar depois. Deixe-o terminar."
+
+#. diskShrinkNoteLinux
+msgctxt "words:diskShrinkNoteLinux"
+msgid "ChoutesOS checks the volume first and stops if anything looks wrong. Back up anything you can't lose before you go on."
+msgstr "O ChoutesOS verifica o volume primeiro e para se algo parecer errado. Faça backup do que você não pode perder antes de continuar."
+
+#. diskReplacePartition
+msgctxt "words:diskReplacePartition"
+msgid "partition %1 (%2)"
+msgstr "partição %1 (%2)"
+
+#. confirmCancel
+msgctxt "words:confirmCancel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. confirmEraseTitle
+msgctxt "words:confirmEraseTitle"
+msgid "Erase this disk?"
+msgstr "Apagar este disco?"
+
+#. confirmEraseText
+msgctxt "words:confirmEraseText"
+msgid "Everything on %1 will be deleted: files, apps, settings and any other system on it. This can't be undone."
+msgstr "Tudo em %1 será excluído: arquivos, aplicativos, configurações e qualquer outro sistema nele. Isso não pode ser desfeito."
+
+#. confirmErase
+msgctxt "words:confirmErase"
+msgid "Erase"
+msgstr "Apagar"
+
+#. confirmReplaceTitle
+msgctxt "words:confirmReplaceTitle"
+msgid "Delete %1?"
+msgstr "Excluir %1?"
+
+#. confirmReplaceText
+msgctxt "words:confirmReplaceText"
+msgid "Everything on %1 (%2) will be deleted, including the files on it. The rest of the disk stays as it is. This can't be undone."
+msgstr "Tudo em %1 (%2) será excluído, inclusive os arquivos nele. O restante do disco permanece como está. Isso não pode ser desfeito."
+
+#. confirmReplace
+msgctxt "words:confirmReplace"
+msgid "Delete"
+msgstr "Excluir"
+
+#. confirmShrinkTitle
+msgctxt "words:confirmShrinkTitle"
+msgid "Make %1 smaller?"
+msgstr "Reduzir %1?"
+
+#. confirmShrinkText
+msgctxt "words:confirmShrinkText"
+msgid "ChoutesOS checks %1, then makes it smaller to make room. Its files stay, but a power cut in the middle can damage them, so back up anything important first."
+msgstr "O ChoutesOS verifica %1 e depois o reduz para abrir espaço. Os arquivos são mantidos, mas uma queda de energia no meio pode danificá-los, então faça backup do que for importante antes."
+
+#. confirmShrink
+msgctxt "words:confirmShrink"
+msgid "Continue"
+msgstr "Continuar"
+
+#. diskSlider
+msgctxt "words:diskSlider"
+msgid "How much room each system gets"
+msgstr "Quanto espaço cada sistema recebe"
+
+#. diskFreeTitle
+msgctxt "words:diskFreeTitle"
+msgid "Use the free space"
+msgstr "Usar o espaço livre"
+
+#. diskFreeLine
+msgctxt "words:diskFreeLine"
+msgid "%1 not used by anything. Nothing else on the disk changes."
+msgstr "%1 sem uso. Nada mais no disco muda."
+
+#. diskReplaceTitle
+msgctxt "words:diskReplaceTitle"
+msgid "Replace %1"
+msgstr "Substituir %1"
+
+#. diskReplaceLine
+msgctxt "words:diskReplaceLine"
+msgid "Everything on %1 (%2) will be deleted."
+msgstr "Tudo em %1 (%2) será excluído."
+
+#. diskEraseTitle
+msgctxt "words:diskEraseTitle"
+msgid "Erase this disk"
+msgstr "Apagar este disco"
+
+#. diskEraseLine
+msgctxt "words:diskEraseLine"
+msgid "Everything on this disk will be deleted."
+msgstr "Tudo neste disco será excluído."
+
+#. diskEmptyTitle
+msgctxt "words:diskEmptyTitle"
+msgid "Use this disk"
+msgstr "Usar este disco"
+
+#. diskEmptyLine
+msgctxt "words:diskEmptyLine"
+msgid "This disk is empty. ChoutesOS will use all of it."
+msgstr "Este disco está vazio. O ChoutesOS usará todo ele."
+
+#. diskOldTable
+msgctxt "words:diskOldTable"
+msgid "This disk uses an older layout, so ChoutesOS can only be installed on it by erasing it."
+msgstr "Este disco usa um layout antigo, então o ChoutesOS só pode ser instalado nele apagando-o."
+
+#. diskNow
+msgctxt "words:diskNow"
+msgid "Now"
+msgstr "Agora"
+
+#. diskAfter
+msgctxt "words:diskAfter"
+msgid "After the install"
+msgstr "Após a instalação"
+
+#. diskFreeWord
+msgctxt "words:diskFreeWord"
+msgid "Free space"
+msgstr "Espaço livre"
+
+#. diskWindowsFiles
+msgctxt "words:diskWindowsFiles"
+msgid "Bring my files from Windows after setup"
+msgstr "Trazer meus arquivos do Windows após a instalação"
+
+#. diskWindowsFilesLine
+msgctxt "words:diskWindowsFilesLine"
+msgid "Windows stays as it is. You'll pick the folders to copy after you first sign in."
+msgstr "O Windows permanece como está. Você escolherá as pastas para copiar depois de entrar pela primeira vez."
+
+#. diskEncrypt
+msgctxt "words:diskEncrypt"
+msgid "Encrypt ChoutesOS with a password"
+msgstr "Criptografar o ChoutesOS com uma senha"
+
+#. diskEncryptLine
+msgctxt "words:diskEncryptLine"
+msgid "If this PC is lost or stolen, nobody can read your files without this password."
+msgstr "Se este PC for perdido ou roubado, ninguém poderá ler seus arquivos sem esta senha."
+
+#. diskPassLabel
+msgctxt "words:diskPassLabel"
+msgid "Disk password"
+msgstr "Senha do disco"
+
+#. diskPassAgainLabel
+msgctxt "words:diskPassAgainLabel"
+msgid "Confirm disk password"
+msgstr "Confirmar senha do disco"
+
+#. diskPassShort
+msgctxt "words:diskPassShort"
+msgid "Use at least %1 characters."
+msgstr "Use pelo menos %1 caracteres."
+
+#. diskPassMismatch
+msgctxt "words:diskPassMismatch"
+msgid "The passwords don't match."
+msgstr "As senhas não coincidem."
+
+#. diskLookAgain
+msgctxt "words:diskLookAgain"
+msgid "Refresh"
+msgstr "Atualizar"
+
+#. diskDetailErase
+msgctxt "words:diskDetailErase"
+msgid "Everything on %1 is deleted."
+msgstr "Tudo em %1 é excluído."
+
+#. diskDetailShrink
+msgctxt "words:diskDetailShrink"
+msgid "%1 keeps %2."
+msgstr "%1 mantém %2."
+
+#. diskDetailChoutes
+msgctxt "words:diskDetailChoutes"
+msgid "ChoutesOS gets %1."
+msgstr "O ChoutesOS recebe %1."
+
+#. diskDetailReplace
+msgctxt "words:diskDetailReplace"
+msgid "%1 (%2) is deleted. Everything else stays."
+msgstr "%1 (%2) é excluído. Todo o resto é mantido."
+
+#. diskDetailEncrypted
+msgctxt "words:diskDetailEncrypted"
+msgid "ChoutesOS is encrypted."
+msgstr "O ChoutesOS está criptografado."
+
+#. folderDesktop
+msgctxt "words:folderDesktop"
+msgid "Desktop"
+msgstr "Área de Trabalho"
+
+#. folderDocuments
+msgctxt "words:folderDocuments"
+msgid "Documents"
+msgstr "Documentos"
+
+#. folderDownloads
+msgctxt "words:folderDownloads"
+msgid "Downloads"
+msgstr ""
+
+#. folderMusic
+msgctxt "words:folderMusic"
+msgid "Music"
+msgstr "Música"
+
+#. folderPictures
+msgctxt "words:folderPictures"
+msgid "Pictures"
+msgstr "Imagens"
+
+#. folderVideos
+msgctxt "words:folderVideos"
+msgid "Videos"
+msgstr "Vídeos"
+
+#. folderFirefox
+msgctxt "words:folderFirefox"
+msgid "Firefox profile"
+msgstr "Perfil do Firefox"
+
+#. folderChrome
+msgctxt "words:folderChrome"
+msgid "Chrome profile"
+msgstr "Perfil do Chrome"
+
+#. folderChromium
+msgctxt "words:folderChromium"
+msgid "Chromium profile"
+msgstr "Perfil do Chromium"
+
+#. keptWallpaper
+msgctxt "words:keptWallpaper"
+msgid "Your wallpaper"
+msgstr "Sua tela de fundo"
+
+#. keptWifi
+msgctxt "words:keptWifi"
+msgid "Saved Wi-Fi networks"
+msgstr "Redes Wi-Fi salvas"
+
+#. keptWifiCount
+msgctxt "words:keptWifiCount"
+msgid "%1 networks"
+msgstr "%1 redes"
+
+#. keptApps
+msgctxt "words:keptApps"
+msgid "Your apps, reinstalled from the Store"
+msgstr "Seus aplicativos, reinstalados pela Store"
+
+#. keptAppsCount
+msgctxt "words:keptAppsCount"
+msgid "%1 apps"
+msgstr "%1 aplicativos"
+
+#. diskKeepTitle
+msgctxt "words:diskKeepTitle"
+msgid "Replace %1 and keep my files"
+msgstr "Substituir %1 e manter meus arquivos"
+
+#. diskKeepLine
+msgctxt "words:diskKeepLine"
+msgid "Your Desktop, Documents, Downloads, Music, Pictures and Videos come with you (%2). Everything else on %1 is deleted."
+msgstr "Suas pastas Área de Trabalho, Documentos, Downloads, Música, Imagens e Vídeos vêm com você (%2). Todo o resto em %1 é excluído."
+
+#. diskKeepRoom
+msgctxt "words:diskKeepRoom"
+msgid "ChoutesOS can't keep your files from %1 here: copying them safely takes %2 on this disk, and there's %3. Copy them to a USB drive first, or free up some space in it."
+msgstr "O ChoutesOS não pode manter aqui seus arquivos de %1: copiá-los com segurança exige %2 neste disco e há %3. Copie-os antes para uma unidade USB ou libere espaço."
+
+#. diskKeepUnreadable
+msgctxt "words:diskKeepUnreadable"
+msgid "Some of your files on %1 can't be read, so ChoutesOS can't promise to keep them. Copy them to a USB drive first."
+msgstr "Alguns dos seus arquivos em %1 não podem ser lidos, então o ChoutesOS não pode garantir mantê-los. Copie-os antes para uma unidade USB."
+
+#. confirmKeepTitle
+msgctxt "words:confirmKeepTitle"
+msgid "Replace %1 and keep your files?"
+msgstr "Substituir %1 e manter seus arquivos?"
+
+#. confirmKeepStage
+msgctxt "words:confirmKeepStage"
+msgid "ChoutesOS copies these folders into your new account and checks every file. Then %1 is deleted, with its apps, settings and every other file."
+msgstr "O ChoutesOS copia estas pastas para sua nova conta e verifica cada arquivo. Depois %1 é excluído, com seus aplicativos, configurações e todos os outros arquivos."
+
+#. confirmKeepHome
+msgctxt "words:confirmKeepHome"
+msgid "These folders move into your new account. The partition they're on stays as it is. %1 is deleted, with its apps and settings."
+msgstr "Estas pastas passam para sua nova conta. A partição onde estão permanece como está. %1 é excluído, com seus aplicativos e configurações."
+
+#. confirmKeepSafe
+msgctxt "words:confirmKeepSafe"
+msgid "If a single file can't be copied, %1 isn't deleted."
+msgstr "Se um único arquivo não puder ser copiado, %1 não será excluído."
+
+#. confirmKeepFolder
+msgctxt "words:confirmKeepFolder"
+msgid "%1 (%2)"
+msgstr ""
+
+#. confirmKeepFiles
+msgctxt "words:confirmKeepFiles"
+msgid "%1 · %2 files"
+msgstr "%1 · %2 arquivos"
+
+#. confirmKeep
+msgctxt "words:confirmKeep"
+msgid "Replace and keep"
+msgstr "Substituir e manter"
+
+#. diskDetailKeep
+msgctxt "words:diskDetailKeep"
+msgid "%1 is replaced by ChoutesOS. Your folders (%2) come to your new account first."
+msgstr "%1 é substituído pelo ChoutesOS. Suas pastas (%2) passam antes para sua nova conta."
+
+#. keepDone
+msgctxt "words:keepDone"
+msgid "Your files from %1 are in your folders."
+msgstr "Seus arquivos de %1 estão nas suas pastas."
+
+#. keepLeft
+msgctxt "words:keepLeft"
+msgid "Some of your files couldn't be copied. Nothing was lost: all of them are still on this PC, in the partition named choutes_files."
+msgstr "Alguns dos seus arquivos não puderam ser copiados. Nada foi perdido: todos ainda estão neste PC, na partição chamada choutes_files."
+
+#. keepNotMoved
+msgctxt "words:keepNotMoved"
+msgid "Some of your folders couldn't be moved. Nothing was deleted: they're still in your Home folder."
+msgstr "Algumas das suas pastas não puderam ser movidas. Nada foi excluído: elas ainda estão na sua pasta pessoal."
+
+#. deviceTitle
+msgctxt "words:deviceTitle"
+msgid "Let's name your device"
+msgstr "Vamos dar um nome ao seu dispositivo"
+
+#. deviceText
+msgctxt "words:deviceText"
+msgid "A name makes it easier to recognize this PC on your network and when you share files."
+msgstr "Um nome facilita reconhecer este PC na rede e ao compartilhar arquivos."
+
+#. deviceName
+msgctxt "words:deviceName"
+msgid "Device name"
+msgstr "Nome do dispositivo"
+
+#. deviceRules
+msgctxt "words:deviceRules"
+msgid "Letters, numbers and hyphens, up to 63 characters. No spaces."
+msgstr "Letras, números e hifens, até 63 caracteres. Sem espaços."
+
+#. deviceSkip
+msgctxt "words:deviceSkip"
+msgid "Leave it empty and ChoutesOS picks one from your name."
+msgstr "Deixe vazio e o ChoutesOS escolherá um a partir do seu nome."
+
+#. accountTitle
+msgctxt "words:accountTitle"
+msgid "Sign in with your ChoutesOS account"
+msgstr "Entre com sua conta ChoutesOS"
+
+#. accountText
+msgctxt "words:accountText"
+msgid "Bring your settings, wallpaper, Store apps and security questions with you. You sign in on the account website, in your browser."
+msgstr "Leve com você suas configurações, seu papel de parede, seus apps da Store e suas perguntas de segurança. Você entra no site da conta, no seu navegador."
+
+#. accountSignIn
+msgctxt "words:accountSignIn"
+msgid "Sign in with my ChoutesOS account"
+msgstr "Entrar com minha conta ChoutesOS"
+
+#. accountLocal
+msgctxt "words:accountLocal"
+msgid "Use a local account instead"
+msgstr "Usar uma conta local"
+
+#. accountLater
+msgctxt "words:accountLater"
+msgid "Sign in later"
+msgstr "Entrar mais tarde"
+
+#. accountChosen
+msgctxt "words:accountChosen"
+msgid "After setup, ChoutesOS opens the account website so you can sign in."
+msgstr "Após a instalação, o ChoutesOS abre o site da conta para você entrar."
+
+#. userTitle
+msgctxt "words:userTitle"
+msgid "Who's going to use this PC?"
+msgstr "Quem vai usar este PC?"
+
+#. userText
+msgctxt "words:userText"
+msgid "You'll use this name and password to sign in to this PC."
+msgstr "Você usará este nome e esta senha para entrar neste PC."
+
+#. fullName
+msgctxt "words:fullName"
+msgid "Name"
+msgstr "Nome"
+
+#. userName
+msgctxt "words:userName"
+msgid "Account name"
+msgstr "Nome da conta"
+
+#. userNameLine
+msgctxt "words:userNameLine"
+msgid "Account name: %1"
+msgstr "Nome da conta: %1"
+
+#. password
+msgctxt "words:password"
+msgid "Password"
+msgstr "Senha"
+
+#. confirmPassword
+msgctxt "words:confirmPassword"
+msgid "Confirm password"
+msgstr "Confirmar senha"
+
+#. passwordsDiffer
+msgctxt "words:passwordsDiffer"
+msgid "The passwords don't match."
+msgstr "As senhas não coincidem."
+
+#. hint
+msgctxt "words:hint"
+msgid "Password hint (optional)"
+msgstr "Dica de senha (opcional)"
+
+#. hintLine
+msgctxt "words:hintLine"
+msgid "Shown on the sign-in screen if you forget your password."
+msgstr "Mostrada na tela de entrada se você esquecer a senha."
+
+#. hintHasPassword
+msgctxt "words:hintHasPassword"
+msgid "The hint can't contain your password."
+msgstr "A dica não pode conter sua senha."
+
+#. privacyTitle
+msgctxt "words:privacyTitle"
+msgid "Choose privacy settings for your device"
+msgstr "Escolha as configurações de privacidade do dispositivo"
+
+#. privacyText
+msgctxt "words:privacyText"
+msgid "ChoutesOS sends nothing about you: no ads, no tracking. You can change these at any time in Settings > Privacy & security."
+msgstr "O ChoutesOS não envia nada sobre você: sem anúncios, sem rastreamento. Você pode alterar isso a qualquer momento em Configurações > Privacidade e segurança."
+
+#. location
+msgctxt "words:location"
+msgid "Location"
+msgstr "Localização"
+
+#. locationOn
+msgctxt "words:locationOn"
+msgid "Apps can ask to know where you are, for weather or maps. ChoutesOS asks you before each app gets it."
+msgstr "Os aplicativos podem pedir para saber onde você está, para clima ou mapas. O ChoutesOS pergunta antes de cada aplicativo ter acesso."
+
+#. locationOff
+msgctxt "words:locationOff"
+msgid "No app can know where you are."
+msgstr "Nenhum aplicativo pode saber onde você está."
+
+#. diagnostics
+msgctxt "words:diagnostics"
+msgid "Usage statistics"
+msgstr "Estatísticas de uso"
+
+#. diagnosticsOn
+msgctxt "words:diagnosticsOn"
+msgid "Send anonymous statistics to KDE, who make the desktop ChoutesOS is built on. Nothing that identifies you."
+msgstr "Enviar estatísticas anônimas ao KDE, que cria a área de trabalho em que o ChoutesOS se baseia. Nada que identifique você."
+
+#. diagnosticsOff
+msgctxt "words:diagnosticsOff"
+msgid "Nothing is sent."
+msgstr "Nada é enviado."
+
+#. history
+msgctxt "words:history"
+msgid "Activity history"
+msgstr "Histórico de atividades"
+
+#. historyOn
+msgctxt "words:historyOn"
+msgid "ChoutesOS remembers the files and apps you use, so you can find them again quickly."
+msgstr "O ChoutesOS lembra os arquivos e aplicativos que você usa, para que você os encontre rapidamente."
+
+#. historyOff
+msgctxt "words:historyOff"
+msgid "ChoutesOS doesn't remember the files and apps you use."
+msgstr "O ChoutesOS não lembra os arquivos e aplicativos que você usa."
+
+#. on
+msgctxt "words:on"
+msgid "On"
+msgstr "Ativado"
+
+#. off
+msgctxt "words:off"
+msgid "Off"
+msgstr "Desativado"
+
+#. readyTitle
+msgctxt "words:readyTitle"
+msgid "Ready to install"
+msgstr "Pronto para instalar"
+
+#. readyText
+msgctxt "words:readyText"
+msgid "Check these choices. ChoutesOS starts installing when you select Install."
+msgstr "Verifique estas escolhas. O ChoutesOS começa a instalação quando você seleciona Instalar."
+
+#. readyErase
+msgctxt "words:readyErase"
+msgid "Everything on this disk will be deleted, including your files, apps and settings."
+msgstr "Tudo neste disco será excluído, inclusive seus arquivos, aplicativos e configurações."
+
+#. readyRegionCard
+msgctxt "words:readyRegionCard"
+msgid "Language and region"
+msgstr "Idioma e região"
+
+#. readyLanguage
+msgctxt "words:readyLanguage"
+msgid "Language"
+msgstr "Idioma"
+
+#. readyCountry
+msgctxt "words:readyCountry"
+msgid "Country or region"
+msgstr "País ou região"
+
+#. readyKeyboard
+msgctxt "words:readyKeyboard"
+msgid "Keyboard"
+msgstr "Teclado"
+
+#. readyDiskCard
+msgctxt "words:readyDiskCard"
+msgid "Disk"
+msgstr "Disco"
+
+#. readyDisk
+msgctxt "words:readyDisk"
+msgid "Drive"
+msgstr "Unidade"
+
+#. readyWhat
+msgctxt "words:readyWhat"
+msgid "What happens"
+msgstr "O que acontece"
+
+#. readyWhatErase
+msgctxt "words:readyWhatErase"
+msgid "Erase the whole disk and install ChoutesOS"
+msgstr "Apagar o disco inteiro e instalar o ChoutesOS"
+
+#. readyWhatAlongside
+msgctxt "words:readyWhatAlongside"
+msgid "Install ChoutesOS next to what's already on the disk"
+msgstr "Instalar o ChoutesOS ao lado do que já está no disco"
+
+#. readyWhatReplace
+msgctxt "words:readyWhatReplace"
+msgid "Replace one partition with ChoutesOS"
+msgstr "Substituir uma partição pelo ChoutesOS"
+
+#. readyWhatOther
+msgctxt "words:readyWhatOther"
+msgid "Install ChoutesOS on this disk"
+msgstr "Instalar o ChoutesOS neste disco"
+
+#. readyEncryption
+msgctxt "words:readyEncryption"
+msgid "Encryption"
+msgstr "Criptografia"
+
+#. readyEncrypted
+msgctxt "words:readyEncrypted"
+msgid "On. You'll get a recovery key after setup."
+msgstr "Ativada. Você receberá uma chave de recuperação após a instalação."
+
+#. readyNotEncrypted
+msgctxt "words:readyNotEncrypted"
+msgid "Off"
+msgstr "Desativada"
+
+#. readyAccountCard
+msgctxt "words:readyAccountCard"
+msgid "Account"
+msgstr "Conta"
+
+#. readyName
+msgctxt "words:readyName"
+msgid "Name"
+msgstr "Nome"
+
+#. readyPcName
+msgctxt "words:readyPcName"
+msgid "PC name"
+msgstr "Nome do PC"
+
+#. readyDetailsShow
+msgctxt "words:readyDetailsShow"
+msgid "Show disk details"
+msgstr "Mostrar detalhes do disco"
+
+#. readyDetailsHide
+msgctxt "words:readyDetailsHide"
+msgid "Hide disk details"
+msgstr "Ocultar detalhes do disco"
+
+#. installingTitle
+msgctxt "words:installingTitle"
+msgid "Installing ChoutesOS"
+msgstr "Instalando o ChoutesOS"
+
+#. installingText
+msgctxt "words:installingText"
+msgid "This takes a few minutes. You can leave your PC alone."
+msgstr "Isso leva alguns minutos. Você pode deixar o PC sozinho."
+
+#. installStarting
+msgctxt "words:installStarting"
+msgid "Getting ready"
+msgstr "Preparando"
+
+#. installStepOf
+msgctxt "words:installStepOf"
+msgid "Step %1 of %2"
+msgstr "Etapa %1 de %2"
+
+#. installDisk
+msgctxt "words:installDisk"
+msgid "Getting the disk ready"
+msgstr "Preparando o disco"
+
+#. installCopy
+msgctxt "words:installCopy"
+msgid "Copying ChoutesOS"
+msgstr "Copiando o ChoutesOS"
+
+#. installDownload
+msgctxt "words:installDownload"
+msgid "Downloading updates and language packs"
+msgstr "Baixando atualizações e pacotes de idioma"
+
+#. installDrivers
+msgctxt "words:installDrivers"
+msgid "Installing drivers"
+msgstr "Instalando drivers"
+
+#. installSetup
+msgctxt "words:installSetup"
+msgid "Setting things up"
+msgstr "Configurando tudo"
+
+#. installFinish
+msgctxt "words:installFinish"
+msgid "Finishing up"
+msgstr "Concluindo"
+
+#. showDetails
+msgctxt "words:showDetails"
+msgid "Show details"
+msgstr "Mostrar detalhes"
+
+#. hideDetails
+msgctxt "words:hideDetails"
+msgid "Hide details"
+msgstr "Ocultar detalhes"
+
+#. tipStart
+msgctxt "words:tipStart"
+msgid "Press the Windows key to open Start: your apps, files and settings in one place."
+msgstr "Pressione a tecla Windows para abrir Iniciar: seus aplicativos, arquivos e configurações em um só lugar."
+
+#. tipStore
+msgctxt "words:tipStore"
+msgid "Get apps and games in one click from ChoutesOS Store."
+msgstr "Obtenha aplicativos e jogos com um clique na ChoutesOS Store."
+
+#. tipFiles
+msgctxt "words:tipFiles"
+msgid "Your files have a home in Files, with Documents, Pictures and Downloads ready."
+msgstr "Seus arquivos têm seu lugar em Arquivos, com Documentos, Imagens e Downloads prontos."
+
+#. tipUpdate
+msgctxt "words:tipUpdate"
+msgid "Updates install while you work. Only the few that need a restart wait for one."
+msgstr "As atualizações são instaladas enquanto você trabalha. Só as poucas que precisam reiniciar esperam por isso."
+
+#. doneTitle
+msgctxt "words:doneTitle"
+msgid "ChoutesOS is installed"
+msgstr "O ChoutesOS está instalado"
+
+#. doneText
+msgctxt "words:doneText"
+msgid "Your PC restarts to finish. Take out the USB stick when the screen goes dark."
+msgstr "O PC será reiniciado para concluir. Remova o pen drive quando a tela escurecer."
+
+#. restartIn
+msgctxt "words:restartIn"
+msgid "Restarting in %1 s"
+msgstr "Reiniciando em %1 s"
+
+#. doneKernelTitle
+msgctxt "words:doneKernelTitle"
+msgid "One last step after the restart"
+msgstr "Uma última etapa após a reinicialização"
+
+#. doneKernelSteps
+msgctxt "words:doneKernelSteps"
+msgid "A blue screen shows for 10 seconds. Press any key, choose Enroll MOK, then Continue, then Yes, and type this code. If you miss it, ChoutesOS starts as usual and asks again later."
+msgstr "Uma tela azul aparece por 10 segundos. Pressione qualquer tecla, escolha Enroll MOK, depois Continue, depois Yes e digite este código. Se você perder, o ChoutesOS inicia normalmente e pergunta de novo mais tarde."
+
+#. failedTitle
+msgctxt "words:failedTitle"
+msgid "Something went wrong"
+msgstr "Algo deu errado"
+
+#. failedText
+msgctxt "words:failedText"
+msgid "ChoutesOS couldn't be installed."
+msgstr "Não foi possível instalar o ChoutesOS."
+
+#. failedDetails
+msgctxt "words:failedDetails"
+msgid "What happened"
+msgstr "O que aconteceu"
+
+#. failedRestart
+msgctxt "words:failedRestart"
+msgid "Restart your PC and try again. If it happens again, the details below help find out why."
+msgstr "Reinicie o PC e tente novamente. Se acontecer de novo, os detalhes abaixo ajudam a descobrir o motivo."
+
+#. failedMedium
+msgctxt "words:failedMedium"
+msgid "ChoutesOS couldn't read the USB stick it started from: it may have been written badly or be worn out. Write the stick again, on another one if you can, and start over."
+msgstr "O ChoutesOS não conseguiu ler o pen drive a partir do qual foi iniciado: ele pode ter sido gravado com erro ou estar desgastado. Grave o pen drive de novo, em outro se puder, e comece outra vez."
+
+#. licences
+msgctxt "words:licences"
+msgid "Licenses"
+msgstr "Licenças"
+
+#. licenceText
+msgctxt "words:licenceText"
+msgid "ChoutesOS Setup uses Calamares, free software under the GNU GPL 3.0 or later. © 2014-2017 Teo Mrnjavac, © 2017-2024 Adriaan de Groot and the Calamares team."
+msgstr "A Instalação do ChoutesOS usa o Calamares, software livre sob a GNU GPL 3.0 ou posterior. © 2014-2017 Teo Mrnjavac, © 2017-2024 Adriaan de Groot e a equipe do Calamares."
+
+#. hardwareSummaryTitle
+msgctxt "words:hardwareSummaryTitle"
+msgid "Hardware check"
+msgstr "Verificação de hardware"
+
+#. hardwareSummaryLine
+msgctxt "words:hardwareSummaryLine"
+msgid "%1 · %2 · %3"
+msgstr ""
+
+#. firmwareUefi
+msgctxt "words:firmwareUefi"
+msgid "UEFI"
+msgstr ""
+
+#. firmwareBios
+msgctxt "words:firmwareBios"
+msgid "BIOS"
+msgstr ""
+
+#. cpuOptimizedReady
+msgctxt "words:cpuOptimizedReady"
+msgid "x86-64-v3 optimized"
+msgstr "Otimizado para x86-64-v3"
+
+#. cpuLevelLabel
+msgctxt "words:cpuLevelLabel"
+msgid "x86-64-v%1"
+msgstr ""
+
+#. diskCountOne
+msgctxt "words:diskCountOne"
+msgid "1 drive detected"
+msgstr "1 unidade detectada"
+
+#. diskCountMany
+msgctxt "words:diskCountMany"
+msgid "%1 drives detected"
+msgstr "%1 unidades detectadas"
+
+#. diskProbeSummaryTitle
+msgctxt "words:diskProbeSummaryTitle"
+msgid "Detected drives"
+msgstr "Unidades detectadas"
+
+#. diskProbeEntry
+msgctxt "words:diskProbeEntry"
+msgid "%1 (%2 · %3)"
+msgstr ""
+
+#. diskProbePartitions
+msgctxt "words:diskProbePartitions"
+msgid "%1 partitions"
+msgstr "%1 partições"
+
+#. diskProbeOnePartition
+msgctxt "words:diskProbeOnePartition"
+msgid "1 partition"
+msgstr "1 partição"
+
+#. diskProbeEmpty
+msgctxt "words:diskProbeEmpty"
+msgid "Empty"
+msgstr "Vazio"

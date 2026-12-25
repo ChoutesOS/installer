@@ -1,0 +1,15 @@
+[Desktop Entry]
+# choutes-first-run checks the user’s choutes/welcome-done flag before opening.
+Type=Application
+Name=ChoutesOS welcome
+Name[fr]=Bienvenue dans ChoutesOS
+Name[es]=Bienvenida a ChoutesOS
+Name[de]=Willkommen bei ChoutesOS
+Name[pt_BR]=Boas-vindas ao ChoutesOS
+Name[it]=Benvenuto in ChoutesOS
+Name[uk]=Ласкаво просимо до ChoutesOS
+Exec=/usr/bin/choutes-first-run
+Icon=choutes-eye
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

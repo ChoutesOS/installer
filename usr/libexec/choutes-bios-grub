@@ -1,0 +1,56 @@
+#!/bin/sh
+# Runs inside the new system right after the bootloader step.
+#
+# On a PC started in its old BIOS mode the bootloader step has put GRUB at
+# the start of the disk with grub-install; nothing would do it again when
+# GRUB is updated, so the updates would never reach the code that starts
+# the PC. This writes down the disk GRUB serves and adds a pacman hook that
+# puts GRUB back on that disk after every GRUB update, without asking
+# anything. On a UEFI PC nothing happens.
+#
+# Nothing here can fail the install: the GRUB on the disk already starts
+# the PC.
+set -u
+efi=${CHOUTES_EFI_DIR:-/sys/firmware/efi}
+dev=${CHOUTES_DEV:-/dev}
+root=${CHOUTES_ROOT:-}
+saved=$root/etc/choutes/grub-bios-disk
+hook=$root/etc/pacman.d/hooks/90-choutes-bios-grub.hook
+
+[ -d "$efi" ] && exit 0
+
+# the disk GRUB went to: the one under /boot (or /), through LUKS and
+# btrfs subvolumes ("/dev/sda2[/@]")
+src=$(findmnt -no SOURCE /boot 2>/dev/null || findmnt -no SOURCE /)
+src=${src%%\[*}
+disk=$(lsblk -nrso NAME,TYPE "$src" 2>/dev/null | awk '$2 == "disk" { d = $1 } END { print d }')
+if [ -z "$disk" ]; then
+    echo "choutes-bios-grub: cannot tell which disk $src is on, GRUB stays as installed" >&2
+    exit 0
+fi
+# a name that stays when disks are added or moved
+target=/dev/$disk
+for link in "$dev"/disk/by-id/*; do
+    [ -L "$link" ] || continue
+    case ${link##*/} in *-part[0-9]*|wwn-*|nvme-eui.*) continue ;; esac
+    if [ "$(readlink -f "$link")" = "$(readlink -f "$dev/$disk")" ]; then
+        target=/dev/disk/by-id/${link##*/}
+        break
+    fi
+done
+
+mkdir -p "${saved%/*}" "${hook%/*}" || exit 0
+printf '%s\n' "$target" > "$saved"
+cat > "$hook" <<'HOOK'
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = grub
+
+[Action]
+Description = Putting GRUB back on the disk the PC starts from...
+When = PostTransaction
+Exec = /bin/sh -c 'grub-install --target=i386-pc "$(cat /etc/choutes/grub-bios-disk)"'
+HOOK
+echo "choutes-bios-grub: GRUB updates go back to $target"
+exit 0

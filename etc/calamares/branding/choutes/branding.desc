@@ -1,0 +1,35 @@
+---
+componentName: choutes
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: fullscreen
+windowPlacement: center
+# the stages along the top, Back and Next along the bottom, the page in
+# between draws its own card (branding/choutes/components/ChoutesFrame.qml)
+sidebar: qml,top
+navigation: qml,bottom
+
+strings:
+    productName:         ChoutesOS
+    shortProductName:    ChoutesOS
+    version:             2026.12.25
+    shortVersion:        2026.12.25
+    versionedName:       ChoutesOS 2026.12.25
+    shortVersionedName:  ChoutesOS 2026.12.25
+    bootloaderEntryName: ChoutesOS
+    productUrl:          https://choutes.com
+    supportUrl:          https://help.choutes.com
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   SidebarBackground:        "#0e0a16"
+   SidebarText:              "#f3eaff"
+   SidebarTextCurrent:       "#0e0a16"
+   SidebarBackgroundCurrent: "#b88cff"

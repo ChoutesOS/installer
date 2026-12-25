@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=ChoutesOS Setup
+Name[fr]=Installation de ChoutesOS
+Name[es]=Instalación de ChoutesOS
+Name[de]=ChoutesOS-Setup
+Name[pt_BR]=Instalação do ChoutesOS
+Name[it]=Installazione di ChoutesOS
+Name[uk]=Встановлення ChoutesOS
+Comment=Install ChoutesOS on this PC
+Comment[fr]=Installer ChoutesOS sur ce PC
+Comment[es]=Instala ChoutesOS en este PC
+Comment[de]=ChoutesOS auf diesem PC installieren
+Comment[pt_BR]=Instalar o ChoutesOS neste PC
+Comment[it]=Installa ChoutesOS su questo PC
+Comment[uk]=Встановити ChoutesOS на цей ПК
+Exec=/usr/libexec/choutes-setup-session
+DesktopNames=KDE

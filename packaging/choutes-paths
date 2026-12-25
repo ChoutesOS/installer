@@ -1,0 +1,74 @@
+# Which binary package ships each file of the installer.
+#
+#   package   source   [destination]
+#
+# The source is a file or a folder, relative to the top of the repo, or
+# under stage/ for what the CMake build installs. The destination is
+# the source path (without stage/) unless given. "?" in front of the
+# source: the part that brings it is not written yet, so the build skips
+# it while it is missing (CHOUTES_PATHS_STRICT=1 makes that an error). The
+# day the part lands, the "?" goes: on a path that is there it does
+# nothing but hide its disappearance later.
+#
+# Every file under etc/, usr/, qml/, assets/illustrations/ and data/, and
+# everything the CMake build installs, must be listed here, or the build
+# stops. packaging/choutes_paths.py reads this file; packaging/PKGBUILD
+# lists the packages.
+
+# Live image only. The installer removes this package from the new system.
+choutes-installer  etc/calamares
+choutes-installer  etc/xdg/plasma-nm
+choutes-installer  ?etc/xdg/kscreenlockerrc
+choutes-installer  ?etc/xdg/powerdevilrc
+choutes-installer  usr/bin/choutes-install
+choutes-installer  ?stage/usr/bin/choutes-setup
+choutes-installer  usr/libexec/choutes-preflight
+choutes-installer  usr/libexec/choutes-cpu-check
+choutes-installer  usr/libexec/choutes-disks
+choutes-installer  usr/libexec/choutes-install-logs
+choutes-installer  usr/libexec/choutes-setup-kernel
+choutes-installer  usr/libexec/choutes-efi-entry
+choutes-installer  usr/libexec/choutes-bios-grub
+choutes-installer  usr/libexec/choutes-safe-graphics
+choutes-installer  usr/libexec/fixconkeys-part1
+choutes-installer  usr/libexec/fixconkeys-part2
+choutes-installer  usr/libexec/choutes-setup-session
+choutes-installer  usr/libexec/choutes-setup-run
+choutes-installer  usr/libexec/choutes-setup-private
+choutes-installer  usr/libexec/choutes-try-session
+choutes-installer  stage/usr/libexec/choutes-installer-daemon
+choutes-installer  ?usr/libexec/choutes-calamares
+choutes-installer  ?usr/libexec/choutes-restart
+choutes-installer  usr/lib/calamares/modules/choutesencryption
+choutes-installer  usr/lib/calamares/modules/choutesdisk
+choutes-installer  usr/lib/calamares/modules/chouteskeep
+choutes-installer  usr/lib/calamares/modules/bootloader
+choutes-installer  usr/lib/calamares/modules/choutessetupchoices
+choutes-installer  ?usr/lib/calamares/modules/chouteslanguage
+choutes-installer  ?usr/lib/systemd/system/choutes-live-remove-usb.service
+choutes-installer  ?usr/lib/tmpfiles.d/choutes-setup.conf
+choutes-installer  usr/share/applications/choutes-install.desktop
+choutes-installer  usr/share/wayland-sessions/choutes-setup.desktop
+choutes-installer  usr/share/wayland-sessions/choutes-try.desktop
+# Trying ChoutesOS: the PC's disks open read-only, and no updates into memory.
+choutes-installer  usr/lib/udev/rules.d/90-choutes-try.rules
+choutes-installer  usr/lib/systemd/system/choutes-update.service.d/choutes-live.conf
+# Points the live account's autologin at Setup, or at the desktop to try.
+choutes-installer  usr/libexec/choutes-live-session
+choutes-installer  usr/lib/systemd/system/choutes-live-session.service
+choutes-installer  usr/lib/systemd/system/multi-user.target.wants/choutes-live-session.service
+choutes-installer  usr/share/choutes/setup
+
+# Shared look of the setup and first-run apps, plus the Rust installer daemon bridge plugin.
+choutes-setup-qml  qml/org/choutes/setup  ${QMLDIR}/org/choutes/setup
+choutes-setup-qml  stage/usr/lib/choutes-setup-plugin/libchoutessetupplugin.so  ${QMLDIR}/org/choutes/setup/libchoutessetupplugin.so
+# Inside the module folder, so the QML reaches them with a relative URL
+# and the package stays the same on every architecture.
+choutes-setup-qml  assets/illustrations  ${QMLDIR}/org/choutes/setup/illustrations
+
+# Installed system: welcome after the first sign-in, "What's new" after
+# an upgrade.
+choutes-first-run  stage/usr/bin/choutes-first-run
+choutes-first-run  etc/xdg/autostart/choutes-first-run.desktop
+choutes-first-run  usr/share/applications/choutes-first-run.desktop
+choutes-first-run  ?data/whatsnew  usr/share/choutes/first-run/whatsnew
