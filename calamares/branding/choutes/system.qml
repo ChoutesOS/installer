@@ -1,16 +1,14 @@
 /*
     ChoutesOS installer page: the system (step 4, after Kernel). The desktop is always KDE
     Plasma (there is no desktop choice).
-      - Startup: GRUB (every computer; snapshots in the boot menu) or systemd-boot (UEFI only; a
-        simple, very fast start). The menu stays hidden unless another operating system is found.
       - Applications (pack 230): the main applications (ProtonPlus, Faugus Launcher, Haruna,
         Gwenview, Okular, and more) are on the installation medium and always come with the system;
         the others from Flathub are installed now (during the installation) or after it (at the
         first start with the internet).
     The packages come from the ChoutesOS mirror (packages.choutes.com), with the Arch Linux
     Archive as the fallback; there is no choice of the download mirror (the maintainer, pack 225).
-    The choices are written to /run/choutes-installer.conf (bootloader=, apps=) and applied by
-    choices.sh, online-update.sh, and boot-choice.sh.
+    The choices are written to /run/choutes-installer.conf (apps=) and applied by
+    choices.sh and online-update.sh.
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -20,26 +18,17 @@ Rectangle {
     id: page
     color: "#15131F"
 
-    property string bootloader: "grub"
     property string apps: "now"
-    readonly property bool uefi: String(cpuInfo.value("uefi", "no")) === "yes"
-    readonly property string bootChoice: (page.bootloader === "systemd-boot" && page.uefi) ? "systemd-boot" : "grub"
 
-    Settings {
-        id: cpuInfo
-        location: "file:///run/choutes-cpu.conf"
-    }
     Settings {
         id: shared
         location: "file:///run/choutes-installer.conf"
     }
 
     function publish() {
-        shared.setValue("bootloader", page.bootChoice);
         shared.setValue("apps", page.apps);
         shared.sync();
     }
-    onBootChoiceChanged: publish()
     onAppsChanged: publish()
 
     Component.onCompleted: publish()
@@ -223,41 +212,8 @@ Rectangle {
                 width: parent.width
                 spacing: 8
                 Text { text: qsTr("System"); color: "#9660F8"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1.4; font.capitalization: Font.AllUppercase }
-                Text { width: parent.width; text: qsTr("How ChoutesOS starts"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+                Text { width: parent.width; text: qsTr("Your applications"); color: "#FFFFFF"; font.family: "Inter"; font.pixelSize: 28; font.weight: Font.Bold; wrapMode: Text.WordWrap }
                 Text { width: parent.width; text: qsTr("The recommended choices are already made. Change them only when you want something else."); color: "#B4AFC8"; font.family: "Inter"; font.pixelSize: 14; wrapMode: Text.WordWrap }
-            }
-
-            Heading { label: qsTr("Startup"); text: qsTr("The boot loader starts ChoutesOS. Its menu stays hidden and appears only when another operating system is found.") }
-            Row {
-                id: bootRow
-                width: parent.width
-                spacing: 14
-                readonly property real w: (width - spacing) / 2
-                readonly property real h: Math.max(grubCard.implicitHeight, sdCard.implicitHeight)
-                OptionCard {
-                    id: grubCard
-                    width: bootRow.w; height: bootRow.h
-                    title: qsTr("GRUB")
-                    subtitle: qsTr("Works on every computer")
-                    glyph: "layers"
-                    chosen: page.bootChoice === "grub"
-                    badge: qsTr("Recommended")
-                    points: [qsTr("Restore points (snapshots) can be started from the boot menu"), qsTr("Finds Windows and other systems on every disk")]
-                    onPicked: page.bootloader = "grub"
-                }
-                OptionCard {
-                    id: sdCard
-                    width: bootRow.w; height: bootRow.h
-                    title: qsTr("systemd-boot")
-                    subtitle: qsTr("Simple and very fast")
-                    glyph: "bolt"
-                    possible: page.uefi
-                    chosen: page.bootChoice === "systemd-boot"
-                    badge: page.uefi ? "" : qsTr("Needs a UEFI computer")
-                    badgeGood: false
-                    points: [qsTr("Starts the system directly (unified kernel images)"), qsTr("GRUB stays as a fallback. Not used with disk encryption")]
-                    onPicked: page.bootloader = "systemd-boot"
-                }
             }
 
             Heading { label: qsTr("Applications"); text: qsTr("ProtonPlus, Faugus Launcher, Haruna, Gwenview, Okular, Flatseal, KCalc, and Mission Center are on the installation medium and always come with ChoutesOS. The other applications (Sober, Spotify, ONLYOFFICE, Prism Launcher, and more) come from Flathub.") }

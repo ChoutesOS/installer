@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.26
+
+- GRUB is the only boot loader: the systemd-boot choice on the System page is removed.
+
 ## 2026.12.25
 
 - First ChoutesOS release of ChoutesOS Setup.

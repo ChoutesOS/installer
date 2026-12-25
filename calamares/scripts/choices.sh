@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ChoutesOS installer: the choices of the System page go into the new system.
-#   - /var/lib/choutes/installer-choices.conf: desktop (always plasma), bootloader, server (read by post-install.sh,
-#     boot-choice.sh, and online-update.sh, which run where /run of the installer is not visible).
+#   - /var/lib/choutes/installer-choices.conf: desktop (always plasma), bootloader, server (read by post-install.sh
+#     and online-update.sh, which run where /run of the installer is not visible).
 #   - The download server: the ChoutesOS mirror (packages.choutes.com), with the Arch Linux
 #     Archive as the fallback; no choice (the maintainer, pack 225). /etc/choutes/download-server
 #     names it; /usr/lib/choutes/snapshot-server writes the servers of the fixed date into
@@ -17,7 +17,7 @@ conf=/run/choutes-installer.conf
 # QSettings writes a value with commas in quotes ("a,b,c").
 value() { sed -n "s/^$1=//p" "${conf}" 2>/dev/null | tail -n 1 | sed 's/^"\(.*\)"$/\1/'; }
 desktop=plasma  # KDE Plasma only (pack 221)
-boot="$(value bootloader)"; [[ "${boot}" == systemd-boot && -d /sys/firmware/efi ]] || boot=grub
+boot=grub  # GRUB is the only boot loader
 server=choutes  # the ChoutesOS mirror only (pack 225); the Arch Linux Archive is the fallback
 apps="$(value apps)"; [[ "${apps}" == later ]] || apps=now   # the other Flatpak applications (pack 230)
 install -d -m 755 "${root}/var/lib/choutes" "${root}/etc/choutes"
