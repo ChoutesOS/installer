@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "choutesencryption"
+interface:  "python"
+script:     "main.py"

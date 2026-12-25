@@ -1,0 +1,77 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+# Builds from this repository's tree. Which package ships each file is in
+# packaging/choutes-paths; choutes_paths.py checks that list and copies.
+
+pkgbase=choutes-setup
+pkgname=('choutes-installer' 'choutes-setup-qml' 'choutes-first-run')
+pkgver=2026.12.25
+pkgrel=1
+pkgdesc='ChoutesOS Setup: the installer on the live USB and the welcome after the first sign-in'
+arch=('x86_64')
+url='https://github.com/ChoutesOS/setup'
+license=('GPL-3.0-or-later' 'CC-BY-SA-4.0')
+makedepends=('cmake' 'ninja' 'qt6-base' 'qt6-declarative' 'rust' 'cargo' 'python')
+checkdepends=('python-pytest' 'util-linux' 'gettext')
+
+_tree() { realpath "${startdir}/.."; }
+
+prepare() {
+  # the version people read lives in VERSION; the package must say the same
+  [ "$(cat "$(_tree)/VERSION")" = "${pkgver}" ]
+}
+
+build() {
+  local tree
+  tree="$(_tree)"
+  cmake -S "${tree}" -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_TESTING=ON
+  cmake --build build
+  rm -rf "${tree}/stage"
+  DESTDIR="${tree}/stage" cmake --install build
+
+  cargo build --release --locked --manifest-path "${tree}/backend/Cargo.toml" \
+    -p choutes-installer-daemon --target-dir "${srcdir}/cargo"
+  install -Dm755 "${srcdir}/cargo/release/choutes-installer-daemon" \
+    "${tree}/stage/usr/libexec/choutes-installer-daemon"
+}
+
+check() {
+  export CTEST_NO_TESTS_ACTION=error
+  ctest --test-dir build --output-on-failure
+  cargo test --locked --manifest-path "$(_tree)/backend/Cargo.toml" --target-dir "${srcdir}/cargo"
+}
+
+_ship() {
+  cd "$(_tree)"
+  python3 packaging/choutes_paths.py install "$1" --dest "${pkgdir}"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/$1/LICENSE"
+  install -Dm644 CREDITS.md "${pkgdir}/usr/share/licenses/$1/CREDITS.md"
+}
+
+package_choutes-installer() {
+  pkgdesc='ChoutesOS Setup: the installer that runs on the live USB'
+  depends=('calamares' 'choutes-setup-qml' 'choutes-ui' 'kwin' 'sddm' 'plasma-workspace'
+           'plasma-nm' 'networkmanager' 'orca' 'kdialog' 'systemd' 'sudo' 'polkit'
+           'grub' 'efibootmgr' 'os-prober' 'squashfs-tools' 'cryptsetup' 'keyutils'
+           'btrfs-progs' 'dosfstools' 'e2fsprogs' 'ntfs-3g' 'util-linux' 'rsync'
+           'python')
+  optdepends=('shim-signed: start ChoutesOS with Secure Boot on'
+              'tpm2-tools: unlock an encrypted disk with the TPM')
+  conflicts=('choutes-calamares-config')
+  _ship choutes-installer
+}
+
+package_choutes-setup-qml() {
+  pkgdesc='ChoutesOS Setup: the QML look shared by the installer and the welcome'
+  depends=('qt6-declarative' 'choutes-ui')
+  _ship choutes-setup-qml
+}
+
+package_choutes-first-run() {
+  pkgdesc='ChoutesOS Setup: the welcome after the first sign-in'
+  depends=('qt6-declarative' 'choutes-setup-qml' 'choutes-ui' 'qrencode'
+           'accountsservice' 'kconfig')
+  _ship choutes-first-run
+}

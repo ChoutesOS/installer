@@ -1,0 +1,63 @@
+#!/bin/sh
+# Runs inside the new system right after grub-install.
+#
+# grub-install names the firmware entry after its folder (EFI/ChoutesOS).
+# Make that entry the only ChoutesOS one, start it through the Secure Boot
+# shim when one is installed, make it the one the computer starts next,
+# and put a copy of the boot chain in the fallback path so machines that
+# forget their boot entries (or refuse NVRAM writes) still start.
+
+set -u
+efi_dir=${CHOUTES_EFI_DIR:-/sys/firmware/efi}
+[ -d "$efi_dir" ] || exit 0
+esp=${CHOUTES_ESP:-/boot/efi}
+src=$esp/EFI/ChoutesOS
+[ -f "$src/grubx64.efi" ] || exit 0
+loader=grubx64.efi
+[ -f "$src/shimx64.efi" ] && loader=shimx64.efi
+
+disk=$(findmnt -no SOURCE "$esp")
+part=$(lsblk -no PARTN "$disk")
+parent=/dev/$(lsblk -no PKNAME "$disk")
+
+tab=$(printf '\t')
+entries() {
+    # number of every entry whose label is exactly $1 (efibootmgr puts a
+    # tab between the label and the device path)
+    efibootmgr 2>/dev/null | sed -n "s/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} $1$tab.*/\1/p"
+}
+
+run_efibootmgr() {
+    err=$(efibootmgr "$@" 2>&1 >/dev/null)
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+        echo "choutes-efi-entry: efibootmgr $* failed (exit $rc): $err" >&2
+    fi
+    return "$rc"
+}
+
+# drop the entry grub-install made, and any entry left by an earlier
+# install under an older name, then add ours
+for n in $(entries "ChoutesOS") $(entries "ChoutesOS-Project") $(entries ChoutesOS); do
+    run_efibootmgr -b "$n" -B || true
+done
+if run_efibootmgr -c -d "$parent" -p "$part" -L "ChoutesOS" \
+    -l "\\EFI\\ChoutesOS\\$loader"; then
+    new=$(entries "ChoutesOS" | head -n 1)
+    if [ -n "$new" ]; then
+        # ChoutesOS first in the boot order, and BootNext so the very next start
+        # goes to the new system even if the USB stick is still in and the
+        # firmware is set to prefer it
+        rest=$(efibootmgr 2>/dev/null | sed -n 's/^BootOrder: //p' | tr ',' '\n' | grep -vx "$new" | paste -sd, -)
+        run_efibootmgr -o "$new${rest:+,$rest}" || true
+        run_efibootmgr -n "$new" || true
+    fi
+else
+    echo "choutes-efi-entry: firmware refused NVRAM update; relying on EFI/BOOT fallback" >&2
+fi
+
+mkdir -p "$esp/EFI/BOOT"
+cp "$src/$loader" "$esp/EFI/BOOT/BOOTX64.EFI"
+cp "$src/grubx64.efi" "$esp/EFI/BOOT/grubx64.efi"
+[ -f "$src/mmx64.efi" ] && cp "$src/mmx64.efi" "$esp/EFI/BOOT/mmx64.efi"
+exit 0

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lays org.choutes.setup out the way the package installs it, pictures in
+# the module folder, under <dest>/org/choutes/setup.
+#   tests/ui/stage-module.sh <dest>
+set -eu
+top=$(cd "$(dirname "$0")/../.." && pwd)
+dest=${1:?usage: stage-module.sh <dest>}
+mkdir -p "$dest/org/choutes"
+target="$dest/org/choutes/setup"
+[ ! -e "$target" ] || [ -d "$target" ] || { echo "$target is not a folder" >&2; exit 1; }
+mkdir -p "$target/illustrations"
+cp "$top"/qml/org/choutes/setup/*.qml "$top"/qml/org/choutes/setup/qmldir "$target/"
+cp "$top"/assets/illustrations/*.png "$target/illustrations/"

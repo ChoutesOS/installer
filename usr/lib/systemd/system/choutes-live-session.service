@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Live image only: picks Setup or the desktop to try for the autologin.
+[Unit]
+Description=Choose the session the ChoutesOS USB stick starts
+ConditionPathIsDirectory=/run/archiso
+Before=display-manager.service
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/choutes-live-session
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Try ChoutesOS
+Name[fr]=Essayer ChoutesOS
+Name[es]=Probar ChoutesOS
+Name[de]=ChoutesOS testen
+Name[pt_BR]=Experimentar o ChoutesOS
+Name[it]=Prova ChoutesOS
+Name[uk]=Спробувати ChoutesOS
+Comment=ChoutesOS from the USB stick, without installing it
+Comment[fr]=ChoutesOS depuis la clé USB, sans l'installer
+Comment[es]=ChoutesOS desde la memoria USB, sin instalarlo
+Comment[de]=ChoutesOS vom USB-Stick, ohne Installation
+Comment[pt_BR]=O ChoutesOS a partir do pen drive, sem instalar
+Comment[it]=ChoutesOS dalla chiavetta USB, senza installarlo
+Comment[uk]=ChoutesOS із USB-накопичувача, без встановлення
+Exec=/usr/libexec/choutes-try-session
+DesktopNames=KDE

@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The USB stick starts ChoutesOS Setup and nothing else: the live image's
+# autologin names the desktop session, this points it at the setup session
+# instead. The "Try ChoutesOS" entries pass choutes.try: then it is the
+# desktop, with Install on it (choutes-try.desktop). Runs once at boot of
+# the live system, before the sign-in screen (choutes-live-session.service).
+# The installer removes it from the new system with the rest of the package.
+
+root=${CHOUTES_ROOT:-}
+cmdline=${CHOUTES_CMDLINE:-/proc/cmdline}
+
+[ -f "$root/usr/share/wayland-sessions/choutes-setup.desktop" ] || exit 0
+
+session=choutes-setup.desktop
+case " $(cat "$cmdline") " in
+    *" choutes.try "*)
+        # without its session file, the plain desktop is still better than Setup
+        [ -f "$root/usr/share/wayland-sessions/choutes-try.desktop" ] || exit 0
+        session=choutes-try.desktop
+        ;;
+esac
+
+for conf in "$root/etc/sddm.conf" "$root"/etc/sddm.conf.d/*.conf; do
+    [ -f "$conf" ] || continue
+    if grep -q '^Session=' "$conf"; then
+        sed -i "s/^Session=.*/Session=$session/" "$conf"
+    fi
+done
+exit 0

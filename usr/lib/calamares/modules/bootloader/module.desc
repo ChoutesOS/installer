@@ -1,0 +1,8 @@
+# ChoutesOS's bootloader module: runs GRUB installation with real stderr reporting,
+# target package/disk guards, and UEFI --no-nvram --removable fallback.
+# Keeps no requiredModules: [ "partition" ] because choutesdisk sets firmwareType.
+---
+type:       "job"
+interface:  "python"
+name:       "bootloader"
+script:     "/usr/lib/calamares/modules/bootloader/main.py"

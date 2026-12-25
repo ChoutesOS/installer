@@ -1,0 +1,11 @@
+# Changelog
+
+## 2026.12.25
+
+- First ChoutesOS release of ChoutesOS Setup.
+- Renamed to ChoutesOS throughout (names, paths, D-Bus and polkit ids, links to choutes.com).
+- Packaging rewritten as packaging/PKGBUILD (choutes-installer, choutes-setup-qml, choutes-first-run).
+- The install uses pacman, mkinitcpio and grub-mkconfig; the live system is read from /run/archiso.
+- The boot entry and EFI folder are named ChoutesOS; shim is optional.
+- The desktop choice step is removed: the ChoutesOS desktop is the only one.
+- Version set to 2026.12.25.
