@@ -2,22 +2,23 @@
 # Runs inside the new system after /etc/default/grub is written.
 # The GRUB menu stays hidden on computers with only Choutes Project. When os-prober finds
 # another operating system, for example Windows, the menu is shown so it can be chosen.
-# On processors without x86-64-v2, which the XanMod kernel needs, the LTS kernel
-# becomes the default entry.
+# The modern Choutes Project kernel (x86-64-v3 processors, installed online) becomes the default
+# entry when it is installed; otherwise the Choutes Project LTS kernel stays the default.
 set -u
 
 grub=/etc/default/grub
 [ -f "${grub}" ] || exit 0
 
-flags=" $(grep -m1 '^flags' /proc/cpuinfo | cut -d: -f2) "
-missing=""
-for flag in cx16 lahf_lm popcnt sse4_1 sse4_2 ssse3; do
-  case "${flags}" in *" ${flag} "*) ;; *) missing="${missing} ${flag}" ;; esac
+for k in linux-choutesproject linux-choutesproject-lts linux-lts; do
+  if [ -f "/boot/vmlinuz-${k}" ]; then
+    sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-${k}'|" "${grub}"
+    echo "Default kernel: ${k}"
+    break
+  fi
 done
-if [ -n "${missing}" ] && [ -f /boot/vmlinuz-linux-lts ]; then
-  sed -i -E "s|^GRUB_TOP_LEVEL=.*|GRUB_TOP_LEVEL='/boot/vmlinuz-linux-lts'|" "${grub}"
-  echo "The processor does not support x86-64-v2 (missing:${missing}); the LTS kernel is the default."
-fi
+
+# The name in the boot menu, the Choutes Project theme, and the memory test (pack 227).
+[ -x /usr/lib/choutes/grub-quiet ] && /usr/lib/choutes/grub-quiet || true
 
 command -v os-prober >/dev/null 2>&1 || exit 0
 

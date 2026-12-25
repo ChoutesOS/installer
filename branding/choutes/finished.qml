@@ -85,22 +85,24 @@ Rectangle {
                 }
             }
 
-            // The mascot of Choutes Project jumps for joy (frames of /usr/share/choutes/mascot).
-            AnimatedSprite {
+            // The stick figure of Choutes Project celebrates (a still picture).
+            Rectangle {
                 id: mascot
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -4
-                height: 138
-                width: Math.round(height * 220 / 340)
-                source: "file:///usr/share/choutes/mascot/celebrate-frames.png"
-                frameCount: 26
-                frameWidth: 220
-                frameHeight: 340
-                frameDuration: 70
-                loops: AnimatedSprite.Infinite
-                running: page.counting
-                interpolate: false
-                smooth: true
+                width: 112
+                height: 112
+                radius: 56
+                color: "#F6F2FC"
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    source: "mascot-party.png"
+                    sourceSize.width: 320
+                    sourceSize.height: 320
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                }
             }
         }
 

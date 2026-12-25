@@ -262,7 +262,7 @@ Rectangle {
                             required property int index
                             required property var model
                             readonly property int layoutIndex: page.layoutFilter === "" ? index : model.modelData.index
-                            width: layouts.width - 8
+                            width: layouts.width - 22   // room for the scroll bar
                             caption: page.layoutFilter === "" ? model.label : model.modelData.label
                             chosen: layoutIndex === config.keyboardLayoutsModel.currentIndex
                             onPicked: config.keyboardLayoutsModel.currentIndex = layoutIndex
@@ -303,7 +303,7 @@ Rectangle {
                             required property int index
                             required property string label
                             caption: label
-                            width: variants.width - 8
+                            width: variants.width - 22   // room for the scroll bar
                             chosen: index === config.keyboardVariantsModel.currentIndex
                             onPicked: config.keyboardVariantsModel.currentIndex = index
                         }
@@ -422,21 +422,23 @@ Rectangle {
                     anchors.top: modelHeader.bottom
                     width: parent.width
                     Rectangle { width: parent.width; height: 1; color: "#2E2843" }
+                    Item { width: 1; height: 8 }
                     ListView {
                         id: modelView
-                        x: 8
-                        width: parent.width - 16
-                        height: 220
+                        x: 12
+                        width: parent.width - 24
+                        height: 216
                         clip: true
                         spacing: 2
                         model: config.keyboardModelsModel
                         boundsBehavior: Flickable.StopAtBounds
+                        // The same scroll bar as the layout and variant lists (pack 205).
                         Controls.ScrollBar.vertical: Controls.ScrollBar { }
                         delegate: ListRow {
                             required property int index
                             required property string label
                             caption: label
-                            width: modelView.width
+                            width: modelView.width - 22   // room for the scroll bar
                             chosen: index === config.keyboardModelsModel.currentIndex
                             onPicked: {
                                 config.keyboardModelsModel.currentIndex = index;

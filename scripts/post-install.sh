@@ -35,7 +35,17 @@ rm -f /usr/local/bin/choutes-live-setup \
 # for the language, keyboard, time zone, network, and computer name. Without it the
 # new system would have no account to log in with, so a missing Plasma Setup fails
 # the installation.
-if ! systemctl enable plasma-setup.service; then
+# No desktop (System page): no login screen and no Plasma Setup; the first account is made in the
+# text console at the first start (choutes-first-account). KDE Plasma stays installed.
+if grep -qx 'desktop=none' /var/lib/choutes/installer-choices.conf 2>/dev/null; then
+  systemctl disable sddm.service >/dev/null 2>&1 || true
+  systemctl set-default multi-user.target
+  if ! systemctl enable choutes-first-account.service; then
+    echo "The first-account helper is missing; the new system would have no user account."
+    exit 1
+  fi
+  echo "No desktop: the first account is made in the text console at the first start."
+elif ! systemctl enable plasma-setup.service; then
   echo "Plasma Setup is not installed; the new system would have no user account."
   exit 1
 fi
@@ -57,7 +67,7 @@ printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-choutes-wheel
 chmod 440 /etc/sudoers.d/10-choutes-wheel
 
 # Kernel version files for GRUB. The live medium does not carry /boot from the packages,
-# so recreate the <pkgbase>.kver files that kernel packages such as XanMod install.
+# so recreate the <pkgbase>.kver files that some kernel packages install.
 for moddir in /usr/lib/modules/*/; do
   [ -f "${moddir}pkgbase" ] || continue
   pkgbase="$(cat "${moddir}pkgbase")"

@@ -19,8 +19,8 @@ strings:
     # os-release as VERSION_ID.
     version:             "${VERSION_ID}"
     shortVersion:        "${VERSION_ID}"
-    versionedName:       "Choutes Project ${VERSION_ID}"
-    shortVersionedName:  "Choutes Project ${VERSION_ID}"
+    versionedName:       "Choutes Project"
+    shortVersionedName:  "Choutes Project"
     bootloaderEntryName: Choutes
     productUrl:          https://choutes.com
     supportUrl:          https://help.choutes.com

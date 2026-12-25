@@ -416,7 +416,7 @@ Rectangle {
                         delegate: ListRow {
                             required property string name
                             required property string key
-                            width: regions.width - 8
+                            width: regions.width - 22   // room for the scroll bar
                             caption: name
                             chosen: key === page.shownRegion
                             onPicked: {
@@ -468,7 +468,7 @@ Rectangle {
                         Controls.ScrollBar.vertical: Controls.ScrollBar { }
                         delegate: ListRow {
                             required property var modelData
-                            width: cities.width - 8
+                            width: cities.width - 22   // room for the scroll bar
                             caption: modelData.name
                             chosen: modelData.key === page.currentZone && page.shownRegion === page.currentRegion
                             onPicked: config.setCurrentLocation(page.shownRegion, modelData.key)
@@ -589,7 +589,8 @@ Rectangle {
                 Controls.ScrollBar.vertical: Controls.ScrollBar { }
                 delegate: ListRow {
                     required property string modelData
-                    width: pickerList.width - 8
+                    // Room for the scroll bar: the check mark of the chosen row stays visible.
+                    width: pickerList.width - 22
                     caption: page.shortLocale(modelData)
                     chosen: page.shortLocale(modelData) === page.shortLocale(page.openList === "language" ? config.currentLanguageCode : config.currentLCCode)
                     onPicked: {

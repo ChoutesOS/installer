@@ -5,8 +5,8 @@
 
     Connecting to the internet is strongly recommended: the newest fixes are installed with the
     system. Installing offline stays possible after a warning (offline, the versions of the
-    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; the password is
-    passed to NetworkManager directly, so no secret agent is needed.
+    installation medium are installed, with problems that may already be fixed online). The Wi-Fi list uses the Plasma network management QML module; networks are
+    joined by choutes-wifi-join (root, nmcli), which stores the password for the whole system.
 
     Wi-Fi: the networks around the computer with their signal and security; a password field
     with Show and Hide; a clear message when the password is wrong (the wrong password is not
@@ -27,6 +27,7 @@ Rectangle {
 
     // "offline" or "online": what the user chose on this page.
     property string mode: "online"
+    // The kernel is chosen on the Kernel page (kernel.qml).
     // The warning before an offline installation.
     property bool askOffline: false
     readonly property bool online: networkStatus.connectivity == 4   // NetworkManager: full connectivity
@@ -60,6 +61,77 @@ Rectangle {
     onOnlineChanged: publish()
     Component.onCompleted: publish()
 
+    // The processor level, written by choutes-install: x86-64-v3 processors use the modern kernel,
+    // which is downloaded during the installation, so they cannot install offline.
+    Settings {
+        id: cpuInfo
+        location: "file:///run/choutes-cpu.conf"
+    }
+    readonly property bool modernCpu: String(cpuInfo.value("level", "v1")) === "v3"
+
+    // Wi-Fi networks are joined by choutes-wifi-join (a root service of the installation medium,
+    // with nmcli): the page writes a request, the service answers in result.conf. Texts are sent
+    // as hexadecimal UTF-8, so no character of a name or a password can break the file.
+    Settings {
+        id: wifiRequest
+        location: "file:///run/choutes-wifi/request.conf"
+    }
+    Settings {
+        id: wifiResult
+        location: "file:///run/choutes-wifi/result.conf"
+    }
+    property string requestId: ""
+    function hex(text) {
+        var e = "";
+        try { e = encodeURIComponent(String(text)); } catch (error) { e = ""; }
+        var out = "";
+        for (var i = 0; i < e.length; i++) {
+            if (e[i] === "%") {
+                out += e.substr(i + 1, 2).toLowerCase();
+                i += 2;
+            } else {
+                var h = e.charCodeAt(i).toString(16);
+                out += (h.length < 2 ? "0" : "") + h;
+            }
+        }
+        return out;
+    }
+    function wifiJoin(action, ssid, password, devicePath) {
+        page.failedSsid = "";
+        page.joiningSsid = ssid;
+        page.openSsid = "";
+        page.requestId = String(Date.now());
+        wifiRequest.setValue("action", action);
+        wifiRequest.setValue("ssid", page.hex(ssid));
+        wifiRequest.setValue("password", page.hex(password));
+        wifiRequest.setValue("device", page.hex(devicePath));
+        wifiRequest.setValue("id", page.requestId);
+        wifiRequest.sync();
+    }
+    Timer {
+        interval: 500
+        repeat: true
+        running: page.joiningSsid !== "" && page.requestId !== ""
+        onTriggered: {
+            wifiResult.sync();
+            if (String(wifiResult.value("id", "")) !== page.requestId)
+                return;
+            var status = String(wifiResult.value("status", ""));
+            var ssid = page.joiningSsid;
+            page.requestId = "";
+            if (status === "ok") {
+                page.joiningSsid = "";
+                page.failedSsid = "";
+            } else if (status === "wrong") {
+                page.joinFailed(ssid, qsTr("Wrong password. Check the password and try again."));
+            } else if (status === "notfound") {
+                page.joinFailed(ssid, qsTr("This network is out of reach now. Move closer to the router and try again."));
+            } else {
+                page.joinFailed(ssid, qsTr("This network could not be joined. Try again, or choose another network."));
+            }
+        }
+    }
+
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.AvailableDevices { id: devices }
     PlasmaNM.EnabledConnections { id: enabledConnections }
@@ -79,10 +151,11 @@ Rectangle {
         onTriggered: handler.requestScan()
     }
 
-    // A try that never ends (the network is out of reach): stop waiting after 40 seconds.
+    // A try that never ends (the network is out of reach): stop waiting after 100 seconds (the
+    // service tries WPA2 and then WPA3 when a network offers both).
     Timer {
         id: joinTimeout
-        interval: 40000
+        interval: 100000
         running: page.joiningSsid !== ""
         onTriggered: page.joinFailed(page.joiningSsid,
             qsTr("The network did not answer. Move closer to the router, or check the password and try again."))
@@ -406,7 +479,7 @@ Rectangle {
                 text: page.mode === "offline"
                       ? qsTr("Only the versions on this installation medium are installed. Updates come later, from Software.")
                       : page.online ? qsTr("The newest fixes and improvements are installed together with Choutes Project.")
-                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable. Going online first is strongly recommended.")
+                      : qsTr("Pick a Wi-Fi network on the right, or plug in a network cable.")
                 color: Qt.rgba(1, 1, 1, 0.74)
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -424,7 +497,7 @@ Rectangle {
             anchors.bottomMargin: 20
             spacing: 10
             Text {
-                text: qsTr("How to install")
+                text: qsTr("Choutes Project is installed from the internet")
                 color: Qt.rgba(1, 1, 1, 0.6)
                 font.family: "Inter"
                 font.pixelSize: 11
@@ -438,17 +511,8 @@ Rectangle {
                 current: page.mode
                 onPicked: (key) => page.mode = key
                 icon: "wifi"
-                title: qsTr("Online (recommended)")
-                text: page.online ? qsTr("Connected and ready") : qsTr("Wi-Fi or a network cable")
-            }
-            ModeRow {
-                width: parent.width
-                key: "offline"
-                current: page.mode
-                onPicked: (key) => { if (page.mode !== "offline") page.askOffline = true; }
-                icon: "medium"
-                title: qsTr("Offline")
-                text: qsTr("Not recommended")
+                title: qsTr("Online")
+                text: page.online ? qsTr("Connected and ready") : qsTr("Connect with Wi-Fi or a network cable to continue")
             }
         }
     }
@@ -629,7 +693,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: wifiPanel.hasAdapter
                       ? qsTr("Turn on Wi-Fi to see the networks around you.")
-                      : qsTr("Plug in a network cable to go online. Staying offline is possible, but not recommended.")
+                      : qsTr("Plug in a network cable to go online. Choutes Project is installed from the internet.")
                 color: "#B4AFC8"
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -659,7 +723,7 @@ Rectangle {
 
             delegate: Rectangle {
                 id: row
-                width: ListView.view.width
+                width: ListView.view.width - 16   // room for the scroll bar
                 readonly property bool open: page.openSsid !== "" && page.openSsid === Ssid
                 readonly property bool connected: ConnectionState == PlasmaNM.Enums.Activated
                 readonly property bool connecting: ConnectionState == PlasmaNM.Enums.Activating
@@ -681,23 +745,9 @@ Rectangle {
                 border.width: open ? 1 : 0
                 border.color: failed ? "#6B3340" : "#3A3450"
 
-                // A try of this network that ended without a connection: the password was wrong
-                // (or the network did not accept the computer). The wrong password is not kept.
-                onConnectingChanged: {
-                    if (row.connecting) {
-                        row.wasConnecting = true;
-                        return;
-                    }
-                    if (row.wasConnecting && !row.connected && page.joiningSsid === Ssid) {
-                        if (row.saved && row.passwordType) {
-                            handler.removeConnection(ConnectionPath);
-                        }
-                        page.joinFailed(Ssid, row.passwordType
-                            ? qsTr("Wrong password, or the network did not accept this computer. Check the password and try again.")
-                            : qsTr("This network could not be joined. Try again, or choose another network."));
-                    }
-                    row.wasConnecting = false;
-                }
+                // A try that ends without a connection is reported by choutes-wifi-join (it also
+                // removes the wrong password, so the next try asks for it again).
+                onConnectingChanged: row.wasConnecting = row.connecting
                 onConnectedChanged: {
                     if (row.connected && page.joiningSsid === Ssid) {
                         page.joiningSsid = "";
@@ -712,16 +762,17 @@ Rectangle {
                         return;
                     }
                     if (row.saved && !row.failed) {
-                        page.failedSsid = "";
-                        page.joiningSsid = Ssid;
-                        handler.activateConnection(ConnectionPath, DevicePath, SpecificPath);
+                        page.wifiJoin("up", Ssid, "", DevicePath);
                     } else if (row.passwordType) {
                         page.openSsid = row.open ? "" : Ssid;
                         if (page.openSsid !== "") {
                             password.text = "";
                             password.forceActiveFocus();
                         }
+                    } else if (!row.secured) {
+                        page.wifiJoin("join", Ssid, "", DevicePath);
                     } else {
+                        // Enterprise networks: the network editor of Plasma asks for the details.
                         page.failedSsid = "";
                         page.joiningSsid = Ssid;
                         handler.addAndActivateConnection(DevicePath, SpecificPath);
@@ -731,14 +782,8 @@ Rectangle {
                     if (password.text.length < row.minimum) {
                         return;
                     }
-                    if (row.saved) {
-                        // A saved profile with a password that did not work: replaced by the new one.
-                        handler.removeConnection(ConnectionPath);
-                    }
-                    page.failedSsid = "";
-                    page.joiningSsid = Ssid;
-                    page.openSsid = "";
-                    handler.addAndActivateConnection(DevicePath, SpecificPath, password.text);
+                    // A saved profile of this network is replaced by the service.
+                    page.wifiJoin("join", Ssid, password.text, DevicePath);
                     password.text = "";
                 }
 
@@ -957,7 +1002,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Install without the internet?")
+                    text: page.modernCpu ? qsTr("This processor needs the internet") : qsTr("Install without the internet?")
                     color: "#FFFFFF"
                     font.family: "Inter"
                     font.pixelSize: 18
@@ -966,7 +1011,9 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
+                    text: page.modernCpu
+                          ? qsTr("This processor uses the modern Choutes kernel, which is downloaded during installation. Please connect to the internet to continue.")
+                          : qsTr("Offline, Choutes Project is installed with the versions on this installation medium. Some problems that are already fixed online may still show up until your first update.\n\nYou can continue, but you do so at your own risk.")
                     color: "#B4AFC8"
                     font.family: "Inter"
                     font.pixelSize: 13
@@ -980,6 +1027,7 @@ Rectangle {
                     PageButton {
                         label: qsTr("Stay Offline Anyway")
                         danger: true
+                        visible: !page.modernCpu
                         onActivated: {
                             page.askOffline = false;
                             page.mode = "offline";
