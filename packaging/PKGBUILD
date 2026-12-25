@@ -11,7 +11,7 @@ arch=('x86_64')
 url='https://github.com/ChoutesOS/setup'
 license=('GPL-3.0-or-later' 'CC-BY-SA-4.0')
 makedepends=('cmake' 'ninja' 'qt6-base' 'qt6-declarative' 'rust' 'cargo' 'python')
-checkdepends=('python-pytest' 'util-linux' 'gettext')
+checkdepends=('python-pytest' 'python-yaml' 'util-linux' 'gettext')
 
 _tree() { realpath "${startdir}/.."; }
 
